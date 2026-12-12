@@ -294,12 +294,82 @@ let S=blank(),dbDoc=null,saving=false,pend=false,devOffset=0;
 const now=()=>Date.now()+devOffset;
 try{const raw=localStorage.getItem('squishium-modes');if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
 S.inv=Object.assign(blank().inv,S.inv);S.pass=Object.assign(blank().pass,S.pass);S.cos=Object.assign(blank().cos,S.cos);S.ads=Object.assign(blank().ads,S.ads);applyTheme();
+// ---------- monitoring: error reports and coin-fraud checks (sent to Firebase: logs/err and logs/flag) ----------
+// Runs silently. Reports carry the anonymous player id, build version, platform and technical details only.
+// They are queued on the device when offline and sent when online. To be covered in the privacy policy.
+const MON = { q: [], seen: new Set(), sent: 0, legitUntil: 0, lastCoins: null, flagged: new Set(), earned: 0 };
+const MON_KEY = 'squishium-logq', CK_KEY = 'squishium-ck', CK_SALT = 'sq-lab-7f3a';
+const appVer = () => (window.SQ_BUILD && window.SQ_BUILD.version) || 'dev';
+const plat = () => window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? 'android' : 'web';
+function saveSig(o) { const str = JSON.stringify(o) + CK_SALT; let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return h.toString(16) }
+function persistSave() { try { localStorage.setItem('squishium-modes', JSON.stringify(S)); localStorage.setItem(CK_KEY, saveSig(S)) } catch (e) {} }
+function monLegit(sec) { MON.legitUntil = Date.now() + (sec || 6) * 1000; MON.lastCoins = S.coins }   // a known, legitimate coin change is about to happen
+function monQueue(entry) {
+  try { MON.q = JSON.parse(localStorage.getItem(MON_KEY) || '[]') } catch (e) { MON.q = [] }
+  let scr = ''; try { scr = typeof screen === 'string' ? screen : '' } catch (e) {}   // screen state may not exist yet at startup
+  MON.q.push(Object.assign({ ver: appVer(), plat: plat(), scr, when: Date.now() }, entry));
+  if (MON.q.length > 60) MON.q = MON.q.slice(-60);
+  try { localStorage.setItem(MON_KEY, JSON.stringify(MON.q)) } catch (e) {}
+  setTimeout(monFlush, 1500);
+}
+function monError(kind, msg, where, stack) {
+  const sig = kind + '|' + msg + '|' + where; if (MON.seen.has(sig) || MON.seen.size > 25) return; MON.seen.add(sig);
+  monQueue({ k: 'err', kind, msg: String(msg || '').slice(0, 300), where: String(where || '').slice(0, 200), stack: String(stack || '').slice(0, 1200) });
+}
+function monFlag(kind, details) {
+  if (MON.flagged.has(kind)) return; MON.flagged.add(kind);
+  monQueue({ k: 'flag', kind, coins: S.coins, d: JSON.stringify(details || {}).slice(0, 1500) });
+}
+async function monFlush() {
+  try {
+    if (!navigator.onLine || !window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth().currentUser) return;
+    const uid = firebase.auth().currentUser.uid, db = firebase.database();
+    let q = []; try { q = JSON.parse(localStorage.getItem(MON_KEY) || '[]') } catch (e) {}
+    while (q.length) {
+      const e = q[0];
+      await db.ref('logs/' + (e.k === 'flag' ? 'flag' : 'err')).push(Object.assign({}, e, { uid, at: firebase.database.ServerValue.TIMESTAMP }));
+      q.shift(); try { localStorage.setItem(MON_KEY, JSON.stringify(q)) } catch (_) {}
+    }
+  } catch (e) {}
+}
+// errors
+addEventListener('error', e => { if (e.message) monError('error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno, e.error && e.error.stack) }, true);
+addEventListener('unhandledrejection', e => { const r = e.reason || {}; if (/auth\/|network|Failed to fetch|timeout/i.test(String(r.code || r.message || r))) return; monError('promise', r.message || String(r), '', r.stack) });
+// coin-fraud checks
+function monValues() {
+  const bad = [];
+  if (!Number.isFinite(S.coins) || S.coins < 0 || S.coins > 250000) bad.push('coins=' + S.coins);
+  for (const k in S.inv) if (!Number.isFinite(S.inv[k]) || S.inv[k] < 0 || S.inv[k] > 999) bad.push('inv.' + k + '=' + S.inv[k]);
+  if (!Number.isFinite(S.lives) || S.lives < 0 || S.lives > 6) bad.push('lives=' + S.lives);
+  if ((S.stars || []).some(x => x != null && (x < 0 || x > 3))) bad.push('stars');
+  if (S.pve && (S.pve.r < 500 || S.pve.r > 4000)) bad.push('pve.r=' + S.pve.r);
+  if (bad.length) monFlag('impossible_values', { bad });
+}
+function monCoins() {
+  if (MON.lastCoins == null) { MON.lastCoins = S.coins; return }
+  const d = S.coins - MON.lastCoins; MON.lastCoins = S.coins;
+  if (d <= 0 || Date.now() < MON.legitUntil) return;
+  MON.earned += d;
+  if (d > 1500) monFlag('coin_jump', { delta: d, to: S.coins });                       // no single game action pays this much
+  if (MON.earned > 20000) monFlag('coin_rate', { earnedThisSession: MON.earned });      // far beyond what play can earn in one session
+}
+(function monBoot() {
+  try {
+    const raw = localStorage.getItem('squishium-modes'), ck = localStorage.getItem(CK_KEY);
+    if (raw && ck && ck !== saveSig(JSON.parse(raw))) monFlag('save_edited', { coins: S.coins, inv: S.inv, lives: S.lives });   // changed outside the game
+    if (raw && !ck) localStorage.setItem(CK_KEY, saveSig(JSON.parse(raw)));
+  } catch (e) {}
+  monValues();
+  setInterval(() => { monCoins(); monValues() }, 2000);
+  setInterval(monFlush, 30000);
+  addEventListener('online', monFlush);
+})();
 function regen(){if(S.lives>=maxL()){S.lifeAt=now();return}const g=Math.floor((now()-S.lifeAt)/lifeMs());if(g>0){S.lives=Math.min(maxL(),S.lives+g);S.lifeAt=S.lives>=maxL()?now():S.lifeAt+g*lifeMs()}}
-function save(){S.rev++;try{localStorage.setItem('squishium-modes',JSON.stringify(S))}catch(e){}pushDb();if(typeof cloudQueue==='function')cloudQueue()}
+function save(){S.rev++;persistSave();pushDb();if(typeof cloudQueue==='function')cloudQueue()}
 async function pushDb(){if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(pend){pend=false;pushDb()}}
 (async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
   const ref=db.doc('data/users/'+id+'/squishium-modes');const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);if(!snap)return;
-  dbDoc=ref;if(snap.exists){const d=snap.data();if((d.rev||0)>S.rev){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));S.inv=Object.assign(blank().inv,S.inv);try{localStorage.setItem('squishium-modes',JSON.stringify(S))}catch(e){}if(screen==='map')renderMap();if(screen==='home')renderHome()}}
+  dbDoc=ref;if(snap.exists){const d=snap.data();if((d.rev||0)>S.rev){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));S.inv=Object.assign(blank().inv,S.inv);monLegit();persistSave();if(screen==='map')renderMap();if(screen==='home')renderHome()}}
   $('saveNote').textContent='Prototype · progress saved to your account'}catch(e){}})();
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
@@ -532,7 +602,7 @@ document.addEventListener('click',e=>{const sb=e.target.closest('#signin [data-a
 const cleared=i=>(S.stars[i]||0)>0;
 const BETA=!!(window.SQ_BUILD&&window.SQ_BUILD.beta),BETA_COINS=10000;
 let welcomePending=false;
-function betaWelcome(){$('betaTag').classList.toggle('hidden',!BETA);if(!BETA||S.betaGift)return;if(screen==='signin'){welcomePending=true;return}S.betaGift=1;S.coins+=BETA_COINS;save();renderHome();
+function betaWelcome(){$('betaTag').classList.toggle('hidden',!BETA);if(!BETA||S.betaGift)return;if(screen==='signin'){welcomePending=true;return}monLegit();S.betaGift=1;S.coins+=BETA_COINS;save();renderHome();
   modal(`<div class="kick">WELCOME, BETA TESTER</div>${orb('#7ff3ff','β')}<h2>Thanks for testing Squishium!</h2><p>Squishium is in beta: you're playing it before its public launch, and your feedback shapes the final game.</p><div class="pill" style="display:inline-flex;font-size:20px"><span class="coin"></span>+${BETA_COINS.toLocaleString()}</div><p class="regen">A beta tester gift. Beta testers can also try PvP before anyone else.</p><div class="row"><button class="btn" data-a="close">Let's go</button></div>`)}
 // Modes other than Classic unlock only through Classic progress (no paid unlocks)
 const MODES={fusion:{name:'Classic',c:'#ffb36b',art:'He',desc:'Fuse your way along the Aufbau road, one new element per level. Every other mode unlocks from here.',open:()=>true},
@@ -654,7 +724,7 @@ const PACKS=[
 const ALLPU=['time','cat','bomb','tilt','core','spark','stab','jacket'];
 const packTxt=g=>Object.entries(g).map(([k,n])=>`${n} ${SP[k].name}`).join(' · ');
 function rmBuy(k){const r=RM[k];modal(`<div class="kick">PROTOTYPE PURCHASE</div><h2>${r.name}</h2><p>${r.desc}</p><div class="pill" style="display:inline-flex;font-size:18px">${r.price}</div><p class="proto">In the real app this opens the Google Play or App Store payment sheet. No payment is taken in this prototype, and the price is a placeholder.</p><div class="row"><button class="btn gold" data-a="rmok:${k}">Simulate purchase</button><button class="btn ghost" data-a="tab:${shopTab}">Cancel</button></div>`)}
-function rmGrant(k){const r=RM[k];
+function rmGrant(k){const r=RM[k];monLegit();
   if(k==='pass'){S.pass.active=true;S.pass.theme=true;applyTheme()}
   else if(k==='starter'){S.starter=true;S.coins+=200;S.inv.cat+=2;S.inv.tilt+=1}
   else if(k==='hp'){S.lives=maxL();S.lifeAt=now()}
@@ -1486,7 +1556,7 @@ async function cloudGet(uid) {
 function loadSave(d) {
   S = Object.assign(blank(), d); S.inv = Object.assign(blank().inv, S.inv); S.pass = Object.assign(blank().pass, S.pass);
   S.cos = Object.assign(blank().cos, S.cos); S.ads = Object.assign(blank().ads, S.ads); applyTheme();
-  try { localStorage.setItem('squishium-modes', JSON.stringify(S)) } catch (e) {}
+  monLegit(); persistSave();
   if (screen === 'home') renderHome(); else if (screen === 'map') renderMap();
 }
 async function cloudPull() {
@@ -1650,7 +1720,7 @@ function introStart() {
   setTimeout(() => tasks.online = true, 7000);
   const ready = () => { if (readyShown) return; readyShown = true; el.classList.add('ready') };
   const tick = () => {
-    if (readyShown) return;
+    if (readyShown || !introOn || !$('introBar')) return;
     const dur = failed ? 3 : (v.duration || 10), vt = failed ? (performance.now() - t0) / 1000 : v.currentTime;
     const work = Object.values(tasks).filter(Boolean).length / Object.keys(tasks).length;
     const pct = Math.min(videoDone || failed && vt >= dur ? 100 : 99, Math.round(Math.min(vt / dur, .4 + .6 * work) * 100));
