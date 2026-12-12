@@ -20,6 +20,14 @@
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+.sworld{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:16px;padding:10px;margin:8px 0;text-align:left}
+.swh{display:flex;gap:10px;align-items:center}.swh i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#1a0d24;font-style:normal;font-weight:700;box-shadow:0 0 16px var(--c)}
+.swh b{display:block}.swh small{opacity:.75;font-size:12px}
+.smoons{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.smoon{flex:1;min-width:58px;border:0;border-radius:14px;padding:6px 2px;background:#ffffff10;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.smoon i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#1a0d24;font-style:normal;font-weight:700}
+.smoon span{font-size:11px;opacity:.7}.smoon em{font-style:normal;color:var(--gold);font-size:11px;letter-spacing:1px}
+.smoon.done{background:#ffd36b22}
 </style>
 <style>
 /* VOICE: playful arcade in a night chemistry lab
@@ -244,7 +252,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),fig=$('fig');
-const W=400,H=470,L=24,R=376,B=420,TOP=112,DANGER=130,LY=72,G=1500,HSTEP=1/120,HOUR=3600000,MAXL=5;
+const W=400,H=470,L=24,R=376,B=420,TOP=112,LY=72,G=1500,HSTEP=1/120,HOUR=3600000,MAXL=5;
+let DANGER=130;const DANGER0=130;
 const passOn=()=>!!(S&&S.pass&&S.pass.active),maxL=()=>passOn()?6:MAXL,lifeMs=()=>HOUR;
 const EL=[['H','Hydrogen','#ff8fb1','The lightest element. Most of the normal matter in the universe is hydrogen.'],['He','Helium','#ffb36b','A noble gas that reacts with almost nothing. It makes party balloons float.'],['Li','Lithium','#ffe066','The lightest metal. It powers the battery in your phone.'],['Be','Beryllium','#9be36a','A light, stiff metal. The James Webb Space Telescope mirrors are made of it.'],['B','Boron','#4fd6a8','Boron goes into heat-resistant glass, the kind lab flasks are made of.'],['C','Carbon','#5cc8ff','The backbone of all life. Diamond and pencil graphite are both pure carbon.'],['N','Nitrogen','#7d93ff','About 78% of the air you breathe is nitrogen.'],['O','Oxygen','#b085ff','About 21% of air. Fire and your body both need it.'],['F','Fluorine','#e982ff','The most reactive element of all. Toothpaste uses it as fluoride.'],['Ne','Neon','#ff5d8f','Glows red-orange in neon signs.'],['Na','Sodium','#fff4d6','A soft metal that reacts violently with water. Half of table salt.'],['Mg','Magnesium','#dfe9ff','Burns with a blinding white flame, and sits at the heart of chlorophyll.'],['Al','Aluminium','#c3cad6','The most common metal in Earth\'s crust. Soda cans are made of it.'],['Si','Silicon','#8fb0c9','Computer chips are made of it, and sand is mostly silicon dioxide.'],['P','Phosphorus','#ff9a6b','White phosphorus glows in the dark in air. It is also part of DNA.'],['S','Sulfur','#ffe14d','A yellow solid that volcanoes release. Some sulfur compounds smell like rotten eggs.'],['Cl','Chlorine','#b8e85a','A yellow-green gas that keeps swimming pools clean.'],['Ar','Argon','#c48bff','About 1% of air. A noble gas that hardly reacts with anything.']];
 const EXTRA=[['K','Potassium','#d9c2ff',''],['Ca','Calcium','#f0f0f0',''],['Sc','Scandium','#ccc',''],['Ti','Titanium','#bbb',''],['V','Vanadium','#aaa',''],['Cr','Chromium','#aaa',''],['Mn','Manganese','#aaa',''],['Fe','Iron','#c98b6b',''],['Co','Cobalt','#88f',''],['Ni','Nickel','#9c9',''],['Cu','Copper','#e08b4f',''],['Zn','Zinc','#9ab',''],['Ga','Gallium','#bcd',''],['Ge','Germanium','#9aa',''],['As','Arsenic','#ac8',''],['Se','Selenium','#fa8',''],['Br','Bromine','#c64',''],['Kr','Krypton','#9cf',''],
@@ -614,16 +623,17 @@ const MODES={fusion:{name:'Classic',c:'#ffb36b',art:'He',desc:'Fuse your way alo
     more:'<p><b>Endgame:</b> whoever reaches the goal first wins.</p><p><b>Solo (1v1):</b> every element or compound you form hurts your opponent. A formed atom appears on their side, or one of their molecules breaks down when the goal is a new molecule.</p><p><b>Teams (2v2, 3v3, 5v5):</b> the same rules, but every player has their own flask. Formation and breakdown count at team level.</p>'},
   pve:{name:'PvE',c:'#4fd6a8',art:'AI',desc:'Battle Kiev or Sar in Classic, Decay Lab or Endless races.',open:()=>cleared(8),lock:'After Neon · level 9',need:'Fuse Neon in Classic (level 9) to open.',
     more:'<p><b>Solo:</b> the same race as PvP 1v1, against the game AI.</p><p><b>Co-op:</b> team up with other players against the AI.</p>'},
+  stellar:{name:'Stellar Voyage',c:'#ffd36b',art:'☀',desc:'Test levels: fuse the way real stars do, from the Big Bang to an iron core. Rare powerups, cosmic debuffs.',open:()=>BETA,beta:true,lock:'Coming soon',need:'Coming soon. Beta testers can play the 15 test levels now.'},
   daily:{name:'Daily reaction',c:'#7ff3ff',art:'24',desc:'One fixed puzzle a day, the same for everyone. Keep a streak for coins.',open:()=>false,lock:'Coming later',need:'Coming later.'}};
 const MODEINTRO={fusion:'Each level fuses one new element, following the periodic table row by row. Clear a level to unlock the next. Your progress here unlocks the other modes.',
   decay:'Radioactive elements decay unless you fuse them in time. Each stage introduces a new kind of decay and the powerups that keep atoms stable.'};
 function showScreen(id){if(id!=='map')aufLastScreen=id;screen=id==='game'?'game':id;musicLevel();for(const x of ['home','map','decay','game','signin'])$(x).classList.toggle('hidden',x!==id);if(id==='signin')$('signin').innerHTML=signinHTML();if(id==='home'){renderHome();if(welcomePending){welcomePending=false;setTimeout(betaWelcome,300)}}if(id==='map')renderMap();if(id==='decay')renderDecay()}
 function renderHome(){regen();const ol=offerLeft();$('hOffers').innerHTML=(!S.starter&&ol>0?`<button class="offer" data-shop="offers"><i>★</i><div><b>Starter pack · ${RM.starter.price}</b><small>200 coins + 2 Catalysts + 1 Gyro tilt · ends in <span id="offT">${fmtL(ol)}</span></small></div></button>`:'')+`<button class="offer" data-shop="pass" style="background:linear-gradient(90deg,#9be36a26,#7ff3ff1f);border-color:#9be36a66"><i style="background:#9be36a">P</i><div><b>${S.pass.active?'Monthly Pass active':'Monthly Pass · '+RM.pass.price}</b><small>${S.pass.active?(S.lastDaily!==today()?'Daily bonus ready: 20 coins':'Daily bonus claimed · see you tomorrow'):'Max HP 6 · daily bonus · Aurora theme'}</small></div></button>`;$('hLives').innerHTML=lifeHTML(S.lives);$('hCoins').textContent=S.coins;const fz=S.stars.filter(Boolean).length,st=S.stars.reduce((a,b)=>a+(b||0),0);
-  const prog={fusion:`${fz}/17 elements · ${st} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:S.vs?`${S.vs.w} wins · ${S.vs.l} losses`:'Find a match',compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:S.tstars?`Stage 1 · ${'★'.repeat(S.tstars)}`:'1 stage ready',daily:''};
+  const prog={fusion:`${fz}/17 elements · ${st} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:S.vs?`${S.vs.w} wins · ${S.vs.l} losses`:'Find a match',stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:S.tstars?`Stage 1 · ${'★'.repeat(S.tstars)}`:'1 stage ready',daily:''};
   $('modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">LOCKED</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${m.name}</b><small>${m.desc}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const k=b.dataset.mode,m=MODES[k];
   if(!m.open()){modal(`<div class="kick">LOCKED</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${m.desc}</p><div style="text-align:left">${m.more||''}</div><p style="color:var(--gold)">${m.need}</p><div class="row"><button class="btn ghost" data-a="close">OK</button></div>`);return}
-  if(k==='compound'){brief('endless');return}if(k==='pve'){vsLobby('pve');return}if(k==='pvp'){vsLobby('pvp');return}
+  if(k==='compound'){brief('endless');return}if(k==='pve'){vsLobby('pve');return}if(k==='pvp'){vsLobby('pvp');return}if(k==='stellar'){stMap();return}
   if(MODEINTRO[k]&&!S.seen.includes('mode:'+k)){S.seen.push('mode:'+k);save();modal(`<div class="kick">NEW MODE</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${MODEINTRO[k]}</p><div class="row"><button class="btn" data-a="close">Enter</button></div>`,()=>showScreen(k==='fusion'?'map':k));return}
   showScreen(k==='fusion'?'map':k)});
 const DSTAGES=[{id:'tc',name:'Unstable technetium',el:42,desc:'Fuse past Tc (43) to ruthenium. Electron capture, beta and gamma decay.',ready:true},{id:'pm',name:'Promethium glow',el:null,sym:'Pm',c:'#ff9fc0',desc:'The other element lighter than lead with no stable form (61).',ready:false},{id:'alpha',name:'Beyond lead',el:null,sym:'Po',c:'#ffb36b',desc:'Alpha decay: atoms spit out helium nuclei that clutter the flask.',ready:false}];
@@ -636,6 +646,7 @@ function modal(html,onClose){$('card').innerHTML=html;$('ov').classList.add('on'
 function closeModal(){$('ov').classList.remove('on');const f=modalDone;modalDone=null;f&&f()}
 let skipInter=false;
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a.startsWith('st:')){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0;showScreen('home')}stBrief(+a.slice(3));return}if(a.startsWith('stgo:')){closeModal();start('s'+a.slice(5));return}if(a==='stmap'){closeModal();stMap();return}
   if(a.startsWith('ad:')){const w=a.slice(3);if(w!=='double'&&w!=='coins')closeModal();rewardAd(w);return}
   if(a==='giveup'){closeModal();paused=false;accident('time');return}
   if(a.startsWith('rm:')){rmBuy(a.slice(3));return}if(a.startsWith('rmok:')){rmGrant(a.slice(5));return}
@@ -666,7 +677,7 @@ function newsRow([ty,k]){if(ty==='steps')return `<div class="nw"><i style="backg
   if(ty==='el'){const e=EL[k];return `<div class="nw"><i style="background:${e[2]}">${e[0]}</i><div><b>${e[1]} · No. ${k+1}</b><small>${e[3]}</small></div></div>`}
   if(ty==='c'){const c=CEL[k],st=STAGE_ATOMS.findIndex(a=>a.includes(c[0]));return `<div class="nw"><i style="background:${c[2]};color:${k===2?'#fff':'#2a1235'}">${c[0]}</i><div><b>${c[1]}</b><small>${st?'Arrives at '+STAGES[st]+' points.':'In the flask from the start.'} Bonds into ${RECIPES.filter(r=>r.cnt[k]).map(r=>r.f).join(', ')}.</small></div></div>`}
   const p=SP[k];return `<div class="nw"><i style="background:${p.c}">${p.g}</i><div><b>${p.name}${S.inv[k]?' · you have '+S.inv[k]:' · free drop'}</b><small>${p.desc}</small></div></div>`}
-function brief(i){regen();const news=newsFor(i),lifeRow=`<div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${lifeHTML(S.lives)}</div>`;
+function brief(i){if(typeof i==='string'&&i[0]==='s')return stBrief(+i.slice(1));regen();const news=newsFor(i),lifeRow=`<div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${lifeHTML(S.lives)}</div>`;
   const startBtn=S.lives>0?`<button class="btn" data-a="go" data-i="${i}">Start</button>`:adBtn('life','+1 life')+`<button class="btn gold" data-a="shop">Out of lives · Shop</button>`;
   const nw=news.length?`<div class="news"><div class="h">NEW IN THIS ${i==='endless'?'CHAPTER':'LEVEL'}</div>${news.map(newsRow).join('')}</div>`:'';
   if(i==='endless'){modal(`<div class="kick">CHAPTER 3 · PREVIEW</div><h2>Compound lab</h2><p>Endless. Bond atoms into real molecules. ${S.best?'Best score: '+S.best:''}</p>${lifeRow}${nw}
@@ -775,7 +786,7 @@ function buy(k){const pk=PACKS.find(p=>p.id===k),price=k==='life'?30:k==='refill
 
 // ---------- engine ----------
 let tFlash=-9,chambers=[],chaos=false,mode='levels',lv,cur=0,base=0,blobs,sparks,pops,rings,bubbles,steam,shards,merges,fx,bonds,mols,clId,score,time,shake,lx,aim,hold,loaded,nextL,cool,state,timeLeft,shotN,fusions,heat,ke,recent,comboUsed,acc0,tilt=null,gamma=null,gamma0=null,tShow=0,stage=0,molN=0;
-const rad=t=>mode==='endless'?CEL[t][3]:15*Math.pow(1.2,t-base);
+const rad=t=>mode==='endless'?CEL[t][3]:lv&&lv.stellar?14*Math.pow(1.065,t):15*Math.pow(1.2,t-base);
 function mkBlob(t,x,y,vx,vy,s,kind){const r=kind?SP[kind].r:rad(t),n=Math.min(26,Math.round(12+r*.13)),pts=[];
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,cx=Math.cos(a),cy=Math.sin(a);pts.push({x:x+cx*r*s,y:y+cy*r*s,ox:0,oy:0,vx,vy,ux:cx,uy:cy})}
   return {t,kind,r,n,pts,s,age:0,m:false,cx:x,cy:y,spin:Math.random()*6,over:0,cl:0,mol:null,ch:0}}
@@ -788,7 +799,7 @@ function shapeMatch(b,k,sk){centroid(b);let a=0,c=0;const rs=b.r*b.s;
   for(const p of b.pts){const qx=p.ux*rs-sk*p.uy*rs,qy=p.uy*rs;p.x+=(b.cx+co*qx-si*qy-p.x)*k;p.y+=(b.cy+si*qx+co*qy-p.y)*k}}
 function inside(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
 function canMerge(A,Bb){return mode==='levels'&&!A.m&&!Bb.m&&!(A.inert>time)&&!(Bb.inert>time)&&!(A.pre&&Bb.pre&&state==='play')&&A.age>.03&&Bb.age>.03&&(state==='play'||(state==='settle'&&A.t+1<lv.goal-1))}
-function pushPts(A,Bb){const P=Bb.pts,n=P.length,rb=Bb.r*Bb.s+16,tl=tiltOn(),push=tl&&A.t!==Bb.t?.22:.5,rep=mode==='endless'?(!A.kind&&!Bb.kind&&!(A.mol&&A.mol===Bb.mol)&&!(A.cl&&A.cl===Bb.cl)&&!bondOK(A,Bb)):(A.t!==Bb.t&&!A.kind&&!Bb.kind);
+function pushPts(A,Bb){const P=Bb.pts,n=P.length,rb=Bb.r*Bb.s+16,tl=tiltOn(),push=tl&&A.t!==Bb.t?.22:.5,rep=mode==='endless'?(!A.kind&&!Bb.kind&&!(A.mol&&A.mol===Bb.mol)&&!(A.cl&&A.cl===Bb.cl)&&!bondOK(A,Bb)):(!fuseOK(A.t,Bb.t)&&!A.kind&&!Bb.kind);
   for(const p of A.pts){const ddx=p.x-Bb.cx,ddy=p.y-Bb.cy;if(ddx*ddx+ddy*ddy>rb*rb)continue;
     let bd=1e9,bj=0,bu=0,bx=0,by=0;
     for(let j=0;j<n;j++){const a=P[j],b=P[(j+1)%n],ex=b.x-a.x,ey=b.y-a.y;let u=((p.x-a.x)*ex+(p.y-a.y)*ey)/(ex*ex+ey*ey||1);u=u<0?0:u>1?1:u;const qx=a.x+ex*u,qy=a.y+ey*u,d=(qx-p.x)**2+(qy-p.y)**2;if(d<bd){bd=d;bj=j;bu=u;bx=qx;by=qy}}
@@ -796,7 +807,7 @@ function pushPts(A,Bb){const P=Bb.pts,n=P.length,rb=Bb.r*Bb.s+16,tl=tiltOn(),pus
     if(ins&&state==='play'&&chaos&&A.mol&&Bb.mol&&A.mol!==Bb.mol&&A.mol.r===Bb.mol.r&&!A.mol.bt&&!Bb.mol.bt){bottle(A.mol,Bb.mol);return}
     if(near&&state==='play'&&!A.m&&!Bb.m&&A.age>.03&&Bb.age>.03){
       if((A.kind||Bb.kind)&&ins){A.m=Bb.m=true;fx.push([A,Bb]);return}
-      if(mode==='levels'&&!A.kind&&!Bb.kind&&A.t===Bb.t&&canMerge(A,Bb)){A.m=Bb.m=true;merges.push([A,Bb]);return}
+      if(mode==='levels'&&!A.kind&&!Bb.kind&&fuseOK(A.t,Bb.t)&&canMerge(A,Bb)){A.m=Bb.m=true;merges.push([A,Bb]);return}
       if(mode==='endless'&&!A.kind&&!Bb.kind&&!(A.inert>time)&&!(Bb.inert>time))tryBond(A,Bb)}
     else if(ins&&state==='settle'&&canMerge(A,Bb)&&A.t===Bb.t&&!A.kind&&!Bb.kind){A.m=Bb.m=true;merges.push([A,Bb]);return}
     if(ins){p.x+=dx*push;p.y+=dy*push;a.x-=dx*push*(1-bu);a.y-=dy*push*(1-bu);b.x-=dx*push*bu;b.y-=dy*push*bu}
@@ -818,7 +829,7 @@ function step(h){const ga=tiltAng(),gx=G*Math.sin(ga),gy=G*Math.cos(ga)*(state==
   for(const b of blobs){b.age+=h;b.s+=(1-b.s)*Math.min(1,h*9);const lift=b.mol&&b.mol.bt?-2.4:1;for(const p of b.pts){p.ox=p.x;p.oy=p.y;p.vx+=gx*h;p.vy+=gy*h*lift;p.x+=p.vx*h;p.y+=p.vy*h}}
   for(let it=0;it<3;it++){for(const b of blobs)shapeMatch(b,stiff(b),b.kind?0:sk);if(mode==='endless')constraints();
     for(let i=0;i<blobs.length;i++)for(let j=i+1;j<blobs.length;j++){const A=blobs[i],Bb=blobs[j];if(A.m||Bb.m)continue;if(A.mol&&A.mol===Bb.mol)continue;const rr=(A.r*A.s+Bb.r*Bb.s)*1.12+18,dx=A.cx-Bb.cx,dy=A.cy-Bb.cy;if(dx*dx+dy*dy>rr*rr)continue;
-      if((A.cl&&A.cl===Bb.cl))continue;if(!(mode==='levels'&&A.t===Bb.t&&!A.kind&&!Bb.kind))sepCore(A,Bb);pushPts(A,Bb);if(!A.m)pushPts(Bb,A)}
+      if((A.cl&&A.cl===Bb.cl))continue;if(!(mode==='levels'&&fuseOK(A.t,Bb.t)&&!A.kind&&!Bb.kind))sepCore(A,Bb);pushPts(A,Bb);if(!A.m)pushPts(Bb,A)}
     for(const b of blobs)walls(b)}
   for(const b of blobs){shapeMatch(b,.35,b.kind?0:sk);roundify(b,b.kind?0:Math.abs(sk));walls(b)}
   for(const b of blobs){for(const p of b.pts){p.vx=(p.x-p.ox)/h*.997;p.vy=(p.y-p.oy)/h*.997}centroid(b)}
@@ -828,10 +839,10 @@ const Q=t=>Math.round(10*(t+1)**2);
 function react(t){heat+=Q(Math.min(t,10));fusions++;recent.push(time);
   if(!comboUsed&&recent.filter(x=>time-x<1.6).length>=3&&state==='play'&&mode==='levels'){comboUsed=true;nextL={t:0,kind:'cat',label:'COMBO'};pop(200,TOP+40,'COMBO! Catalyst next',22,'#ffd36b');tone(990,.25,'triangle',.12)}}
 function made(t){ptFlash(t,'made');if(state==='play'&&t>=lv.goal)win()}
-function spawn(t,x,y,s){t=Math.min(EL.length-1,t);blobs.push(mkBlob(t,x,y,0,0,s));made(t)}
-function doMerges(){for(const [A,Bb] of merges){const t=Math.min(EL.length-1,A.t+1),wa=A.r*A.r,wb=Bb.r*Bb.r,x=(A.cx*wa+Bb.cx*wb)/(wa+wb),y=(A.cy*wa+Bb.cy*wb)/(wa+wb);
-  kill(A,Bb);ptFlash(A.t,'used');burst(x,y,EL[A.t][2],14+(t-base)*3);react(t);spawn(t,x,y,Math.max(A.r,Bb.r)/rad(t));if(vs)vsAttack(t);
-  const v=2**(t-base+1);score+=v;pop(x,y,EL[t][1]+'! +'+v,15+(t-base)*1.6);tone(220*2**((t-base)/4),.22,'sine',.2);shake=Math.max(shake,t-base);vib(10+(t-base)*4)}merges=[]}
+function spawn(t,x,y,s){t=Math.min(EL.length-1,t);const nb=mkBlob(t,x,y,0,0,s);if(stellarOn()&&t===BE8){nb.shaky=time+BE_LIFE;pop(x,y-30,'Beryllium-8! Fuse it fast',15,'#9be36a')}blobs.push(nb);made(t)}
+function doMerges(){for(const [A,Bb] of merges){const t=Math.min(EL.length-1,fuseInto(A.t,Bb.t)),wa=A.r*A.r,wb=Bb.r*Bb.r,x=(A.cx*wa+Bb.cx*wb)/(wa+wb),y=(A.cy*wa+Bb.cy*wb)/(wa+wb);
+  kill(A,Bb);ptFlash(A.t,'used');if(Bb.t!==A.t)ptFlash(Bb.t,'used');const q=stellarOn()?Math.min(8,Math.round(t/3)):t-base;burst(x,y,EL[A.t][2],14+q*3);react(stellarOn()?Math.min(t,10):t);spawn(t,x,y,Math.max(A.r,Bb.r)/rad(t));if(vs)vsAttack(t);
+  const v=stellarOn()?10*(t+1):2**(t-base+1);score+=v;pop(x,y,(stellarOn()&&A.t!==Bb.t?EL[A.t][0]+' + '+EL[Bb.t][0]+' → ':'')+EL[t][1]+'! +'+v,15+q*1.6);tone(220*2**(q/4),.22,'sine',.2);shake=Math.max(shake,q);vib(10+q*4)}merges=[]}
 // compound bonding
 const compOf=cl=>{const c={};for(const b of blobs)if(b.cl===cl&&!b.mol)c[b.t]=(c[b.t]||0)+1;return c};
 const atomOK=i=>{const s2=CEL[i][0];return s2==='Na'?cleared(9):s2==='Cl'?cleared(15):true},recOK=r=>r.atoms.every(([s2])=>atomOK(CI[s2]));
@@ -865,7 +876,7 @@ function endlessUpdate(dt){if(!chaos){const lim=[10,14,20][chambers.length-1];fo
   const ns=STAGES.filter(s=>score>=s).length-1;if(ns>stage){stage=ns;const na=STAGE_ATOMS[stage].filter(a=>atomOK(CI[a]));if(na.length)toast('New atoms arriving: '+na.map(a=>CEL[CI[a]][1]).join(' and ')+'. New recipes unlocked.');renderBook()}
   if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){layout(n);toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}
 function trigger(S2,O){
-  if((S2.kind==='cat'||S2.kind==='core')&&O&&mode==='levels'){const up=SP[S2.kind].up;let t=Math.min(EL.length-1,O.t+up);if(O.t<lv.goal)t=Math.min(t,lv.goal);kill(S2,O);ptFlash(O.t,'used');for(let k=O.t+1;k<t;k++)setTimeout(()=>ptFlash(k,'made'),(k-O.t)*140);
+  if((S2.kind==='cat'||S2.kind==='core'||S2.kind==='neutron')&&O&&mode==='levels'){const up=SP[S2.kind].up;let t=Math.min(EL.length-1,O.t+up);if(O.t<lv.goal)t=Math.min(t,lv.goal);kill(S2,O);ptFlash(O.t,'used');for(let k=O.t+1;k<t;k++)setTimeout(()=>ptFlash(k,'made'),(k-O.t)*140);
     burst(O.cx,O.cy,SP[S2.kind].c,44);burst(O.cx,O.cy,EL[t][2],24);rings.push({x:O.cx,y:O.cy,l:1});react(t);spawn(t,O.cx,O.cy,O.r/rad(t));pop(O.cx,O.cy-10,EL[O.t][0]+' → '+EL[t][0]+'!',26,'#ffd36b');score+=2**(t-base+1);shake=9;tone(660,.3,'triangle',.18);vib(30);return}
   if(S2.kind==='spark'&&O&&mode==='endless'&&!O.mol&&!chaos){kill(S2);const tg=chambers[O.ch].target;let id=O.cl;if(!id||!subC(compOf(id),tg.cnt)){id=0}if(!id&&tg.cnt[O.t]){id=++clId;O.cl=id}if(!id)id=++clId;const c=compOf(id);
     for(const k in tg.cnt){for(let n=c[k]||0;n<tg.cnt[k];n++){const nb=mkBlob(+k,O.cx+(Math.random()-.5)*40,O.cy-30-Math.random()*20,0,0,.4);nb.cl=id;nb.age=1;nb.ch=O.ch;blobs.push(nb)}}burst(O.cx,O.cy,'#9ff0ff',50);shake=8;vib([30,30,60]);formMol(id,tg);return}
@@ -896,7 +907,119 @@ function tone(f,d,type,vol,delay=0){if(muted||!actx)return;try{const t=actx.curr
 function noise(d,vol){if(muted||!actx)return;try{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=actx.createBufferSource(),g=actx.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g).connect(actx.destination);s.start()}catch(e){}}
 let tt=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;tt=3.5}
 function exposed(){return blobs.filter(b=>!b.kind&&!blobs.some(o=>o!==b&&o.cy<b.cy-4&&Math.abs(o.cx-b.cx)<(o.r*o.s+b.r*b.s)*.8))}
-function deal(){shotN++;
+// ---------- Stellar Voyage (test): fusion the way stars do it ----------
+// Rule: atomic numbers add. Two atoms fuse only if one of them is H or He, or they are the same element,
+// and only up to iron (Z = 26), where real stellar fusion stops. Any other pair bounces.
+// Be made in the flask is beryllium-8: it splits back into two He after a moment unless it fuses first.
+const stellarOn = () => !!(lv && lv.stellar && mode === 'levels');
+function fuseOK(a, b) {                       // a, b are element indexes (Z - 1)
+  if (!stellarOn()) return a === b;
+  const za = a + 1, zb = b + 1;
+  return (a === b || za <= 2 || zb <= 2) && za + zb <= 26;
+}
+const fuseInto = (a, b) => stellarOn() ? a + b + 1 : a + 1;   // Z(a) + Z(b), as an index
+const BE8 = 3, BE_LIFE = 2.6;
+// worlds and levels: goal is the element index (Z - 1); mix = weights of the atoms you are dealt
+const SWORLDS = [
+  { name: 'Big Bang Nursery', c: '#c9a7ff', art: 'H', blurb: 'The first three minutes made hydrogen, helium and a pinch of lithium.' },
+  { name: 'The Sun', c: '#ffd36b', art: '☀', blurb: 'Hydrogen burning: a star like ours turns H into He, one proton at a time.' },
+  { name: 'Red Giant', c: '#ff7a5c', art: 'He', blurb: 'Helium burning: three He make carbon, then each extra He adds two.' },
+  { name: 'Supergiant', c: '#7d93ff', art: 'Fe', blurb: 'Carbon, oxygen and silicon burning, layer by layer, down to an iron core.' }
+];
+const SLEVELS = [
+  { w: 0, goal: 1,  t: 30, mix: { 0: 1 },                         mech: ['stellar'], seed: [] },
+  { w: 0, goal: 2,  t: 28, mix: { 0: .5, 1: .5 },                 mech: [], seed: [[0, 100], [0, 300]] },
+  { w: 0, goal: 4,  t: 30, mix: { 0: .45, 1: .55 },               mech: ['shaky'], seed: [[0, 90], [0, 310]] },
+  { w: 1, goal: 5,  t: 28, mix: { 0: .4, 1: .6 },                 mech: ['neutron'], seed: [[0, 80], [2, 320]] },
+  { w: 1, goal: 6,  t: 30, mix: { 0: .45, 1: .55 },               mech: [], seed: [[2, 90], [0, 200], [1, 310]] },
+  { w: 1, goal: 7,  t: 32, mix: { 0: .45, 1: .55 },               mech: ['flare'], deb: { flare: 13 }, seed: [[2, 80], [2, 320], [0, 200]] },
+  { w: 1, goal: 9,  t: 30, mix: { 0: .4, 1: .55, 5: .05 },        mech: [], deb: { flare: 11 }, seed: [[4, 80], [4, 320], [1, 200]] },
+  { w: 2, goal: 11, t: 32, mix: { 0: .25, 1: .65, 5: .1 },        mech: ['ray'], deb: { ray: 14 }, seed: [[5, 90], [2, 310]] },
+  { w: 2, goal: 13, t: 32, mix: { 0: .25, 1: .65, 5: .1 },        mech: [], deb: { ray: 12 }, seed: [[7, 90], [4, 310], [0, 200]] },
+  { w: 2, goal: 15, t: 35, mix: { 0: .25, 1: .6, 5: .08, 7: .07 }, mech: [], deb: { ray: 12, flare: 15 }, seed: [[5, 80], [9, 310]] },
+  { w: 2, goal: 17, t: 38, mix: { 0: .25, 1: .6, 5: .08, 7: .07 }, mech: ['swell'], deb: { ray: 13, swell: 1 }, seed: [[9, 90], [5, 310]] },
+  { w: 3, goal: 19, t: 40, mix: { 0: .2, 1: .5, 5: .15, 7: .15 }, mech: ['photo'], deb: { photo: 14 }, seed: [[9, 80], [7, 310]] },
+  { w: 3, goal: 21, t: 45, mix: { 0: .2, 1: .5, 5: .15, 7: .15 }, mech: [], deb: { photo: 13, ray: 16 }, seed: [[11, 90], [9, 310]] },
+  { w: 3, goal: 23, t: 40, mix: { 0: .2, 1: .5, 7: .15, 9: .15 }, mech: [], deb: { photo: 12, swell: 1 }, seed: [[11, 90], [7, 310]] },
+  { w: 3, goal: 25, t: 48, mix: { 0: .2, 1: .45, 7: .15, 9: .1, 11: .1 }, mech: ['iron'], deb: { photo: 12, ray: 15, swell: 1 }, seed: [[11, 90], [9, 310]] }
+].map((l, i) => Object.assign({ stellar: true, n: i, base: 0, name: EL[l.goal][1], time: l.t, free: 0, pool: [], assist: .15, drop: .04, drops: ['time', 'bomb', 'neutron'] }, l));
+const SMECH = {
+  stellar: ['Stellar rules', 'Atomic numbers add, like real fusion. Atoms fuse only with H, with He, or with an identical atom: H + H = He, He + Li = B, O + O = S. Any other pair just bounces.', '#ffd36b', '+'],
+  shaky:   ['The beryllium race', 'He + He makes beryllium-8, which splits back into two He in about 2 seconds. Catch it with H (makes B), He (makes C) or another Be (makes O) before it falls apart. Real stars do exactly this.', '#9be36a', 'Be'],
+  neutron: ['Rare drop: free neutron', 'About one shot in 25 is a powerup. A free neutron turns any atom it touches into the next element, the way real heavy elements are built.', '#9fb3c8', 'n'],
+  flare:   ['Debuff: solar flare', 'Every few seconds a flare blasts across the flask and shoves everything sideways. Watch for the warning arrow.', '#ffb36b', '☀'],
+  ray:     ['Debuff: cosmic ray', 'A cosmic ray strikes an atom and chips a proton off it: the atom drops one element and a stray H appears. This is how real lithium, beryllium and boron are made in space.', '#7ff3ff', '⚡'],
+  swell:   ['Debuff: the star swells', 'As the star expands, the red danger line creeps lower. Keep your stack short.', '#ff5d8f', '↓'],
+  photo:   ['Debuff: photodisintegration', 'In a supergiant\'s core, light is so intense it knocks a helium out of your heaviest atom (it drops two elements). The target glows first.', '#e982ff', '✦'],
+  iron:    ['The iron wall', 'Fusion stops at iron (Fe, 26): beyond it, fusing costs energy instead of releasing it. Make iron to finish the voyage.', '#9aa0ab', 'Fe']
+};
+SP.neutron = { name: 'Free neutron', c: '#a9bdd4', g: 'n', r: 17, up: 1, desc: 'Rare drop. Touch any atom to turn it into the next element (neutron capture, then beta decay).' };
+
+// ---- the dealer: weighted atoms, sometimes a partner for what's on top, rarely a powerup ----
+function stDeal() {
+  if (Math.random() < lv.drop) { const k = lv.drops[Math.floor(Math.random() * lv.drops.length)]; return { t: 0, kind: k, label: 'RARE' } }
+  if (Math.random() < lv.assist) {
+    const e = exposed().filter(b => !b.kind && b.t < lv.goal); if (e.length) { const b = e[Math.floor(Math.random() * e.length)]; const opts = [0, 1]; if (b.t + 1 + b.t + 1 <= 26 && b.t <= 7) opts.push(b.t); return { t: opts[Math.floor(Math.random() * opts.length)] } }
+  }
+  let r = Math.random() * Object.values(lv.mix).reduce((a, b) => a + b, 0);
+  for (const [t, w] of Object.entries(lv.mix)) { r -= w; if (r <= 0) return { t: +t } }
+  return { t: 0 };
+}
+
+// ---- debuffs and the shaky beryllium ----
+let st = null;   // per-level timers
+function stReset() { st = { flare: lv.deb && lv.deb.flare ? lv.deb.flare * .7 : 0, ray: lv.deb && lv.deb.ray ? lv.deb.ray * .8 : 0, photo: lv.deb && lv.deb.photo ? lv.deb.photo * .8 : 0, warn: null, t0: time }; DANGER = DANGER0 }
+function stTick(dt) {
+  if (!stellarOn() || state !== 'play') return;
+  // beryllium-8 falls apart unless it fused in time
+  for (const b of blobs.slice()) if (b.shaky && !b.m && time > b.shaky) {
+    kill(b); burst(b.cx, b.cy, '#9be36a', 22); pop(b.cx, b.cy - 26, 'Be-8 split!', 17, '#9be36a'); tone(260, .2, 'triangle', .1);
+    for (const s of [-1, 1]) { const h = mkBlob(1, b.cx + s * 14, b.cy - 6, s * 120, -60, .9); h.age = .2; blobs.push(h) }
+  }
+  const D = lv.deb || {};
+  if (D.swell) DANGER = DANGER0 + Math.min(70, (time - st.t0) * 1.1);
+  if (st.warn && time >= st.warn.at) { const w = st.warn; st.warn = null; w.go() }
+  for (const k of ['flare', 'ray', 'photo']) {
+    if (!D[k] || st.warn) continue;
+    st[k] -= dt; if (st[k] > 0) continue;
+    st[k] = D[k] * (.85 + Math.random() * .3);
+    if (k === 'flare') { const dir = Math.random() < .5 ? -1 : 1; pop(W / 2, TOP + 40, dir < 0 ? '☀ Solar flare ←' : '☀ Solar flare →', 20, '#ffb36b'); tone(140, .5, 'sawtooth', .04);
+      st.warn = { at: time + 1.5, go: () => { shake = 8; vib([30, 40, 30]); noise(.4, .12); for (const b of blobs) for (const p of b.pts) { p.vx += dir * (260 + Math.random() * 80); p.vy -= 60 } heatFlash('#ffb36b') } } }
+    if (k === 'ray') { const c = blobs.filter(b => !b.kind && !b.m && !b.shaky && b.t >= 2); if (!c.length) continue; const b = c[Math.floor(Math.random() * c.length)]; b.rayT = time;
+      st.warn = { at: time + 1, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1 }); burst(b.cx, b.cy, '#7ff3ff', 26); pop(b.cx, b.cy - 28, 'Cosmic ray! ' + EL[b.t][0] + ' → ' + EL[b.t - 1][0] + ' + H', 17, '#7ff3ff'); tone(1800, .15, 'square', .05); vib(25);
+        blobs.push(mkBlob(b.t - 1, b.cx, b.cy, 0, 0, b.r / rad(b.t - 1))); const h = mkBlob(0, b.cx + 18, b.cy - 20, 160, -120, .9); h.age = .2; blobs.push(h) } } }
+    if (k === 'photo') { const c = blobs.filter(b => !b.kind && !b.m && !b.shaky && b.t >= 5).sort((a, b) => b.t - a.t); if (!c.length) continue; const b = c[0]; b.photoT = time;
+      st.warn = { at: time + 1.5, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1, big: 1 }); burst(b.cx, b.cy, '#e982ff', 34); pop(b.cx, b.cy - 30, 'Photodisintegration! ' + EL[b.t][0] + ' → ' + EL[b.t - 2][0] + ' + He', 16, '#e982ff'); tone(2200, .25, 'sine', .06); vib([20, 20, 40]); shake = 6;
+        blobs.push(mkBlob(b.t - 2, b.cx, b.cy, 0, 0, b.r / rad(b.t - 2))); const h = mkBlob(1, b.cx - 20, b.cy - 24, -150, -140, .9); h.age = .2; blobs.push(h) } } }
+  }
+}
+function heatFlash(c) { rings.push({ x: W / 2, y: (TOP + B) / 2, l: 1, big: 1 }) }
+function stDecor(b) {           // marks drawn on top of atoms: Be-8 countdown, cosmic-ray and photon targets
+  if (b.shaky) { const f = Math.max(0, (b.shaky - time) / BE_LIFE), r = b.r * b.s + 6; ctx.strokeStyle = '#9be36a'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(b.cx, b.cy, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); ctx.stroke(); ctx.setLineDash([]) }
+  for (const [k, col] of [['rayT', '#7ff3ff'], ['photoT', '#e982ff']]) if (b[k] && time - b[k] < 1.6) { const a = .5 + .5 * Math.sin(time * 20); ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r * b.s + 9, 0, 6.283); ctx.stroke(); if (k === 'rayT') { ctx.beginPath(); ctx.moveTo(b.cx + 60, TOP - 30); ctx.lineTo(b.cx, b.cy); ctx.stroke() } ctx.globalAlpha = 1 }
+}
+
+// ---- screens: world select and level briefing ----
+function stMap() {
+  S.sstars = S.sstars || [];
+  const total = S.sstars.reduce((a, b) => a + (b || 0), 0);
+  modal(`<div class="kick">STELLAR VOYAGE · TEST LEVELS · BETA</div><h2>Fuse like a star</h2><p class="regen">${total} of ${SLEVELS.length * 3} stars · all 15 test levels are open</p>
+    ${SWORLDS.map((w, wi) => `<div class="sworld" style="--c:${w.c}"><div class="swh"><i>${w.art}</i><div><b>${w.name}</b><small>${w.blurb}</small></div></div>
+      <div class="smoons">${SLEVELS.map((l, i) => [l, i]).filter(([l]) => l.w === wi).map(([l, i]) => { const s = S.sstars[i] || 0; return `<button class="smoon${s ? ' done' : ''}" data-a="st:${i}" style="--a:${EL[l.goal][2]}"><i>${EL[l.goal][0]}</i><span>${i + 1}</span><em>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</em></button>` }).join('')}</div></div>`).join('')}
+    <div class="row"><button class="btn ghost" data-a="close">Back</button></div>`);
+}
+function stBrief(i) {
+  const l = SLEVELS[i], w = SWORLDS[l.w], el = EL[l.goal]; S.seen = S.seen || [];
+  const news = l.mech.filter(k => !S.seen.includes('sm:' + k)), deb = Object.keys(l.deb || {});
+  const rows = (news.length ? news : ['stellar']).map(k => { const m = SMECH[k]; return `<div class="nw"><i style="background:${m[2]}">${m[3]}</i><div><b>${m[0]}</b><small>${m[1]}</small></div></div>` }).join('');
+  modal(`<div class="kick">${w.name.toUpperCase()} · LEVEL ${i + 1} OF ${SLEVELS.length}</div>${orb(el[2], el[0])}<h2>Make ${el[1]}</h2><p>Atomic number ${l.goal + 1} in ${l.time} seconds.</p>
+    <div class="news"><div class="h">${news.length ? 'NEW IN THIS LEVEL' : 'REMEMBER'}</div>${rows}</div>
+    ${deb.length ? `<p class="regen">Debuffs here: ${deb.map(k => SMECH[k][0].replace('Debuff: ', '')).join(', ')}</p>` : ''}
+    <div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${lifeHTML(S.lives)}</div>
+    <div class="row">${S.lives > 0 ? `<button class="btn" data-a="stgo:${i}">Start</button>` : `<button class="btn gold" data-a="shop">Out of lives · Shop</button>`}<button class="btn ghost" data-a="stmap">Levels</button></div>`);
+}
+
+function deal(){shotN++;if(stellarOn())return stDeal();
   if(mode==='endless'&&!chaos){const avail=STAGE_ATOMS.slice(0,stage+1).flat().map(a=>CI[a]).filter(atomOK);if(Math.random()<[.78,.68,.58][chambers.length-1]){const ch=Math.floor(Math.random()*chambers.length),tg=chambers[ch].target;let best={};
       for(const id of new Set(blobs.filter(b=>b.ch===ch&&b.cl&&!b.mol).map(b=>b.cl))){const c=compOf(id);if(Object.values(c).reduce((a,b)=>a+b,0)>Object.values(best).reduce((a,b)=>a+b,0))best=c}
       const need=Object.keys(tg.cnt).flatMap(k=>Array(Math.max(0,tg.cnt[k]-(best[k]||0))).fill(+k));if(need.length)return {t:need[Math.floor(Math.random()*need.length)]}}
@@ -931,21 +1054,21 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
-function start(i){regen();const isVs=i==='vs';if(!isVs&&S.lives<=0){brief(i);return}if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';showScreen('game');
+function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display=isVs&&vs.kind==='pvp'?'none':'';
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · vs '+vs.opp.name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
-  else{cur=i;lv=i==='tc'?TESTLV:isVs?vsLevel():LEVELS[i];base=lv.base;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · vs '+vs.opp.name):i==='tc'?'Test lab · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs);$('pt5').classList.toggle('hidden',!lv.test);timeLeft=lv.time;resize();
+  else{cur=i;lv=i==='tc'?TESTLV:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · vs '+vs.opp.name):i==='tc'?'Test lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test);timeLeft=lv.time;resize();
     lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,x,385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
-    sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';
+    sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';if(lv.stellar)stReset();
     cells.forEach((c,k)=>{c.classList.toggle('goal',k===lv.goal);c.classList.toggle('far',k<base||k>lv.goal)});cells5.forEach((c,k)=>c.classList.toggle('goal',k+36===lv.goal));ptUpdate(true);
-    nextL={t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
+    nextL=lv.stellar?{t:0}:{t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
   renderTray();tickRegen()}
-function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();showScreen(mode==='endless'||wasVs?'home':lv&&lv.test?'decay':'map')}
-function win(){if(state!=='play')return;if(lv&&lv.vs){vsFinish(true,'goal');return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.test?!S.tstars:!S.stars[cur],coins=first?8+4*st:2+st;
-  if(lv.test)S.tstars=Math.max(S.tstars||0,st);else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
-  setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.test?'TEST LAB':'LEVEL '+(cur+1)} COMPLETE</div>${orb(el[2],el[0])}<h2>${el[1]} synthesized!</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${Math.ceil(timeLeft)} s left · ${fusions} fusions</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' (replay)'}</div><div class="row">${adBtn('double','double coins')}</div>
-    <div class="row">${lv.test?'<button class="btn" data-a="retry">Play again</button>':`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
+function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs||wasSt?'home':lv&&lv.test?'decay':'map');if(wasSt)stMap()}
+function win(){if(state!=='play')return;if(lv&&lv.vs){vsFinish(true,'goal');return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!S.tstars:!S.stars[cur],coins=first?8+4*st:2+st;
+  if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test)S.tstars=Math.max(S.tstars||0,st);else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
+  setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?'STELLAR LEVEL '+(lv.n+1):lv.test?'TEST LAB':'LEVEL '+(cur+1)} COMPLETE</div>${orb(el[2],el[0])}<h2>${el[1]} synthesized!</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${Math.ceil(timeLeft)} s left · ${fusions} fusions</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' (replay)'}</div><div class="row">${adBtn('double','double coins')}</div>
+    <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">Next: ${EL[SLEVELS[lv.n+1].goal][1]}</button>`:'<button class="btn" data-a="retry">Play again</button>'):lv.test?'<button class="btn" data-a="retry">Play again</button>':`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
 const ACC={shatter:['The flask shattered!','Thermal shock cracked the glass and everything spilled out.'],fire:['Accidental combustion!','The mixture ignited and the flask went up in flames.'],fume:['Toxic fumes!','A runaway reaction filled the lab with green gas.'],spill:['The flask boiled over!','The mixture foamed up and poured over the rim.'],quit:['Experiment abandoned','Walking away from a live reaction counts as an accident.']};
 function overLimit(){return mode!=='endless'?3:chaos?3:[5,4.5,4][chambers.length-1]}
 let accWhy='';
@@ -1028,7 +1151,7 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
   for(const g of rings){ctx.strokeStyle=`rgba(255,240,200,${g.l})`;ctx.lineWidth=4*g.l;ctx.beginPath();ctx.arc(g.x,g.y,(1-g.l)*(g.big?150:90)+10,0,6.28);ctx.stroke()}
   for(const m of mols){const a=m.bt?Math.max(0,1-(time-m.bt-.3)/.6):1;for(const [i,j] of m.r.bonds){const A=m.mem[i],Bb=m.mem[j];if(A&&Bb)stick(A.b,Bb.b,a)}}
   for(const bd of bonds)spring(bd.a,bd.b);
-  for(const b of blobs)drawBlob(b);
+  for(const b of blobs){drawBlob(b);if(lv&&lv.stellar)stDecor(b)}
   for(const s of shards){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillStyle='rgba(220,235,255,.55)';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-s.s);ctx.lineTo(s.s*s.d,s.s*.6);ctx.lineTo(-s.s*.7,s.s*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
   ctx.restore();
   if(ac&&ac.type==='fire'){for(let i=0;i<70;i++){const k=(i*37%70)/70,ph=(time*1.6+k)%1,x=L+k*(R-L)+Math.sin(time*7+i)*10,y=B-ph*(B-TOP+160)*Math.min(1,ae*1.5),s=(1-ph)*30*Math.min(1,ae*2);ctx.fillStyle=`rgba(255,${120+ph*120|0},40,${(1-ph)*.8})`;ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.quadraticCurveTo(x,y-s*2,x+s*.5,y);ctx.fill()}
@@ -1052,7 +1175,7 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
     if(!lv.vs){ctx.beginPath();ctx.roundRect(180,40,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(180,40,112*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('race time',236,40)}}
   ctx.textAlign='right';ctx.fillStyle='#b9a3cf';ctx.font='500 12px Fredoka,system-ui';ctx.fillText('next',R-30,24);if(nextL)icon(nextL.t,nextL.kind,R-12,24,nextL.kind?12:Math.min(14,rad(nextL.t)*.6))}
 function update(dt){time+=dt;shake*=.88;if(shake<.2)shake=0;if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
-  if(state==='play'){vsTick(dt);if(mode==='levels'&&!(lv&&lv.vs)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!revived&&adsLeft()>0){revived=true;reviveOffer()}else accident('time')}}cool-=dt;if(!loaded&&cool<=0)load();if(aim)hold+=dt;
+  if(state==='play'){vsTick(dt);stTick(dt);if(mode==='levels'&&!(lv&&lv.vs)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!revived&&adsLeft()>0){revived=true;reviveOffer()}else accident('time')}}cool-=dt;if(!loaded&&cool<=0)load();if(aim)hold+=dt;
     const lim=overLimit();for(const b of blobs){if(b.age>1.2&&!b.kind&&!(b.mol&&b.mol.bt)&&!b.fade&&b.cy-b.r*b.s<DANGER)b.over+=dt;else b.over=0;if(b.over>lim){const nm=b.mol?b.mol.r.name:mode==='endless'?CEL[b.t][1]:EL[b.t][1];accident('spill',mode==='endless'?`A ${nm.toLowerCase()} ${b.mol?'molecule':'atom'}${!chaos&&chambers.length>1?' in chamber '+(b.ch+1):''} stayed above the red danger line for ${lim} seconds. There is no timer in the Compound lab: this is the only way a run ends.`:`A ${nm.toLowerCase()} atom stayed above the red danger line for ${lim} seconds.`);break}}
     for(const b of blobs)if((b.kind==='bomb'||b.kind==='time')&&b.age>1.2&&!b.m){b.m=true;trigger(b,null)}
     if(mode==='endless')endlessUpdate(dt);else if(lv&&(lv.test||lv.mech&&lv.mech.includes('decay')))decayUpdate(dt);
@@ -1743,7 +1866,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) music
 $('hMusic').addEventListener('click', musicToggle);
 musicBtn(); introStart();
 
-window.__g={introEnd,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
+window.__g={introEnd,ff:n=>{for(let i=0;i<n;i++)tick(1/30)},bot:{aim:x=>{lx=x},fire:()=>fire(),get loaded(){return loaded},get nextL(){return nextL},exposed:()=>exposed()},get blobs(){return blobs},get gstate(){return state},get glv(){return lv},get timeLeft(){return timeLeft},get danger(){return DANGER},SLEVELS,fuseOK,fuseInto,stMap,startLv:start,get shotN(){return shotN},stDeal,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
 showScreen('home');requestAnimationFrame(frame);acctInit();setTimeout(betaWelcome,700);
 }
 </script>
