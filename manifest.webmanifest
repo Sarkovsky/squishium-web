@@ -1,0 +1,17 @@
+{
+  "name": "Squishium",
+  "short_name": "Squishium",
+  "description": "A squishy atom-fusion game: fuse along the Aufbau road, battle Kiev, and race other players.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#181222",
+  "theme_color": "#170d22",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
