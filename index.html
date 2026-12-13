@@ -358,16 +358,26 @@ function monFlag(kind, details) {
   if (MON.flagged.has(kind)) return; MON.flagged.add(kind);
   monQueue({ k: 'flag', kind, coins: S.coins, d: JSON.stringify(details || {}).slice(0, 1500) });
 }
+// ---- database connection: open only while it is needed ----
+// Each open connection counts towards the database's limit of simultaneous players (100 on the free plan),
+// so the game connects for a save, a load, a log upload or a PvP match, and disconnects 20 s after the last use.
+// Sign-in does not use this connection. Writes made while disconnected wait locally and are sent on reconnect.
+const DBL = { holds: 0, t: null, on: true, idle: 20000 };
+function dbOpen() { const db = firebase.database(); clearTimeout(DBL.t); if (!DBL.on) { db.goOnline(); DBL.on = true } return db }
+function dbIdle() { clearTimeout(DBL.t); if (DBL.holds > 0) return; DBL.t = setTimeout(() => { if (DBL.holds > 0) return; try { firebase.database().goOffline(); DBL.on = false } catch (e) {} }, DBL.idle) }
+async function dbUse(fn) { const db = dbOpen(); DBL.holds++; try { return await fn(db) } finally { DBL.holds--; dbIdle() } }
+function dbHold() { dbOpen(); DBL.holds++; let done = false; return () => { if (done) return; done = true; DBL.holds = Math.max(0, DBL.holds - 1); dbIdle() } }   // for PvP: stays connected until released
 async function monFlush() {
   try {
     if (!navigator.onLine || !window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth().currentUser) return;
-    const uid = firebase.auth().currentUser.uid, db = firebase.database();
+    const uid = firebase.auth().currentUser.uid;
     let q = []; try { q = JSON.parse(localStorage.getItem(MON_KEY) || '[]') } catch (e) {}
-    while (q.length) {
+    if (!q.length) return;
+    await dbUse(async db => { while (q.length) {
       const e = q[0];
       await db.ref('logs/' + (e.k === 'flag' ? 'flag' : 'err')).push(Object.assign({}, e, { uid, at: firebase.database.ServerValue.TIMESTAMP }));
       q.shift(); try { localStorage.setItem(MON_KEY, JSON.stringify(q)) } catch (_) {}
-    }
+    } });
   } catch (e) {}
 }
 // errors
@@ -1843,7 +1853,7 @@ function StoreFirebase() {
       if (!window.firebase) { const v = 'vendor/firebase-13.5.0/'; await loadScript(v + 'firebase-app-compat.js'); await loadScript(v + 'firebase-auth-compat.js'); await loadScript(v + 'firebase-database-compat.js') }
       if (!firebase.apps.length) firebase.initializeApp(window.SQ_FIREBASE);
       if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
-      st.me = firebase.auth().currentUser.uid; db = firebase.database();
+      st.me = firebase.auth().currentUser.uid; st.release = dbHold(); db = firebase.database();
       db.ref('.info/serverTimeOffset').on('value', s => { off = s.val() || 0 });
     },
     TS: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + off, key: () => db.ref().push().key,
@@ -1884,7 +1894,7 @@ const arenaOnline = () => /local/.test(location.hash) || !!(window.SQ_FIREBASE &
 let arena = null;   // { st, sub, n, me, phase: 'search'|'lobby'|'match'|'done', room, mem, ... }
 function arenaCancel() {
   const a = arena; if (!a) return; arena = null;
-  clearInterval(a.loop); clearInterval(a.uiT); (a.offs || []).forEach(f => f());
+  clearInterval(a.loop); clearInterval(a.uiT); (a.offs || []).forEach(f => f()); if (a.st.release) setTimeout(a.st.release, 3000);   // let the last writes go out, then let the connection close
   if (a.phase === 'search' && a.st.me) { a.st.remove(`mq/${a.sub}_${a.n}/${a.st.me}`); a.st.dcCancel(`mq/${a.sub}_${a.n}/${a.st.me}`) }
   if (a.room && a.phase !== 'done') a.st.set(`rooms2/${a.room}/left/${a.st.me}`, true);
 }
@@ -2142,14 +2152,14 @@ async function cloudPush() {
   if (!acct.user || !navigator.onLine) { acct.status = 'offline'; acctBadge(); return }
   const rev = Math.max(S.rev, acct.cloudRev + 1);
   try {
-    await firebase.database().ref('saves/' + acct.user.uid).set({ data: JSON.stringify(S), rev, at: firebase.database.ServerValue.TIMESTAMP, v: 1 });
+    await dbUse(db => db.ref('saves/' + acct.user.uid).set({ data: JSON.stringify(S), rev, at: firebase.database.ServerValue.TIMESTAMP, v: 1 }));
     acct.cloudRev = rev; try { localStorage.setItem(syncKey(), String(rev)) } catch (e) {}
     acct.status = 'saved';
   } catch (e) { acct.status = 'offline' }
   acctBadge();
 }
 async function cloudGet(uid) {
-  const snap = await Promise.race([firebase.database().ref('saves/' + uid).get(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
+  const snap = await dbUse(db => Promise.race([db.ref('saves/' + uid).get(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]));
   const v = snap.val(); if (!v) return null;
   return { rev: v.rev || 0, data: JSON.parse(v.data) };
 }
