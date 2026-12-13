@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="build-config.js" onerror="window.SQ_BUILD={}"></script>
 <script src="firebase-config.js" onerror="window.SQ_FIREBASE=null"></script>
+<script src="lang/phrases.js" onerror="window.SQ_PH={}"></script>
 <meta name="description" content="Squishium: a squishy soft-body atom fusion game. Classic mode follows the Aufbau road through the periodic table; Compound lab and Decay lab unlock from Classic progress.">
 <style>
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}
@@ -629,7 +630,8 @@ function betaWelcome(){$('betaTag').classList.toggle('hidden',!BETA);if(!BETA||S
 // Language: "auto" picks from the device's language, then its region (locale region, then time zone),
 // which is the closest a web/Android app gets to "where the game was downloaded".
 const LANGS = { en: 'English', fil: 'Filipino', ja: '日本語', es: 'Español' };
-const LREG = { JP: 'ja', PH: 'fil', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es' };
+// Philippines: English by default (most Filipino players play in English); Filipino only if the phone is set to Filipino or chosen in Settings
+const LREG = { JP: 'ja', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es' };
 const LTZ = { 'Asia/Tokyo': 'JP', 'Asia/Manila': 'PH', 'Europe/Madrid': 'ES', 'Atlantic/Canary': 'ES', 'America/Mexico_City': 'MX', 'America/Monterrey': 'MX', 'America/Tijuana': 'MX', 'America/Bogota': 'CO', 'America/Lima': 'PE', 'America/Santiago': 'CL', 'America/Caracas': 'VE', 'America/Argentina/Buenos_Aires': 'AR', 'America/Buenos_Aires': 'AR', 'America/Guayaquil': 'EC', 'America/Guatemala': 'GT', 'America/Havana': 'CU', 'America/La_Paz': 'BO', 'America/Santo_Domingo': 'DO', 'America/Montevideo': 'UY', 'America/Asuncion': 'PY', 'America/Panama': 'PA', 'America/Costa_Rica': 'CR', 'America/El_Salvador': 'SV', 'America/Tegucigalpa': 'HN', 'America/Managua': 'NI', 'America/Puerto_Rico': 'PR' };
 function detectLang() {
   const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(x => String(x));
@@ -641,7 +643,7 @@ function detectLang() {
 }
 const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true }, S.set || {}));
 let LANG = 'en';
-function setLang() { const p = prefs(); LANG = p.lang !== 'auto' && LANGS[p.lang] ? p.lang : detectLang(); document.documentElement.lang = LANG === 'fil' ? 'fil' : LANG; applyI18n() }
+function setLang() { const p = prefs(); LANG = p.lang !== 'auto' && LANGS[p.lang] ? p.lang : detectLang(); document.documentElement.lang = LANG; applyI18n(); if (typeof trAll === 'function') trAll() }
 const D = {
  en: {
   choose: 'Choose a mode. Lives and coins are shared.', shop: 'Shop', start: 'Start', levels: 'Levels', map: 'Map', ok: 'OK', enter: 'Enter', try_again: 'Try again', play_again: 'Play again', next: 'Next: {0}', out_lives: 'Out of lives · Shop', new_mode: 'NEW MODE', locked: 'LOCKED',
@@ -734,9 +736,9 @@ Object.assign(D.ja, { m_fusion_name: 'ステラ・ボヤージュ', m_fusion_des
 Object.assign(D.es, { m_fusion_name: 'Viaje Estelar', m_fusion_desc: 'Fusiona como las estrellas reales, del Big Bang a un núcleo de hierro. Aquí se desbloquean los demás modos.', m_compound_name: 'Laboratorio de compuestos', m_compound_desc: 'Infinito. Une átomos en moléculas reales en hasta 3 cámaras.', m_decay_name: 'Laboratorio de desintegración', m_decay_desc: 'Retos sobre elementos radiactivos y cómo mantenerlos estables.', m_rush_name: 'Elemental Rush', m_rush_desc: 'Fusión frenética contra el reloj.', m_pvp_desc: 'Compite 1 contra 1 con otro jugador en Estelar, Desintegración o Infinito.', m_pve_desc: 'Enfréntate a Kiev o Sar en Estelar, Desintegración o Infinito. Todo desbloqueado. El PvE paga la mitad de monedas.', m_daily_name: 'Reacción diaria', m_daily_desc: 'Un puzle fijo al día, igual para todos.' });
 // element names, H (index 0) to Fe (index 25)
 const ELN = {
-  fil: ['Hidroheno', 'Helyo', 'Litio', 'Berilyo', 'Boron', 'Karbon', 'Nitroheno', 'Oksiheno', 'Plurin', 'Neon', 'Sodyo', 'Magnesyo', 'Aluminyo', 'Silikon', 'Posporo', 'Asupre', 'Kloro', 'Argon', 'Potasyo', 'Kalsyo', 'Eskandyo', 'Titanyo', 'Banadyo', 'Kromyo', 'Manganeso', 'Bakal'],
-  ja: ['水素', 'ヘリウム', 'リチウム', 'ベリリウム', 'ホウ素', '炭素', '窒素', '酸素', 'フッ素', 'ネオン', 'ナトリウム', 'マグネシウム', 'アルミニウム', 'ケイ素', 'リン', '硫黄', '塩素', 'アルゴン', 'カリウム', 'カルシウム', 'スカンジウム', 'チタン', 'バナジウム', 'クロム', 'マンガン', '鉄'],
-  es: ['Hidrógeno', 'Helio', 'Litio', 'Berilio', 'Boro', 'Carbono', 'Nitrógeno', 'Oxígeno', 'Flúor', 'Neón', 'Sodio', 'Magnesio', 'Aluminio', 'Silicio', 'Fósforo', 'Azufre', 'Cloro', 'Argón', 'Potasio', 'Calcio', 'Escandio', 'Titanio', 'Vanadio', 'Cromo', 'Manganeso', 'Hierro']
+  fil: ['Hidroheno', 'Helyo', 'Litio', 'Berilyo', 'Boron', 'Karbon', 'Nitroheno', 'Oksiheno', 'Plurin', 'Neon', 'Sodyo', 'Magnesyo', 'Aluminyo', 'Silikon', 'Posporo', 'Asupre', 'Kloro', 'Argon', 'Potasyo', 'Kalsyo', 'Eskandyo', 'Titanyo', 'Banadyo', 'Kromyo', 'Manganeso', 'Bakal', 'Kobalt', 'Nikel', 'Tanso', 'Sink', 'Galyo', 'Germanyo', 'Arseniko', 'Selenyo', 'Bromo', 'Kripton', 'Rubidyo', 'Estronsyo', 'Itriyo', 'Sirkonyo', 'Niobyo', 'Molibdeno', 'Teknesyo', 'Rutenyo'],
+  ja: ['水素', 'ヘリウム', 'リチウム', 'ベリリウム', 'ホウ素', '炭素', '窒素', '酸素', 'フッ素', 'ネオン', 'ナトリウム', 'マグネシウム', 'アルミニウム', 'ケイ素', 'リン', '硫黄', '塩素', 'アルゴン', 'カリウム', 'カルシウム', 'スカンジウム', 'チタン', 'バナジウム', 'クロム', 'マンガン', '鉄', 'コバルト', 'ニッケル', '銅', '亜鉛', 'ガリウム', 'ゲルマニウム', 'ヒ素', 'セレン', '臭素', 'クリプトン', 'ルビジウム', 'ストロンチウム', 'イットリウム', 'ジルコニウム', 'ニオブ', 'モリブデン', 'テクネチウム', 'ルテニウム'],
+  es: ['Hidrógeno', 'Helio', 'Litio', 'Berilio', 'Boro', 'Carbono', 'Nitrógeno', 'Oxígeno', 'Flúor', 'Neón', 'Sodio', 'Magnesio', 'Aluminio', 'Silicio', 'Fósforo', 'Azufre', 'Cloro', 'Argón', 'Potasio', 'Calcio', 'Escandio', 'Titanio', 'Vanadio', 'Cromo', 'Manganeso', 'Hierro', 'Cobalto', 'Níquel', 'Cobre', 'Zinc', 'Galio', 'Germanio', 'Arsénico', 'Selenio', 'Bromo', 'Kriptón', 'Rubidio', 'Estroncio', 'Itrio', 'Circonio', 'Niobio', 'Molibdeno', 'Tecnecio', 'Rutenio']
 };
 const elN = t => (ELN[LANG] && ELN[LANG][t]) || EL[t][1];
 function tr(k, ...a) { let v = (D[LANG] && D[LANG][k]) ?? D.en[k] ?? k; if (typeof v === 'string') v = v.replace(/\{(\d)\}/g, (m, i) => a[+i] ?? ''); return v }
@@ -769,6 +771,64 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (!e.target.matches('[data-vol]')) return; prefs().vol = e.target.value / 100; applyPrefs() });
 document.addEventListener('change', e => { if (e.target.matches('[data-vol]')) save() });
+
+// ---- phrase translator: every text the game shows (screens, pop-ups, canvas) goes through trText() ----
+// Phrase tables live in lang/phrases.js (window.SQ_PH). Numbers and element names inside a phrase are
+// placeholders: "Win +{N0} coins" or "You made {E0} first." Element names are translated with elN().
+const ELI = {}; for (let i = 0; i < 44; i++) ELI[EL[i][1].toLowerCase()] = i;
+const ELRE = new RegExp('\\b(' + Object.keys(ELI).sort((a, b) => b.length - a.length).join('|') + ')\\b', 'gi');
+const SYRE = new RegExp('\\b(' + EL.slice(0, 44).map(e => e[0]).sort((a, b) => b.length - a.length).join('|') + ')\\b', 'g');   // element symbols stay as they are
+function normT(s) {
+  let t = String(s).replace(/\s+/g, ' ').trim();
+  if (!t || !/[A-Za-z]{2}/.test(t)) return null;
+  const N = [], E = [];
+  t = t.replace(/\d+(?:[.:,]\d+)*/g, m => { N.push(m); return '{N' + (N.length - 1) + '}' });
+  t = t.replace(ELRE, m => { E.push(m); return '{E' + (E.length - 1) + '}' });
+  const Sy = []; t = t.replace(SYRE, m => { Sy.push(m); return '{S' + (Sy.length - 1) + '}' });
+  return { key: t, N, E, Sy };
+}
+const trCache = new Map(), trLow = {};
+function phr(n) {               // a phrase from the table, with its numbers, element names and symbols put back
+  const d = (window.SQ_PH || {})[LANG]; if (!d) return null;
+  let v = d[n.key], up = false;
+  if (v == null) { const lo = trLow[LANG] || (trLow[LANG] = Object.fromEntries(Object.entries(d).map(([k, x]) => [k.toLowerCase(), x]))); v = lo[n.key.toLowerCase()]; up = v != null && n.key === n.key.toUpperCase() }
+  if (v == null) return null;
+  v = v.replace(/\{N(\d+)\}/g, (m, i) => n.N[+i] ?? '').replace(/\{S(\d+)\}/g, (m, i) => n.Sy[+i] ?? '').replace(/\{E(\d+)\}/g, (m, i) => {
+    const o = n.E[+i] || '', idx = ELI[o.toLowerCase()]; let r = idx != null ? elN(idx) : o;
+    if (o && o === o.toLowerCase() && LANG !== 'ja') r = r.toLowerCase(); return r });
+  return up ? v.toLocaleUpperCase() : v;
+}
+function trText(s) {
+  if (typeof s !== 'string') return s;
+  if (window.__seen) { const n = normT(s); if (n) window.__seen.add(n.key) }
+  if (LANG === 'en' || !s) return s;
+  const ck = LANG + '\u0001' + s; if (trCache.has(ck)) return trCache.get(ck);
+  let out = s; const n = normT(s), v = n && phr(n);
+  if (v != null) out = s.match(/^\s*/)[0] + v + s.match(/\s*$/)[0];
+  else if (n && s.includes('·')) out = s.split('·').map(trText).join('·');   // "PVE · STELLAR · KIEV": translate each part
+  else if (window.__miss && n) window.__miss.add(n.key);
+  if (trCache.size > 3000) trCache.clear();
+  trCache.set(ck, out); return out;
+}
+const trSrc = new WeakMap(), trOut = new WeakMap(), TR_ATTR = ['aria-label', 'placeholder', 'title'];
+const trSkip = el => !el || el.closest('script,style,[data-notr]');
+function trNode(node) {
+  if (node.nodeType === 3) {
+    if (trSkip(node.parentElement)) return;
+    const cur = node.nodeValue, src = cur === trOut.get(node) ? trSrc.get(node) : cur;
+    const t = trText(src); trSrc.set(node, src); trOut.set(node, t); if (t !== cur) node.nodeValue = t;
+  } else if (node.nodeType === 1) {
+    if (trSkip(node)) return;
+    for (const a of TR_ATTR) if (node.hasAttribute(a)) { const cur = node.getAttribute(a), k = 'data-o-' + a, src = node.getAttribute(k + 'x') === cur ? node.getAttribute(k) : cur; const t = trText(src); node.setAttribute(k, src); node.setAttribute(k + 'x', t); if (t !== cur) node.setAttribute(a, t) }
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); let x; while (x = w.nextNode()) trNode(x);
+    for (const e of node.querySelectorAll('[aria-label],[placeholder],[title]')) trNode1(e);
+  }
+}
+function trNode1(e) { for (const a of TR_ATTR) if (e.hasAttribute(a)) { const cur = e.getAttribute(a), k = 'data-o-' + a, src = e.getAttribute(k + 'x') === cur ? e.getAttribute(k) : cur; const t = trText(src); e.setAttribute(k, src); e.setAttribute(k + 'x', t); if (t !== cur) e.setAttribute(a, t) } }
+function trAll() { trCache.clear(); trNode(document.body) }
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trNode1(m.target); else for (const n of m.addedNodes) trNode(n) } })
+  .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTR });
+for (const P of [CanvasRenderingContext2D.prototype]) for (const f of ['fillText', 'strokeText', 'measureText']) { const o = P[f]; P[f] = function (t, ...a) { return o.call(this, trText(t), ...a) } }
 
 const MODES={fusion:{name:'Stellar Voyage',c:'#ffd36b',art:'☀',desc:'Fuse the way real stars do, from the Big Bang to an iron core. Every other mode unlocks from here.',open:()=>true},
   compound:{name:'Compound lab',c:'#9be36a',art:'H₂O',desc:'Endless. Bond atoms into real-shaped molecules in up to 3 chambers.',open:()=>cleared(6),lock:'After Oxygen · Stellar level 6',need:'Make oxygen in Stellar Voyage (level 6) to open.'},
@@ -1251,7 +1311,7 @@ function ptFlash(t,k){if(mode!=='levels')return;const c=cellFor(t);if(!c)return;
 function ptUpdate(reset){if(mode!=='levels')return;if(reset)seenL=new Set(blobs.map(b=>b.t));const cnt=new Array(44).fill(0);for(const b of blobs)if(!b.kind)cnt[b.t]++;(lv&&lv.test?cells5:cells).forEach((c,j)=>{const i=lv&&lv.test?j+36:j;c.classList.toggle('seen',seenL.has(i));c.classList.toggle('on',cnt[i]>0);c.querySelector('.k').textContent=cnt[i]>1?'×'+cnt[i]:''})}
 function progOf(ch){const tg=chambers[ch].target;let best={};for(const id of new Set(blobs.filter(b=>b.ch===ch&&b.cl&&!b.mol).map(b=>b.cl))){const c=compOf(id);if(Object.values(c).reduce((a,b)=>a+b,0)>Object.values(best).reduce((a,b)=>a+b,0))best=c}const used={};return tg.atoms.map(([sy])=>{const k=CI[sy];used[k]=(used[k]||0)+1;return [sy,used[k]<=(best[k]||0)]})}
 function targetsHTML(){if(chaos)return `<div class="tgt" style="--c:#ff5d8f"><small>Chaos lab</small><b>Any recipe</b><span>Pair identical molecules to bottle them</span></div>`;return chambers.map((c,i)=>`<div class="tgt" style="--c:${CHC[i]}"><small>Chamber ${i+1}</small><b>${c.target.f}</b><span>${c.target.name.split(' (')[0]}</span><div class="dots">${progOf(i).map(([sy,on])=>`<i class="${on?'on':''}" style="--a:${CEL[CI[sy]][2]}">${sy}</i>`).join('')}</div></div>`).join('')}
-function renderBook(){if(mode!=='endless')return;$('book').innerHTML=`<div class="tgts">${targetsHTML()}</div><div class="ptl" style="width:100%;justify-content:flex-start;margin-top:4px">Molecule book · ${S.book.length}/${RECIPES.length} · ${RECIPES.filter(r=>S.book.includes(r.id)).map(r=>r.f).join(' ')}</div>`}
+function renderBook(){if(mode!=='endless')return;$('book').innerHTML=`<div class="tgts">${targetsHTML()}</div><div class="ptl" style="width:100%;justify-content:flex-start;margin-top:4px">Molecule book · ${S.book.length}/${RECIPES.length} ·&nbsp;<span data-notr>${RECIPES.filter(r=>S.book.includes(r.id)).map(r=>r.f).join(' ')}</span></div>`}
 function bookFlash(id,first){renderBook()}
 
 // ---------- drawing ----------
@@ -2024,18 +2084,18 @@ function introStart() {
   const el = $('intro'), v = $('introV'), t0 = performance.now();
   let videoDone = false, failed = false, readyShown = false;
   const tasks = { music: false, online: !(window.SQ_FIREBASE && window.SQ_FIREBASE.databaseURL), fonts: false };
-  music.addEventListener('canplaythrough', () => tasks.music = true, { once: true }); setTimeout(() => tasks.music = true, 6000);
+  music.addEventListener('canplaythrough', () => tasks.music = true, { once: true }); setTimeout(() => tasks.music = true, 4500);
   if (document.fonts) document.fonts.ready.then(() => tasks.fonts = true); else tasks.fonts = true;
   (function waitOnline() { if (window.firebase && firebase.apps && firebase.apps.length) tasks.online = true; else if (!tasks.online) setTimeout(waitOnline, 300) })();
-  setTimeout(() => tasks.online = true, 7000);
+  setTimeout(() => tasks.online = true, 5000);   // the intro is about 6.6 s; sign-in finishes in the background if slower
   const ready = () => { if (readyShown) return; readyShown = true; el.classList.add('ready') };
   const tick = () => {
     if (readyShown || !introOn || !$('introBar')) return;
-    const dur = failed ? 3 : (v.duration || 10), vt = failed ? (performance.now() - t0) / 1000 : v.currentTime;
+    const dur = failed ? 3 : (v.duration || 6.6), vt = failed ? (performance.now() - t0) / 1000 : v.currentTime;
     const work = Object.values(tasks).filter(Boolean).length / Object.keys(tasks).length;
     const pct = Math.min(videoDone || failed && vt >= dur ? 100 : 99, Math.round(Math.min(vt / dur, .4 + .6 * work) * 100));
     $('introBar').style.width = pct + '%'; $('introPct').textContent = (pct >= 100 ? 'Ready' : 'Loading the lab… ' + pct + '%');
-    if (pct >= 100 && work >= 1) ready(); else requestAnimationFrame(tick);
+    if ((pct >= 100 && work >= 1) || performance.now() - t0 > 8000) { $('introBar').style.width = '100%'; $('introPct').textContent = 'Ready'; ready() } else requestAnimationFrame(tick);   // never longer than 8 s
   };
   v.addEventListener('playing', () => v.classList.add('on'));
   v.addEventListener('timeupdate', () => { if (v.currentTime > 0) v.classList.add('on') });
@@ -2053,7 +2113,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) music
 $('hMusic').addEventListener('click', musicToggle); $('hSet').addEventListener('click', openSettings);
 musicBtn(); introStart();
 
-window.__g={introEnd,MODES,SUBS,get LANG(){return LANG},showScreen,vsStartPve:(sub,easy)=>{lobby.kind='pve';lobby.sub=sub;lobby.easy=!!easy;},ff:n=>{for(let i=0;i<n;i++)tick(1/30)},bot:{aim:x=>{lx=x},fire:()=>fire(),get loaded(){return loaded},get nextL(){return nextL},exposed:()=>exposed()},get blobs(){return blobs},get gstate(){return state},get glv(){return lv},get timeLeft(){return timeLeft},get danger(){return DANGER},SLEVELS,fuseOK,fuseInto,stMap,startLv:start,get shotN(){return shotN},stDeal,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
+window.__g={introEnd,ev:x=>eval(x),MODES,SUBS,get LANG(){return LANG},showScreen,vsStartPve:(sub,easy)=>{lobby.kind='pve';lobby.sub=sub;lobby.easy=!!easy;},ff:n=>{for(let i=0;i<n;i++)tick(1/30)},bot:{aim:x=>{lx=x},fire:()=>fire(),get loaded(){return loaded},get nextL(){return nextL},exposed:()=>exposed()},get blobs(){return blobs},get gstate(){return state},get glv(){return lv},get timeLeft(){return timeLeft},get danger(){return DANGER},SLEVELS,fuseOK,fuseInto,stMap,startLv:start,get shotN(){return shotN},stDeal,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
 setLang();applyPrefs();showScreen('home');requestAnimationFrame(frame);acctInit();setTimeout(betaWelcome,700);
 }
 </script>
