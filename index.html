@@ -20,6 +20,11 @@
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+.sset{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0;text-align:left}.sh{font-weight:700;margin-bottom:6px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}.srow input[type=range]{width:46%;accent-color:#ffd36b}
+.sw{min-width:64px;border-radius:999px;border:1px solid var(--line);background:#ffffff10;color:var(--mute);font:600 13px Fredoka,system-ui;padding:6px 12px}.sw.on{background:#9be36a;color:#16221a;border-color:#9be36a}
+.langs{display:flex;flex-wrap:wrap;gap:6px}.lng{border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);font:600 14px Fredoka,system-ui;padding:7px 11px}.lng.on{background:#ffd36b;color:#2a1a08;border-color:#ffd36b}
+.worlds{flex:1;overflow:auto;padding:0 14px 24px}.sworld.far{opacity:.55}.smoon.lock{opacity:.5}.smoon.cur{outline:2px solid var(--gold);box-shadow:0 0 14px #ffd36b66}
 .sworld{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:16px;padding:10px;margin:8px 0;text-align:left}
 .swh{display:flex;gap:10px;align-items:center}.swh i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#1a0d24;font-style:normal;font-weight:700;box-shadow:0 0 16px var(--c)}
 .swh b{display:block}.swh small{opacity:.75;font-size:12px}
@@ -124,16 +129,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 <div id="intro" role="dialog" aria-label="Squishium"><video id="introV" src="media/intro.mp4" poster="media/intro_poster.jpg" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video><div id="introLoad"><span id="introPct">Loading the lab… 0%</span><i><b id="introBar"></b></i></div><div id="introTap">Tap to start</div></div>
 <section class="screen" id="home">
-  <div class="hbar"><div class="pill"><div class="lives" id="hLives"></div></div><span class="regen" id="hRegen"></span><div class="pill" style="margin-left:auto"><span class="coin"></span><span id="hCoins">0</span></div><button class="mbtn" id="hMusic" aria-label="Music on or off">♪</button><button class="btn gold" id="hShop" style="padding:8px 14px">Shop</button></div>
-  <div class="hlogo">Squish<span>ium</span><em class="beta hidden" id="betaTag">BETA</em></div><p style="color:var(--mute);margin:4px 0 8px">Choose a mode. Lives and coins are shared.</p><div id="hOffers"></div>
+  <div class="hbar"><div class="pill"><div class="lives" id="hLives"></div></div><span class="regen" id="hRegen"></span><div class="pill" style="margin-left:auto"><span class="coin"></span><span id="hCoins">0</span></div><button class="mbtn" id="hMusic" aria-label="Music on or off">♪</button><button class="mbtn" id="hSet" aria-label="Settings">⚙</button><button class="btn gold" id="hShop" style="padding:8px 14px" data-t="shop">Shop</button></div>
+  <div class="hlogo">Squish<span>ium</span><em class="beta hidden" id="betaTag">BETA</em></div><p style="color:var(--mute);margin:4px 0 8px" data-t="choose">Choose a mode. Lives and coins are shared.</p><div id="hOffers"></div>
   <div class="modes" id="modes"></div>
   <div class="note" id="saveNote">Prototype · progress saved on this device</div>
 </section>
 <section class="screen hidden signin" id="signin"></section>
 <section class="screen hidden" id="decay">
-  <div class="hbar"><div class="pill"><div class="lives" id="dLives"></div></div><div class="pill" style="margin-left:auto"><span class="coin"></span><span id="dCoins">0</span></div><button class="btn gold" data-shop="decay" style="padding:8px 14px">Shop</button></div>
+  <div class="hbar"><div class="pill"><div class="lives" id="dLives"></div></div><div class="pill" style="margin-left:auto"><span class="coin"></span><span id="dCoins">0</span></div><button class="btn gold" data-shop="decay" style="padding:8px 14px" data-t="shop">Shop</button></div>
   <div class="sub2"><button class="back" data-home="1" aria-label="Back to modes">‹</button><div><b>Decay lab</b><br><small>Radioactive challenge stages</small></div></div>
   <div class="stages" id="stages"></div>
+</section>
+<section class="screen hidden" id="voyage">
+  <div class="hbar"><div class="pill"><div class="lives" id="vLives"></div></div><div class="pill" style="margin-left:auto"><span class="coin"></span><span id="vCoins">0</span></div><button class="btn gold" data-shop="voyage" style="padding:8px 14px" data-t="shop">Shop</button></div>
+  <div class="sub2"><button class="back" data-home="1" aria-label="Back to modes">‹</button><div><b data-t="voyage">Stellar Voyage</b><br><small id="vSub"></small></div></div>
+  <div class="worlds" id="worlds"></div>
 </section>
 <section class="screen hidden" id="map">
   <div class="bar">
@@ -252,8 +262,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),fig=$('fig');
-const W=400,H=470,L=24,R=376,B=420,TOP=112,LY=72,G=1500,HSTEP=1/120,HOUR=3600000,MAXL=5;
-let DANGER=130;const DANGER0=130;
+const W=400,H=470,B=420,L_WIDE=24,R_WIDE=376,L_NARROW=68,R_NARROW=332,TOP=112,LY=72,G=1500,HSTEP=1/120,HOUR=3600000,MAXL=5;
+let DANGER=130,L=L_NARROW,R=R_NARROW;const DANGER0=130;   // the flask is 75% of its old width; the compound lab keeps the wide flask for its 3 chambers
+
 const passOn=()=>!!(S&&S.pass&&S.pass.active),maxL=()=>passOn()?6:MAXL,lifeMs=()=>HOUR;
 const EL=[['H','Hydrogen','#ff8fb1','The lightest element. Most of the normal matter in the universe is hydrogen.'],['He','Helium','#ffb36b','A noble gas that reacts with almost nothing. It makes party balloons float.'],['Li','Lithium','#ffe066','The lightest metal. It powers the battery in your phone.'],['Be','Beryllium','#9be36a','A light, stiff metal. The James Webb Space Telescope mirrors are made of it.'],['B','Boron','#4fd6a8','Boron goes into heat-resistant glass, the kind lab flasks are made of.'],['C','Carbon','#5cc8ff','The backbone of all life. Diamond and pencil graphite are both pure carbon.'],['N','Nitrogen','#7d93ff','About 78% of the air you breathe is nitrogen.'],['O','Oxygen','#b085ff','About 21% of air. Fire and your body both need it.'],['F','Fluorine','#e982ff','The most reactive element of all. Toothpaste uses it as fluoride.'],['Ne','Neon','#ff5d8f','Glows red-orange in neon signs.'],['Na','Sodium','#fff4d6','A soft metal that reacts violently with water. Half of table salt.'],['Mg','Magnesium','#dfe9ff','Burns with a blinding white flame, and sits at the heart of chlorophyll.'],['Al','Aluminium','#c3cad6','The most common metal in Earth\'s crust. Soda cans are made of it.'],['Si','Silicon','#8fb0c9','Computer chips are made of it, and sand is mostly silicon dioxide.'],['P','Phosphorus','#ff9a6b','White phosphorus glows in the dark in air. It is also part of DNA.'],['S','Sulfur','#ffe14d','A yellow solid that volcanoes release. Some sulfur compounds smell like rotten eggs.'],['Cl','Chlorine','#b8e85a','A yellow-green gas that keeps swimming pools clean.'],['Ar','Argon','#c48bff','About 1% of air. A noble gas that hardly reacts with anything.']];
 const EXTRA=[['K','Potassium','#d9c2ff',''],['Ca','Calcium','#f0f0f0',''],['Sc','Scandium','#ccc',''],['Ti','Titanium','#bbb',''],['V','Vanadium','#aaa',''],['Cr','Chromium','#aaa',''],['Mn','Manganese','#aaa',''],['Fe','Iron','#c98b6b',''],['Co','Cobalt','#88f',''],['Ni','Nickel','#9c9',''],['Cu','Copper','#e08b4f',''],['Zn','Zinc','#9ab',''],['Ga','Gallium','#bcd',''],['Ge','Germanium','#9aa',''],['As','Arsenic','#ac8',''],['Se','Selenium','#fa8',''],['Br','Bromine','#c64',''],['Kr','Krypton','#9cf',''],
@@ -380,7 +391,7 @@ async function pushDb(){if(!dbDoc)return;if(saving){pend=true;return}saving=true
   const ref=db.doc('data/users/'+id+'/squishium-modes');const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);if(!snap)return;
   dbDoc=ref;if(snap.exists){const d=snap.data();if((d.rev||0)>S.rev){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));S.inv=Object.assign(blank().inv,S.inv);monLegit();persistSave();if(screen==='map')renderMap();if(screen==='home')renderHome()}}
   $('saveNote').textContent='Prototype · progress saved to your account'}catch(e){}})();
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const vib=p=>{try{if(typeof S!=='undefined'&&S&&S.set&&S.set.vib===false)return;navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 // ---------- roadmap ----------
 let screen='map';
@@ -608,34 +619,178 @@ setInterval(tickRegen,1000);
 $('mapchip').addEventListener('click',e=>{if(e.target.id==='mapGo'){const curL=LEVELS.findIndex((l,i)=>!((S.stars[i]||0)>0));if(curL>=0)brief(curL)}else AUF.recentre()});
 $('mShop').addEventListener('click',()=>openShop('packs'));$('hShop').addEventListener('click',()=>openShop('offers'));
 document.addEventListener('click',e=>{const sb=e.target.closest('#signin [data-a]');if(sb){const a=sb.dataset.a;if(a==='sg')signInGoogle();else if(a==='sf')signInFacebook();else if(a==='se')emailForm('create');else if(a==='sguest')guestSignIn();return}if(e.target.closest('[data-acct]')){acctModal();return}const h=e.target.closest('[data-home]');if(h){showScreen('home');return}const sh=e.target.closest('[data-shop]');if(sh)openShop(sh.dataset.shop)});
-const cleared=i=>(S.stars[i]||0)>0;
+const cleared=i=>SLEVELS.some((l,n)=>l.goal>=i+1&&((S.sstars||[])[n]||0)>0);   // unlocks: has the Stellar Voyage reached element i+1?
 const BETA=!!(window.SQ_BUILD&&window.SQ_BUILD.beta),BETA_COINS=10000;
 let welcomePending=false;
 function betaWelcome(){$('betaTag').classList.toggle('hidden',!BETA);if(!BETA||S.betaGift)return;if(screen==='signin'){welcomePending=true;return}monLegit();S.betaGift=1;S.coins+=BETA_COINS;save();renderHome();
   modal(`<div class="kick">WELCOME, BETA TESTER</div>${orb('#7ff3ff','β')}<h2>Thanks for testing Squishium!</h2><p>Squishium is in beta: you're playing it before its public launch, and your feedback shapes the final game.</p><div class="pill" style="display:inline-flex;font-size:20px"><span class="coin"></span>+${BETA_COINS.toLocaleString()}</div><p class="regen">A beta tester gift. Beta testers can also try PvP before anyone else.</p><div class="row"><button class="btn" data-a="close">Let's go</button></div>`)}
 // Modes other than Classic unlock only through Classic progress (no paid unlocks)
-const MODES={fusion:{name:'Classic',c:'#ffb36b',art:'He',desc:'Fuse your way along the Aufbau road, one new element per level. Every other mode unlocks from here.',open:()=>true},
-  compound:{name:'Compound lab',c:'#9be36a',art:'H₂O',desc:'Endless. Bond atoms into real-shaped molecules in up to 3 chambers.',open:()=>cleared(6),lock:'After Oxygen · level 7',need:'Fuse Oxygen in Classic (level 7) to open. By then you have made every atom it uses.'},
-  decay:{name:'Decay lab',c:'#c6ff3a',art:'Tc',desc:'Challenge stages about radioactive elements and how to keep them stable.',open:()=>cleared(16),lock:'After Argon · level 17',need:'Fuse Argon in Classic (level 17) to open. In the full game this opens at molybdenum (42), just before technetium.'},
-  rush:{name:'Elemental Rush',c:'#ff5d8f',art:'Pb',desc:'Fast-paced fusion and synthesis against a racing clock.',open:()=>false,lock:'After lead (Pb)',need:'Synthesize lead (Pb, 82) in Classic to open.',
+// ---------- languages and settings ----------
+// Language: "auto" picks from the device's language, then its region (locale region, then time zone),
+// which is the closest a web/Android app gets to "where the game was downloaded".
+const LANGS = { en: 'English', fil: 'Filipino', ja: '日本語', es: 'Español' };
+const LREG = { JP: 'ja', PH: 'fil', ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es' };
+const LTZ = { 'Asia/Tokyo': 'JP', 'Asia/Manila': 'PH', 'Europe/Madrid': 'ES', 'Atlantic/Canary': 'ES', 'America/Mexico_City': 'MX', 'America/Monterrey': 'MX', 'America/Tijuana': 'MX', 'America/Bogota': 'CO', 'America/Lima': 'PE', 'America/Santiago': 'CL', 'America/Caracas': 'VE', 'America/Argentina/Buenos_Aires': 'AR', 'America/Buenos_Aires': 'AR', 'America/Guayaquil': 'EC', 'America/Guatemala': 'GT', 'America/Havana': 'CU', 'America/La_Paz': 'BO', 'America/Santo_Domingo': 'DO', 'America/Montevideo': 'UY', 'America/Asuncion': 'PY', 'America/Panama': 'PA', 'America/Costa_Rica': 'CR', 'America/El_Salvador': 'SV', 'America/Tegucigalpa': 'HN', 'America/Managua': 'NI', 'America/Puerto_Rico': 'PR' };
+function detectLang() {
+  const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(x => String(x));
+  for (const l of ls) { const c = l.toLowerCase().split('-')[0]; if (c === 'ja') return 'ja'; if (c === 'es') return 'es'; if (c === 'fil' || c === 'tl') return 'fil'; if (c !== 'en') break }
+  let reg = ''; for (const l of ls) { const m = l.match(/[-_]([A-Za-z]{2})\b/); if (m) { reg = m[1].toUpperCase(); break } }
+  if (LREG[reg]) return LREG[reg];
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) {}
+  return LREG[LTZ[tz]] || 'en';
+}
+const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true }, S.set || {}));
+let LANG = 'en';
+function setLang() { const p = prefs(); LANG = p.lang !== 'auto' && LANGS[p.lang] ? p.lang : detectLang(); document.documentElement.lang = LANG === 'fil' ? 'fil' : LANG; applyI18n() }
+const D = {
+ en: {
+  choose: 'Choose a mode. Lives and coins are shared.', shop: 'Shop', start: 'Start', levels: 'Levels', map: 'Map', ok: 'OK', enter: 'Enter', try_again: 'Try again', play_again: 'Play again', next: 'Next: {0}', out_lives: 'Out of lives · Shop', new_mode: 'NEW MODE', locked: 'LOCKED',
+  voyage: 'Stellar Voyage', vsub: '{0} of 15 levels · {1} ★', w0: 'Big Bang Nursery', w1: 'The Sun', w2: 'Red Giant', w3: 'Supergiant',
+  wb0: 'The first three minutes made hydrogen, helium and a pinch of lithium.', wb1: 'Hydrogen burning: a star like ours turns H into He, one proton at a time.', wb2: 'Helium burning: three He make carbon, then each extra He adds two.', wb3: 'Carbon, oxygen and silicon burning, layer by layer, down to an iron core.',
+  wlock: 'Clear the world before this one to fly here.', locked_prev: 'Clear the level before it first.',
+  lvl_of: '{0} · LEVEL {1} OF {2}', make: 'Make {0}', race: 'Race to {0}', atomic: 'Atomic number {0} in {1} seconds.', new_lvl: 'NEW IN THIS LEVEL', remember: 'REMEMBER', debuffs: 'Debuffs here: {0}',
+  sm_stellar_n: 'Stellar rules', sm_stellar_d: 'Atomic numbers add, like real fusion. Atoms fuse only with H, with He, or with an identical atom: H + H = He, He + Li = B, O + O = S. Any other pair just bounces.',
+  sm_shaky_n: 'The beryllium race', sm_shaky_d: 'He + He makes beryllium-8, which splits back into two He in about 2 seconds. Catch it with H (makes B), He (makes C) or another Be (makes O) before it falls apart. Real stars do exactly this.',
+  sm_neutron_n: 'Rare drop: free neutron', sm_neutron_d: 'About one shot in 25 is a powerup. A free neutron turns any atom it touches into the next element, the way real heavy elements are built.',
+  sm_flare_n: 'Solar flare', sm_flare_d: 'Every few seconds a flare blasts across the flask and shoves everything sideways. Watch for the warning arrow.',
+  sm_ray_n: 'Cosmic ray', sm_ray_d: 'A cosmic ray strikes an atom and chips a proton off it: the atom drops one element and a stray H appears. This is how real lithium, beryllium and boron are made in space.',
+  sm_swell_n: 'The star swells', sm_swell_d: 'As the star expands, the red danger line creeps lower. Keep your stack short.',
+  sm_photo_n: 'Photodisintegration', sm_photo_d: 'In a supergiant\'s core, light is so intense it knocks a helium out of your heaviest atom (it drops two elements). The target glows first.',
+  sm_iron_n: 'The iron wall', sm_iron_d: 'Fusion stops at iron (Fe, 26): beyond it, fusing costs energy instead of releasing it. Make iron to finish the voyage.',
+  p_flare_l: '☀ Solar flare ←', p_flare_r: '☀ Solar flare →', p_ray: 'Cosmic ray! {0} → {1} + H', p_photo: 'Photodisintegration! {0} → {1} + He', p_be8: 'Beryllium-8! Fuse it fast', p_split: 'Be-8 split!',
+  complete: 'STELLAR LEVEL {0} COMPLETE', synth: '{0} synthesized!', left: '{0} s left · {1} fusions', replay: '(replay)',
+  acc_kick: 'LAB ACCIDENT · −1 LIFE', next_life: 'Next life in {0}',
+  acc_shatter: ['The flask shattered!', 'Thermal shock cracked the glass and everything spilled out.'], acc_fire: ['Accidental combustion!', 'The mixture ignited and the flask went up in flames.'], acc_fume: ['Toxic fumes!', 'A runaway reaction filled the lab with green gas.'], acc_spill: ['The flask boiled over!', 'The mixture foamed up and poured over the rim.'], acc_quit: ['Experiment abandoned', 'Walking away from a live reaction counts as an accident.'],
+  settings: 'Settings', s_lang: 'Language', s_auto: 'Automatic · {0}', s_auto_note: 'Automatic picks from your phone\'s language and region.', s_music: 'Music', s_vol: 'Music volume', s_sfx: 'Sound effects', s_vib: 'Vibration', s_shake: 'Screen shake', s_account: 'Account', s_version: 'Version {0}', s_done: 'Done', on: 'On', off: 'Off', pve_half: 'PvE pays half coins.',
+  intro_fusion: 'Fuse the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Travel from the Big Bang to an iron core. Your progress here unlocks the other modes.'
+ },
+ fil: {
+  choose: 'Pumili ng mode. Iisa ang buhay at barya sa lahat.', shop: 'Tindahan', start: 'Simulan', levels: 'Mga level', map: 'Mapa', ok: 'OK', enter: 'Pumasok', try_again: 'Subukan ulit', play_again: 'Laruin ulit', next: 'Susunod: {0}', out_lives: 'Ubos ang buhay · Tindahan', new_mode: 'BAGONG MODE', locked: 'NAKA-LOCK',
+  voyage: 'Stellar Voyage', vsub: '{0} sa 15 level · {1} ★', w0: 'Nursery ng Big Bang', w1: 'Ang Araw', w2: 'Red Giant', w3: 'Supergiant',
+  wb0: 'Sa unang tatlong minuto, nabuo ang hydrogen, helium at kaunting lithium.', wb1: 'Pagsunog ng hydrogen: ginagawang He ng isang bituin na tulad ng Araw ang H, isang proton bawat oras.', wb2: 'Pagsunog ng helium: tatlong He ang bumubuo ng carbon, at bawat dagdag na He ay nagdadagdag ng dalawa.', wb3: 'Pagsunog ng carbon, oxygen at silicon, patong-patong, hanggang sa core na bakal.',
+  wlock: 'Tapusin muna ang naunang mundo para makarating dito.', locked_prev: 'Tapusin muna ang naunang level.',
+  lvl_of: '{0} · LEVEL {1} SA {2}', make: 'Gumawa ng {0}', race: 'Unahan sa {0}', atomic: 'Atomic number {0} sa loob ng {1} segundo.', new_lvl: 'BAGO SA LEVEL NA ITO', remember: 'TANDAAN', debuffs: 'Mga debuff dito: {0}',
+  sm_stellar_n: 'Batas ng bituin', sm_stellar_d: 'Nagsasama ang mga atomic number, tulad ng totoong fusion. Sumasanib lang ang atom sa H, sa He, o sa kaparehong atom: H + H = He, He + Li = B, O + O = S. Tatalbog lang ang ibang pares.',
+  sm_shaky_n: 'Karera ng beryllium', sm_shaky_d: 'Ang He + He ay nagiging beryllium-8, na nahahati pabalik sa dalawang He sa loob ng mga 2 segundo. Saluhin ito ng H (B), He (C) o isa pang Be (O) bago ito masira. Ganito talaga sa mga bituin.',
+  sm_neutron_n: 'Bihirang drop: free neutron', sm_neutron_d: 'Mga isa sa bawat 25 tira ay powerup. Ginagawang susunod na elemento ng free neutron ang anumang atom na madampian nito, gaya ng pagbuo ng mabibigat na elemento.',
+  sm_flare_n: 'Solar flare', sm_flare_d: 'Bawat ilang segundo, may flare na tumatama sa flask at itinutulak patagilid ang lahat. Abangan ang babalang arrow.',
+  sm_ray_n: 'Cosmic ray', sm_ray_d: 'Tinatamaan ng cosmic ray ang isang atom at natatanggalan ito ng proton: bumababa ito ng isang elemento at may lumilitaw na H. Ganito nabubuo sa kalawakan ang lithium, beryllium at boron.',
+  sm_swell_n: 'Lumalaki ang bituin', sm_swell_d: 'Habang lumalaki ang bituin, bumababa ang pulang linya ng panganib. Panatilihing mababa ang patong.',
+  sm_photo_n: 'Photodisintegration', sm_photo_d: 'Sa core ng supergiant, sobrang tindi ng liwanag kaya natatanggalan ng helium ang pinakamabigat mong atom (bababa ito ng dalawang elemento). Umiilaw muna ang target.',
+  sm_iron_n: 'Pader na bakal', sm_iron_d: 'Humihinto ang fusion sa bakal (Fe, 26): lampas dito, kumakain na ng enerhiya ang fusion sa halip na maglabas. Gumawa ng bakal para matapos ang paglalakbay.',
+  p_flare_l: '☀ Solar flare ←', p_flare_r: '☀ Solar flare →', p_ray: 'Cosmic ray! {0} → {1} + H', p_photo: 'Photodisintegration! {0} → {1} + He', p_be8: 'Beryllium-8! Isanib agad', p_split: 'Nahati ang Be-8!',
+  complete: 'TAPOS ANG STELLAR LEVEL {0}', synth: 'Nabuo ang {0}!', left: '{0} s natitira · {1} fusion', replay: '(ulit)',
+  acc_kick: 'AKSIDENTE SA LAB · −1 BUHAY', next_life: 'Susunod na buhay sa {0}',
+  acc_shatter: ['Nabasag ang flask!', 'Nabitak ang salamin sa biglang init at lamig, at tumapon ang lahat.'], acc_fire: ['Biglang nagliyab!', 'Nag-apoy ang halo at nasunog ang flask.'], acc_fume: ['Nakalalasong usok!', 'Isang reaksiyong di mapigilan ang pumuno ng berdeng gas sa lab.'], acc_spill: ['Umapaw ang flask!', 'Bumula ang halo at umapaw sa gilid.'], acc_quit: ['Iniwan ang eksperimento', 'Aksidente rin ang pag-alis habang may reaksiyon.'],
+  settings: 'Mga setting', s_lang: 'Wika', s_auto: 'Awtomatiko · {0}', s_auto_note: 'Ang awtomatiko ay batay sa wika at rehiyon ng iyong telepono.', s_music: 'Musika', s_vol: 'Lakas ng musika', s_sfx: 'Sound effects', s_vib: 'Vibration', s_shake: 'Pag-uga ng screen', s_account: 'Account', s_version: 'Bersyon {0}', s_done: 'Tapos', on: 'Bukas', off: 'Sarado', pve_half: 'Kalahati ng barya ang PvE.',
+  intro_fusion: 'Sumanib gaya ng mga bituin: nagsasama ang mga atomic number, at sumasanib lang ang atom sa H, He o kaparehong atom. Maglakbay mula Big Bang hanggang core na bakal. Ang progreso mo rito ang nagbubukas ng ibang mode.'
+ },
+ ja: {
+  choose: 'モードを選んでください。ライフとコインは共通です。', shop: 'ショップ', start: 'スタート', levels: 'レベル一覧', map: 'マップ', ok: 'OK', enter: '入る', try_again: 'もう一度', play_again: 'もう一度遊ぶ', next: '次へ：{0}', out_lives: 'ライフ切れ · ショップ', new_mode: '新モード', locked: 'ロック中',
+  voyage: 'ステラ・ボヤージュ', vsub: '{0}/15 レベル · {1} ★', w0: 'ビッグバンの揺りかご', w1: '太陽', w2: '赤色巨星', w3: '超巨星',
+  wb0: '最初の3分間で、水素とヘリウム、そしてわずかなリチウムが生まれました。', wb1: '水素燃焼：太陽のような星は、陽子を一つずつ使って H を He に変えます。', wb2: 'ヘリウム燃焼：He 3個で炭素になり、He が1個増えるごとに原子番号が2増えます。', wb3: '炭素・酸素・ケイ素の燃焼が層ごとに進み、最後は鉄の核に至ります。',
+  wlock: '前のワールドをクリアすると行けます。', locked_prev: '先に前のレベルをクリアしてください。',
+  lvl_of: '{0} · レベル {1}/{2}', make: '{0}を作ろう', race: '{0}まで競争', atomic: '原子番号 {0} を {1} 秒以内に。', new_lvl: 'このレベルの新要素', remember: 'おさらい', debuffs: 'このレベルの妨害：{0}',
+  sm_stellar_n: '恒星のルール', sm_stellar_d: '本物の核融合と同じく、原子番号は足し算です。融合できるのは H か He、または同じ原子どうしだけ：H + H = He、He + Li = B、O + O = S。それ以外の組み合わせははね返ります。',
+  sm_shaky_n: 'ベリリウムとの競争', sm_shaky_d: 'He + He はベリリウム8になりますが、約2秒で2つの He に戻ってしまいます。壊れる前に H（B になる）、He（C になる）、または別の Be（O になる）を当てましょう。本物の星でも同じことが起きています。',
+  sm_neutron_n: 'レアドロップ：自由中性子', sm_neutron_d: 'およそ25発に1発がパワーアップです。自由中性子が触れた原子は次の元素に変わります。重い元素が実際に作られる仕組みと同じです。',
+  sm_flare_n: '太陽フレア', sm_flare_d: '数秒ごとにフレアがフラスコを吹き抜け、すべてを横に押し流します。警告の矢印に注意。',
+  sm_ray_n: '宇宙線', sm_ray_d: '宇宙線が原子に当たると陽子が1つはじき出され、原子は1つ前の元素に戻り、H が1つ現れます。宇宙のリチウム・ベリリウム・ホウ素はこうして作られます。',
+  sm_swell_n: '膨張する星', sm_swell_d: '星が膨らむにつれて、赤い危険ラインが下がってきます。積み上げすぎに注意。',
+  sm_photo_n: '光分解', sm_photo_d: '超巨星の中心では光が強すぎて、いちばん重い原子からヘリウムがはじき出されます（元素が2つ戻ります）。狙われた原子は先に光ります。',
+  sm_iron_n: '鉄の壁', sm_iron_d: '核融合は鉄（Fe, 26）で止まります。それより先は、融合してもエネルギーが出ずに消費されるからです。鉄を作って旅を完了しましょう。',
+  p_flare_l: '☀ 太陽フレア ←', p_flare_r: '☀ 太陽フレア →', p_ray: '宇宙線！{0} → {1} + H', p_photo: '光分解！{0} → {1} + He', p_be8: 'ベリリウム8！急いで融合', p_split: 'Be-8 が分裂！',
+  complete: 'ステラ レベル {0} クリア', synth: '{0}を合成！', left: '残り {0} 秒 · 融合 {1} 回', replay: '(リプレイ)',
+  acc_kick: '実験事故 · ライフ −1', next_life: '次のライフまで {0}',
+  acc_shatter: ['フラスコが割れた！', '急な温度変化でガラスにひびが入り、中身がすべてこぼれました。'], acc_fire: ['引火した！', '混合物に火がつき、フラスコが炎上しました。'], acc_fume: ['有毒ガス！', '暴走した反応で、実験室が緑色のガスで満たされました。'], acc_spill: ['フラスコが吹きこぼれた！', '混合物が泡立ち、ふちからあふれ出しました。'], acc_quit: ['実験を放棄', '反応中に席を離れるのも事故になります。'],
+  settings: '設定', s_lang: '言語', s_auto: '自動 · {0}', s_auto_note: '自動では、端末の言語と地域から選びます。', s_music: '音楽', s_vol: '音楽の音量', s_sfx: '効果音', s_vib: 'バイブレーション', s_shake: '画面の揺れ', s_account: 'アカウント', s_version: 'バージョン {0}', s_done: '完了', on: 'オン', off: 'オフ', pve_half: 'PvE のコイン報酬は半分です。',
+  intro_fusion: '星と同じように融合しよう：原子番号は足し算、融合できるのは H、He、または同じ原子どうしだけ。ビッグバンから鉄の核まで旅をしよう。ここでの進み具合で、ほかのモードが解放されます。'
+ },
+ es: {
+  choose: 'Elige un modo. Las vidas y monedas son compartidas.', shop: 'Tienda', start: 'Empezar', levels: 'Niveles', map: 'Mapa', ok: 'OK', enter: 'Entrar', try_again: 'Reintentar', play_again: 'Jugar otra vez', next: 'Siguiente: {0}', out_lives: 'Sin vidas · Tienda', new_mode: 'MODO NUEVO', locked: 'BLOQUEADO',
+  voyage: 'Viaje Estelar', vsub: '{0} de 15 niveles · {1} ★', w0: 'Cuna del Big Bang', w1: 'El Sol', w2: 'Gigante roja', w3: 'Supergigante',
+  wb0: 'Los tres primeros minutos crearon hidrógeno, helio y una pizca de litio.', wb1: 'Combustión del hidrógeno: una estrella como el Sol convierte H en He, protón a protón.', wb2: 'Combustión del helio: tres He forman carbono, y cada He extra suma dos.', wb3: 'Combustión de carbono, oxígeno y silicio, capa a capa, hasta un núcleo de hierro.',
+  wlock: 'Supera el mundo anterior para llegar aquí.', locked_prev: 'Primero supera el nivel anterior.',
+  lvl_of: '{0} · NIVEL {1} DE {2}', make: 'Crea {0}', race: 'Carrera hasta {0}', atomic: 'Número atómico {0} en {1} segundos.', new_lvl: 'NUEVO EN ESTE NIVEL', remember: 'RECUERDA', debuffs: 'Penalizaciones aquí: {0}',
+  sm_stellar_n: 'Reglas estelares', sm_stellar_d: 'Los números atómicos se suman, como en la fusión real. Un átomo solo se fusiona con H, con He o con un átomo idéntico: H + H = He, He + Li = B, O + O = S. Cualquier otra pareja rebota.',
+  sm_shaky_n: 'La carrera del berilio', sm_shaky_d: 'He + He forma berilio-8, que vuelve a partirse en dos He en unos 2 segundos. Atrápalo con H (da B), He (da C) u otro Be (da O) antes de que se rompa. Las estrellas reales hacen exactamente esto.',
+  sm_neutron_n: 'Botín raro: neutrón libre', sm_neutron_d: 'Más o menos uno de cada 25 disparos es un potenciador. Un neutrón libre convierte cualquier átomo que toque en el siguiente elemento, como se forman los elementos pesados reales.',
+  sm_flare_n: 'Erupción solar', sm_flare_d: 'Cada pocos segundos una erupción cruza el matraz y empuja todo hacia un lado. Atento a la flecha de aviso.',
+  sm_ray_n: 'Rayo cósmico', sm_ray_d: 'Un rayo cósmico golpea un átomo y le arranca un protón: baja un elemento y aparece un H suelto. Así se forman en el espacio el litio, el berilio y el boro.',
+  sm_swell_n: 'La estrella se expande', sm_swell_d: 'Al expandirse la estrella, la línea roja de peligro baja poco a poco. Mantén la pila baja.',
+  sm_photo_n: 'Fotodesintegración', sm_photo_d: 'En el núcleo de una supergigante la luz es tan intensa que arranca un helio de tu átomo más pesado (baja dos elementos). El objetivo brilla antes.',
+  sm_iron_n: 'El muro de hierro', sm_iron_d: 'La fusión se detiene en el hierro (Fe, 26): más allá, fusionar consume energía en lugar de liberarla. Crea hierro para terminar el viaje.',
+  p_flare_l: '☀ Erupción solar ←', p_flare_r: '☀ Erupción solar →', p_ray: '¡Rayo cósmico! {0} → {1} + H', p_photo: '¡Fotodesintegración! {0} → {1} + He', p_be8: '¡Berilio-8! Fusiónalo rápido', p_split: '¡El Be-8 se partió!',
+  complete: 'NIVEL ESTELAR {0} SUPERADO', synth: '¡{0} sintetizado!', left: 'Quedan {0} s · {1} fusiones', replay: '(repetición)',
+  acc_kick: 'ACCIDENTE DE LABORATORIO · −1 VIDA', next_life: 'Próxima vida en {0}',
+  acc_shatter: ['¡El matraz se rompió!', 'Un choque térmico agrietó el vidrio y todo se derramó.'], acc_fire: ['¡Combustión accidental!', 'La mezcla se encendió y el matraz ardió en llamas.'], acc_fume: ['¡Gases tóxicos!', 'Una reacción descontrolada llenó el laboratorio de gas verde.'], acc_spill: ['¡El matraz se desbordó!', 'La mezcla hizo espuma y se derramó por el borde.'], acc_quit: ['Experimento abandonado', 'Irse en plena reacción cuenta como accidente.'],
+  settings: 'Ajustes', s_lang: 'Idioma', s_auto: 'Automático · {0}', s_auto_note: 'El modo automático usa el idioma y la región de tu teléfono.', s_music: 'Música', s_vol: 'Volumen de la música', s_sfx: 'Efectos de sonido', s_vib: 'Vibración', s_shake: 'Temblor de pantalla', s_account: 'Cuenta', s_version: 'Versión {0}', s_done: 'Listo', on: 'Sí', off: 'No', pve_half: 'El PvE paga la mitad de monedas.',
+  intro_fusion: 'Fusiona como las estrellas: los números atómicos se suman y un átomo solo se fusiona con H, He o uno idéntico. Viaja del Big Bang a un núcleo de hierro. Tu progreso aquí desbloquea los demás modos.'
+ }
+};
+// mode cards
+Object.assign(D.fil, { m_fusion_name: 'Stellar Voyage', m_fusion_desc: 'Sumanib gaya ng totoong bituin, mula Big Bang hanggang core na bakal. Dito nagbubukas ang ibang mode.', m_compound_name: 'Compound lab', m_compound_desc: 'Walang katapusan. Pagdugtungin ang mga atom para maging totoong molekula sa hanggang 3 silid.', m_decay_name: 'Decay lab', m_decay_desc: 'Mga hamon tungkol sa radioactive na elemento at kung paano sila panatilihing matatag.', m_rush_name: 'Elemental Rush', m_rush_desc: 'Mabilisang fusion laban sa orasan.', m_pvp_desc: 'Makipagkarera sa ibang manlalaro 1v1 sa Stellar, Decay Lab o Endless.', m_pve_desc: 'Labanan sina Kiev o Sar sa Stellar, Decay Lab o Endless. Bukas lahat. Kalahati ng barya ang PvE.', m_daily_name: 'Daily reaction', m_daily_desc: 'Isang puzzle bawat araw, pareho para sa lahat.' });
+Object.assign(D.ja, { m_fusion_name: 'ステラ・ボヤージュ', m_fusion_desc: '本物の星と同じように融合し、ビッグバンから鉄の核まで旅しよう。ほかのモードはここから解放されます。', m_compound_name: '化合物ラボ', m_compound_desc: 'エンドレス。最大3つの部屋で原子を結合させ、本物の形の分子を作ろう。', m_decay_name: '崩壊ラボ', m_decay_desc: '放射性元素と、それを安定させる方法についてのチャレンジ。', m_rush_name: 'エレメンタル・ラッシュ', m_rush_desc: '時間との勝負のスピード融合。', m_pvp_desc: 'ステラ、崩壊ラボ、エンドレスで他のプレイヤーと1対1で競争。', m_pve_desc: 'ステラ、崩壊ラボ、エンドレスで Kiev や Sar と対戦。すべて解放済み。PvE のコインは半分です。', m_daily_name: 'デイリー反応', m_daily_desc: '1日1問、全員共通のパズル。' });
+Object.assign(D.es, { m_fusion_name: 'Viaje Estelar', m_fusion_desc: 'Fusiona como las estrellas reales, del Big Bang a un núcleo de hierro. Aquí se desbloquean los demás modos.', m_compound_name: 'Laboratorio de compuestos', m_compound_desc: 'Infinito. Une átomos en moléculas reales en hasta 3 cámaras.', m_decay_name: 'Laboratorio de desintegración', m_decay_desc: 'Retos sobre elementos radiactivos y cómo mantenerlos estables.', m_rush_name: 'Elemental Rush', m_rush_desc: 'Fusión frenética contra el reloj.', m_pvp_desc: 'Compite 1 contra 1 con otro jugador en Estelar, Desintegración o Infinito.', m_pve_desc: 'Enfréntate a Kiev o Sar en Estelar, Desintegración o Infinito. Todo desbloqueado. El PvE paga la mitad de monedas.', m_daily_name: 'Reacción diaria', m_daily_desc: 'Un puzle fijo al día, igual para todos.' });
+// element names, H (index 0) to Fe (index 25)
+const ELN = {
+  fil: ['Hidroheno', 'Helyo', 'Litio', 'Berilyo', 'Boron', 'Karbon', 'Nitroheno', 'Oksiheno', 'Plurin', 'Neon', 'Sodyo', 'Magnesyo', 'Aluminyo', 'Silikon', 'Posporo', 'Asupre', 'Kloro', 'Argon', 'Potasyo', 'Kalsyo', 'Eskandyo', 'Titanyo', 'Banadyo', 'Kromyo', 'Manganeso', 'Bakal'],
+  ja: ['水素', 'ヘリウム', 'リチウム', 'ベリリウム', 'ホウ素', '炭素', '窒素', '酸素', 'フッ素', 'ネオン', 'ナトリウム', 'マグネシウム', 'アルミニウム', 'ケイ素', 'リン', '硫黄', '塩素', 'アルゴン', 'カリウム', 'カルシウム', 'スカンジウム', 'チタン', 'バナジウム', 'クロム', 'マンガン', '鉄'],
+  es: ['Hidrógeno', 'Helio', 'Litio', 'Berilio', 'Boro', 'Carbono', 'Nitrógeno', 'Oxígeno', 'Flúor', 'Neón', 'Sodio', 'Magnesio', 'Aluminio', 'Silicio', 'Fósforo', 'Azufre', 'Cloro', 'Argón', 'Potasio', 'Calcio', 'Escandio', 'Titanio', 'Vanadio', 'Cromo', 'Manganeso', 'Hierro']
+};
+const elN = t => (ELN[LANG] && ELN[LANG][t]) || EL[t][1];
+function tr(k, ...a) { let v = (D[LANG] && D[LANG][k]) ?? D.en[k] ?? k; if (typeof v === 'string') v = v.replace(/\{(\d)\}/g, (m, i) => a[+i] ?? ''); return v }
+const mT = (k, f) => (D[LANG] && D[LANG]['m_' + k + '_' + f]) || MODES[k][f];
+function applyI18n() { document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t) }) }
+// ---- settings screen ----
+function applyPrefs() { const p = prefs(); muted = !p.sfx; if (typeof musicLevel === 'function' && typeof music !== 'undefined') musicLevel() }
+function openSettings() {
+  const p = prefs(), sw = (k, v) => `<button class="sw${v ? ' on' : ''}" data-set="${k}" aria-pressed="${!!v}"><span>${v ? tr('on') : tr('off')}</span></button>`;
+  const row = (label, ctl) => `<div class="srow"><b>${label}</b>${ctl}</div>`;
+  modal(`<h2>⚙ ${tr('settings')}</h2>
+    <div class="sset"><div class="sh">${tr('s_lang')}</div><div class="langs">
+      <button class="lng${p.lang === 'auto' ? ' on' : ''}" data-set="lang:auto">${tr('s_auto', LANGS[detectLang()])}</button>
+      ${Object.entries(LANGS).map(([k, n]) => `<button class="lng${p.lang === k ? ' on' : ''}" data-set="lang:${k}">${n}</button>`).join('')}</div>
+      <p class="regen">${tr('s_auto_note')}</p></div>
+    <div class="sset">${row(tr('s_music'), sw('music', musicOn))}
+      ${row(tr('s_vol'), `<input type="range" min="0" max="100" value="${Math.round(p.vol * 100)}" data-vol="1" aria-label="${tr('s_vol')}">`)}
+      ${row(tr('s_sfx'), sw('sfx', p.sfx))}${row(tr('s_vib'), sw('vib', p.vib))}${row(tr('s_shake'), sw('shake', p.shake))}</div>
+    <div class="sset">${row(tr('s_account'), `<button class="btn ghost" data-set="acct" style="padding:6px 14px">${acct.kind === 'guest' ? 'Guest' : (acct.user && acct.user.email) || acct.kind}</button>`)}</div>
+    <p class="regen">${tr('s_version', appVer())}</p>
+    <div class="row"><button class="btn" data-a="close">${tr('s_done')}</button></div>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set]'); if (!b) return; const k = b.dataset.set, p = prefs();
+  if (k.startsWith('lang:')) { p.lang = k.slice(5); setLang(); renderHome(); }
+  else if (k === 'music') { musicToggle() }
+  else if (k === 'acct') { closeModal(); acctModal(); return }
+  else p[k] = !p[k];
+  save(); applyPrefs(); openSettings();
+});
+document.addEventListener('input', e => { if (!e.target.matches('[data-vol]')) return; prefs().vol = e.target.value / 100; applyPrefs() });
+document.addEventListener('change', e => { if (e.target.matches('[data-vol]')) save() });
+
+const MODES={fusion:{name:'Stellar Voyage',c:'#ffd36b',art:'☀',desc:'Fuse the way real stars do, from the Big Bang to an iron core. Every other mode unlocks from here.',open:()=>true},
+  compound:{name:'Compound lab',c:'#9be36a',art:'H₂O',desc:'Endless. Bond atoms into real-shaped molecules in up to 3 chambers.',open:()=>cleared(6),lock:'After Oxygen · Stellar level 6',need:'Make oxygen in Stellar Voyage (level 6) to open.'},
+  decay:{name:'Decay lab',c:'#c6ff3a',art:'Tc',desc:'Challenge stages about radioactive elements and how to keep them stable.',open:()=>cleared(16),lock:'After Argon · Stellar level 11',need:'Make argon in Stellar Voyage (level 11) to open.'},
+  rush:{name:'Elemental Rush',c:'#ff5d8f',art:'Pb',desc:'Fast-paced fusion and synthesis against a racing clock.',open:()=>false,lock:'Coming later',need:'Coming later, after the Stellar Voyage.',
     more:'<p>Short, frantic rounds: atoms drop faster, goals change every few seconds, and chains of quick fusions build a score multiplier.</p>'},
-  pvp:{name:'PvP',c:'#7d93ff',art:'1v1',desc:'Race another player 1v1 in Classic, Decay Lab or Endless. Team modes are coming later.',open:()=>BETA,beta:true,lock:'Coming soon',need:'Coming soon. Beta testers can play it now.',
+  pvp:{name:'PvP',c:'#7d93ff',art:'1v1',desc:'Race another player 1v1 in Stellar, Decay Lab or Endless. Team modes are coming later.',open:()=>BETA,beta:true,lock:'Coming soon',need:'Coming soon. Beta testers can play it now.',
     more:'<p><b>Endgame:</b> whoever reaches the goal first wins.</p><p><b>Solo (1v1):</b> every element or compound you form hurts your opponent. A formed atom appears on their side, or one of their molecules breaks down when the goal is a new molecule.</p><p><b>Teams (2v2, 3v3, 5v5):</b> the same rules, but every player has their own flask. Formation and breakdown count at team level.</p>'},
-  pve:{name:'PvE',c:'#4fd6a8',art:'AI',desc:'Battle Kiev or Sar in Classic, Decay Lab or Endless races.',open:()=>cleared(8),lock:'After Neon · level 9',need:'Fuse Neon in Classic (level 9) to open.',
+  pve:{name:'PvE',c:'#4fd6a8',art:'AI',desc:'Battle Kiev or Sar in Stellar, Decay Lab or Endless races. Every race is open. PvE pays half coins.',open:()=>true,
     more:'<p><b>Solo:</b> the same race as PvP 1v1, against the game AI.</p><p><b>Co-op:</b> team up with other players against the AI.</p>'},
-  stellar:{name:'Stellar Voyage',c:'#ffd36b',art:'☀',desc:'Test levels: fuse the way real stars do, from the Big Bang to an iron core. Rare powerups, cosmic debuffs.',open:()=>BETA,beta:true,lock:'Coming soon',need:'Coming soon. Beta testers can play the 15 test levels now.'},
   daily:{name:'Daily reaction',c:'#7ff3ff',art:'24',desc:'One fixed puzzle a day, the same for everyone. Keep a streak for coins.',open:()=>false,lock:'Coming later',need:'Coming later.'}};
-const MODEINTRO={fusion:'Each level fuses one new element, following the periodic table row by row. Clear a level to unlock the next. Your progress here unlocks the other modes.',
+const MODEINTRO={fusion:'Fuse the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Travel from the Big Bang to an iron core. Your progress here unlocks the other modes.',
   decay:'Radioactive elements decay unless you fuse them in time. Each stage introduces a new kind of decay and the powerups that keep atoms stable.'};
-function showScreen(id){if(id!=='map')aufLastScreen=id;screen=id==='game'?'game':id;musicLevel();for(const x of ['home','map','decay','game','signin'])$(x).classList.toggle('hidden',x!==id);if(id==='signin')$('signin').innerHTML=signinHTML();if(id==='home'){renderHome();if(welcomePending){welcomePending=false;setTimeout(betaWelcome,300)}}if(id==='map')renderMap();if(id==='decay')renderDecay()}
+function showScreen(id){if(id!=='map')aufLastScreen=id;screen=id==='game'?'game':id;musicLevel();for(const x of ['home','map','decay','game','signin','voyage'])$(x).classList.toggle('hidden',x!==id);if(id==='signin')$('signin').innerHTML=signinHTML();if(id==='home'){renderHome();if(welcomePending){welcomePending=false;setTimeout(betaWelcome,300)}}if(id==='map')renderMap();if(id==='decay')renderDecay();if(id==='voyage')renderVoyage()}
 function renderHome(){regen();const ol=offerLeft();$('hOffers').innerHTML=(!S.starter&&ol>0?`<button class="offer" data-shop="offers"><i>★</i><div><b>Starter pack · ${RM.starter.price}</b><small>200 coins + 2 Catalysts + 1 Gyro tilt · ends in <span id="offT">${fmtL(ol)}</span></small></div></button>`:'')+`<button class="offer" data-shop="pass" style="background:linear-gradient(90deg,#9be36a26,#7ff3ff1f);border-color:#9be36a66"><i style="background:#9be36a">P</i><div><b>${S.pass.active?'Monthly Pass active':'Monthly Pass · '+RM.pass.price}</b><small>${S.pass.active?(S.lastDaily!==today()?'Daily bonus ready: 20 coins':'Daily bonus claimed · see you tomorrow'):'Max HP 6 · daily bonus · Aurora theme'}</small></div></button>`;$('hLives').innerHTML=lifeHTML(S.lives);$('hCoins').textContent=S.coins;const fz=S.stars.filter(Boolean).length,st=S.stars.reduce((a,b)=>a+(b||0),0);
-  const prog={fusion:`${fz}/17 elements · ${st} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:S.vs?`${S.vs.w} wins · ${S.vs.l} losses`:'Find a match',stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:S.tstars?`Stage 1 · ${'★'.repeat(S.tstars)}`:'1 stage ready',daily:''};
-  $('modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">LOCKED</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${m.name}</b><small>${m.desc}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
+  const prog={fusion:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:S.vs?`${S.vs.w} wins · ${S.vs.l} losses`:'Find a match',stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:S.tstars?`Stage 1 · ${'★'.repeat(S.tstars)}`:'1 stage ready',daily:''};
+  $('modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">'+tr('locked')+'</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${mT(k,'name')}</b><small>${mT(k,'desc')}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const k=b.dataset.mode,m=MODES[k];
   if(!m.open()){modal(`<div class="kick">LOCKED</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${m.desc}</p><div style="text-align:left">${m.more||''}</div><p style="color:var(--gold)">${m.need}</p><div class="row"><button class="btn ghost" data-a="close">OK</button></div>`);return}
-  if(k==='compound'){brief('endless');return}if(k==='pve'){vsLobby('pve');return}if(k==='pvp'){vsLobby('pvp');return}if(k==='stellar'){stMap();return}
-  if(MODEINTRO[k]&&!S.seen.includes('mode:'+k)){S.seen.push('mode:'+k);save();modal(`<div class="kick">NEW MODE</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${MODEINTRO[k]}</p><div class="row"><button class="btn" data-a="close">Enter</button></div>`,()=>showScreen(k==='fusion'?'map':k));return}
-  showScreen(k==='fusion'?'map':k)});
+  if(k==='compound'){brief('endless');return}if(k==='pve'){vsLobby('pve');return}if(k==='pvp'){vsLobby('pvp');return}
+  if(MODEINTRO[k]&&!S.seen.includes('mode:'+k)){S.seen.push('mode:'+k);save();modal(`<div class="kick">${tr('new_mode')}</div>${orb(m.c,m.art)}<h2>${mT(k,'name')}</h2><p>${k==='fusion'?tr('intro_fusion'):MODEINTRO[k]}</p><div class="row"><button class="btn" data-a="close">${tr('enter')}</button></div>`,()=>showScreen(k==='fusion'?'voyage':k));return}
+  showScreen(k==='fusion'?'voyage':k)});
 const DSTAGES=[{id:'tc',name:'Unstable technetium',el:42,desc:'Fuse past Tc (43) to ruthenium. Electron capture, beta and gamma decay.',ready:true},{id:'pm',name:'Promethium glow',el:null,sym:'Pm',c:'#ff9fc0',desc:'The other element lighter than lead with no stable form (61).',ready:false},{id:'alpha',name:'Beyond lead',el:null,sym:'Po',c:'#ffb36b',desc:'Alpha decay: atoms spit out helium nuclei that clutter the flask.',ready:false}];
 function renderDecay(){$('dLives').innerHTML=lifeHTML(S.lives);$('dCoins').textContent=S.coins;$('stages').innerHTML=DSTAGES.map((d,i)=>`<button class="stg" data-stage="${d.id}" ${d.ready?'':'disabled'}><div class="o" style="background:${d.el!=null?EL[d.el][2]:d.c}">${d.el!=null?EL[d.el][0]:d.sym}</div><div><b>${i+1}. ${d.name}</b><small>${d.desc}</small></div><div class="stars" style="color:var(--gold)">${d.ready?('★'.repeat(S.tstars||0)+'☆'.repeat(3-(S.tstars||0))):'<small>soon</small>'}</div></button>`).join('')}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b&&!b.disabled)brief('tc')});
@@ -646,7 +801,7 @@ function modal(html,onClose){$('card').innerHTML=html;$('ov').classList.add('on'
 function closeModal(){$('ov').classList.remove('on');const f=modalDone;modalDone=null;f&&f()}
 let skipInter=false;
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-  if(a.startsWith('st:')){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0;showScreen('home')}stBrief(+a.slice(3));return}if(a.startsWith('stgo:')){closeModal();start('s'+a.slice(5));return}if(a==='stmap'){closeModal();stMap();return}
+  if(a.startsWith('st:')){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0;showScreen('voyage')}stBrief(+a.slice(3));return}if(a.startsWith('stgo:')){closeModal();start('s'+a.slice(5));return}if(a==='stmap'){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0}showScreen('voyage');return}
   if(a.startsWith('ad:')){const w=a.slice(3);if(w!=='double'&&w!=='coins')closeModal();rewardAd(w);return}
   if(a==='giveup'){closeModal();paused=false;accident('time');return}
   if(a.startsWith('rm:')){rmBuy(a.slice(3));return}if(a.startsWith('rmok:')){rmGrant(a.slice(5));return}
@@ -719,7 +874,7 @@ const RM={
   starter:{name:'Starter pack',price:'$1.99',desc:'200 coins, 2 Catalysts and 1 Gyro tilt. One time only, for 48 hours.'},
   pass:{name:'Monthly Pass',price:'$4.99 / month',desc:'Max HP 5 → 6, a daily bonus of 20 coins, and the Aurora theme for your flask and atoms.'},
   hp:{name:'HP refill',price:'$0.99',desc:'Fill your HP to the maximum right now.'},
-  kit:{name:'Lab kit',price:'$1.99',desc:'3 of every Classic powerup: Time crystal, Catalyst, Bomb, Gyro tilt and Stable core.'},
+  kit:{name:'Lab kit',price:'$1.99',desc:'3 of every Stellar powerup: Time crystal, Catalyst, Bomb, Gyro tilt and Stable core.'},
   crate:{name:'Mega lab crate',price:'$4.99',desc:'5 of every powerup in the game, plus 300 coins.'},
   coins_100:{name:'100 coins',price:'$0.99',coins:100,desc:'A pouch of gold coins.'},
   coins_550:{name:'550 coins',price:'$4.99',coins:550,desc:'Includes 50 bonus coins.'},
@@ -727,9 +882,9 @@ const RM={
   coins_2600:{name:'2,600 coins',price:'$19.99',coins:2600,desc:'Includes 600 bonus coins.'}};
 // in-game packs bought with gold coins
 const PACKS=[
-  {id:'pk_time',name:'Clock pack',give:{time:2,cat:1},price:45,mode:'Classic'},
+  {id:'pk_time',name:'Clock pack',give:{time:2,cat:1},price:45,mode:'Stellar'},
   {id:'pk_blast',name:'Blast pack',give:{bomb:2,tilt:1},price:70,mode:'Every mode'},
-  {id:'pk_core',name:'Core pack',give:{core:2,cat:1},price:90,mode:'Classic'},
+  {id:'pk_core',name:'Core pack',give:{core:2,cat:1},price:90,mode:'Stellar'},
   {id:'pk_spark',name:'Bond pack',give:{spark:3},price:90,mode:'Compound lab'},
   {id:'pk_decay',name:'Shield pack',give:{stab:2,jacket:2},price:130,mode:'Decay lab'}];
 const ALLPU=['time','cat','bomb','tilt','core','spark','stab','jacket'];
@@ -757,7 +912,7 @@ function passHTML(){const dl=S.pass.active&&S.lastDaily!==today();
   <div class="item"><div class="sw" style="border:3px solid #9be36a;background:linear-gradient(135deg,#9be36a33,#7ff3ff33,#ff5d8f33)"></div><div><b>Aurora theme</b><small>Rainbow-shifting flask and glowing neon atoms. Looks only, no gameplay effect.</small></div>${S.pass.active?`<button class="btn ghost" data-a="theme">${S.pass.theme?'Turn off':'Turn on'}</button>`:'<span class="pill">Pass</span>'}</div>
   ${S.pass.active?'<div class="row"><button class="btn ghost" data-a="endpass">End pass (prototype)</button></div>':''}`}
 let shopTab='offers';
-const TABMAP={fusion:'packs',compound:'packs',decay:'packs',style:'pass'};
+const TABMAP={fusion:'packs',voyage:'packs',compound:'packs',decay:'packs',style:'pass'};
 function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen==='game')shopTab='packs';
   const wasPaused=paused;if(screen==='game')paused=true;
   const tabs=[['offers','Offers'],['lives','HP'],['packs','Packs'],['coins','Coins'],['pass','Pass']];
@@ -839,10 +994,10 @@ const Q=t=>Math.round(10*(t+1)**2);
 function react(t){heat+=Q(Math.min(t,10));fusions++;recent.push(time);
   if(!comboUsed&&recent.filter(x=>time-x<1.6).length>=3&&state==='play'&&mode==='levels'){comboUsed=true;nextL={t:0,kind:'cat',label:'COMBO'};pop(200,TOP+40,'COMBO! Catalyst next',22,'#ffd36b');tone(990,.25,'triangle',.12)}}
 function made(t){ptFlash(t,'made');if(state==='play'&&t>=lv.goal)win()}
-function spawn(t,x,y,s){t=Math.min(EL.length-1,t);const nb=mkBlob(t,x,y,0,0,s);if(stellarOn()&&t===BE8){nb.shaky=time+BE_LIFE;pop(x,y-30,'Beryllium-8! Fuse it fast',15,'#9be36a')}blobs.push(nb);made(t)}
+function spawn(t,x,y,s){t=Math.min(EL.length-1,t);const nb=mkBlob(t,x,y,0,0,s);if(stellarOn()&&t===BE8){nb.shaky=time+BE_LIFE;pop(x,y-30,tr('p_be8'),15,'#9be36a')}blobs.push(nb);made(t)}
 function doMerges(){for(const [A,Bb] of merges){const t=Math.min(EL.length-1,fuseInto(A.t,Bb.t)),wa=A.r*A.r,wb=Bb.r*Bb.r,x=(A.cx*wa+Bb.cx*wb)/(wa+wb),y=(A.cy*wa+Bb.cy*wb)/(wa+wb);
   kill(A,Bb);ptFlash(A.t,'used');if(Bb.t!==A.t)ptFlash(Bb.t,'used');const q=stellarOn()?Math.min(8,Math.round(t/3)):t-base;burst(x,y,EL[A.t][2],14+q*3);react(stellarOn()?Math.min(t,10):t);spawn(t,x,y,Math.max(A.r,Bb.r)/rad(t));if(vs)vsAttack(t);
-  const v=stellarOn()?10*(t+1):2**(t-base+1);score+=v;pop(x,y,(stellarOn()&&A.t!==Bb.t?EL[A.t][0]+' + '+EL[Bb.t][0]+' → ':'')+EL[t][1]+'! +'+v,15+q*1.6);tone(220*2**(q/4),.22,'sine',.2);shake=Math.max(shake,q);vib(10+q*4)}merges=[]}
+  const v=stellarOn()?10*(t+1):2**(t-base+1);score+=v;pop(x,y,(stellarOn()&&A.t!==Bb.t?EL[A.t][0]+' + '+EL[Bb.t][0]+' → ':'')+elN(t)+'! +'+v,15+q*1.6);tone(220*2**(q/4),.22,'sine',.2);shake=Math.max(shake,q);vib(10+q*4)}merges=[]}
 // compound bonding
 const compOf=cl=>{const c={};for(const b of blobs)if(b.cl===cl&&!b.mol)c[b.t]=(c[b.t]||0)+1;return c};
 const atomOK=i=>{const s2=CEL[i][0];return s2==='Na'?cleared(9):s2==='Cl'?cleared(15):true},recOK=r=>r.atoms.every(([s2])=>atomOK(CI[s2]));
@@ -912,11 +1067,8 @@ function exposed(){return blobs.filter(b=>!b.kind&&!blobs.some(o=>o!==b&&o.cy<b.
 // and only up to iron (Z = 26), where real stellar fusion stops. Any other pair bounces.
 // Be made in the flask is beryllium-8: it splits back into two He after a moment unless it fuses first.
 const stellarOn = () => !!(lv && lv.stellar && mode === 'levels');
-function fuseOK(a, b) {                       // a, b are element indexes (Z - 1)
-  if (!stellarOn()) return a === b;
-  const za = a + 1, zb = b + 1;
-  return (a === b || za <= 2 || zb <= 2) && za + zb <= 26;
-}
+const sFuse = (a, b) => (a === b || a <= 1 || b <= 1) && a + b + 2 <= 26;   // a, b are element indexes (Z - 1)
+function fuseOK(a, b) { return stellarOn() ? sFuse(a, b) : a === b }
 const fuseInto = (a, b) => stellarOn() ? a + b + 1 : a + 1;   // Z(a) + Z(b), as an index
 const BE8 = 3, BE_LIFE = 2.6;
 // worlds and levels: goal is the element index (Z - 1); mix = weights of the atoms you are dealt
@@ -973,7 +1125,7 @@ function stTick(dt) {
   if (!stellarOn() || state !== 'play') return;
   // beryllium-8 falls apart unless it fused in time
   for (const b of blobs.slice()) if (b.shaky && !b.m && time > b.shaky) {
-    kill(b); burst(b.cx, b.cy, '#9be36a', 22); pop(b.cx, b.cy - 26, 'Be-8 split!', 17, '#9be36a'); tone(260, .2, 'triangle', .1);
+    kill(b); burst(b.cx, b.cy, '#9be36a', 22); pop(b.cx, b.cy - 26, tr('p_split'), 17, '#9be36a'); tone(260, .2, 'triangle', .1);
     for (const s of [-1, 1]) { const h = mkBlob(1, b.cx + s * 14, b.cy - 6, s * 120, -60, .9); h.age = .2; blobs.push(h) }
   }
   const D = lv.deb || {};
@@ -983,13 +1135,13 @@ function stTick(dt) {
     if (!D[k] || st.warn) continue;
     st[k] -= dt; if (st[k] > 0) continue;
     st[k] = D[k] * (.85 + Math.random() * .3);
-    if (k === 'flare') { const dir = Math.random() < .5 ? -1 : 1; pop(W / 2, TOP + 40, dir < 0 ? '☀ Solar flare ←' : '☀ Solar flare →', 20, '#ffb36b'); tone(140, .5, 'sawtooth', .04);
+    if (k === 'flare') { const dir = Math.random() < .5 ? -1 : 1; pop(W / 2, TOP + 40, tr(dir < 0 ? 'p_flare_l' : 'p_flare_r'), 20, '#ffb36b'); tone(140, .5, 'sawtooth', .04);
       st.warn = { at: time + 1.5, go: () => { shake = 8; vib([30, 40, 30]); noise(.4, .12); for (const b of blobs) for (const p of b.pts) { p.vx += dir * (260 + Math.random() * 80); p.vy -= 60 } heatFlash('#ffb36b') } } }
     if (k === 'ray') { const c = blobs.filter(b => !b.kind && !b.m && !b.shaky && b.t >= 2); if (!c.length) continue; const b = c[Math.floor(Math.random() * c.length)]; b.rayT = time;
-      st.warn = { at: time + 1, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1 }); burst(b.cx, b.cy, '#7ff3ff', 26); pop(b.cx, b.cy - 28, 'Cosmic ray! ' + EL[b.t][0] + ' → ' + EL[b.t - 1][0] + ' + H', 17, '#7ff3ff'); tone(1800, .15, 'square', .05); vib(25);
+      st.warn = { at: time + 1, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1 }); burst(b.cx, b.cy, '#7ff3ff', 26); pop(b.cx, b.cy - 28, tr('p_ray', EL[b.t][0], EL[b.t - 1][0]), 17, '#7ff3ff'); tone(1800, .15, 'square', .05); vib(25);
         blobs.push(mkBlob(b.t - 1, b.cx, b.cy, 0, 0, b.r / rad(b.t - 1))); const h = mkBlob(0, b.cx + 18, b.cy - 20, 160, -120, .9); h.age = .2; blobs.push(h) } } }
     if (k === 'photo') { const c = blobs.filter(b => !b.kind && !b.m && !b.shaky && b.t >= 5).sort((a, b) => b.t - a.t); if (!c.length) continue; const b = c[0]; b.photoT = time;
-      st.warn = { at: time + 1.5, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1, big: 1 }); burst(b.cx, b.cy, '#e982ff', 34); pop(b.cx, b.cy - 30, 'Photodisintegration! ' + EL[b.t][0] + ' → ' + EL[b.t - 2][0] + ' + He', 16, '#e982ff'); tone(2200, .25, 'sine', .06); vib([20, 20, 40]); shake = 6;
+      st.warn = { at: time + 1.5, go: () => { if (!blobs.includes(b) || b.m) return; kill(b); rings.push({ x: b.cx, y: b.cy, l: 1, big: 1 }); burst(b.cx, b.cy, '#e982ff', 34); pop(b.cx, b.cy - 30, tr('p_photo', EL[b.t][0], EL[b.t - 2][0]), 16, '#e982ff'); tone(2200, .25, 'sine', .06); vib([20, 20, 40]); shake = 6;
         blobs.push(mkBlob(b.t - 2, b.cx, b.cy, 0, 0, b.r / rad(b.t - 2))); const h = mkBlob(1, b.cx - 20, b.cy - 24, -150, -140, .9); h.age = .2; blobs.push(h) } } }
   }
 }
@@ -1000,23 +1152,30 @@ function stDecor(b) {           // marks drawn on top of atoms: Be-8 countdown, 
 }
 
 // ---- screens: world select and level briefing ----
-function stMap() {
-  S.sstars = S.sstars || [];
-  const total = S.sstars.reduce((a, b) => a + (b || 0), 0);
-  modal(`<div class="kick">STELLAR VOYAGE · TEST LEVELS · BETA</div><h2>Fuse like a star</h2><p class="regen">${total} of ${SLEVELS.length * 3} stars · all 15 test levels are open</p>
-    ${SWORLDS.map((w, wi) => `<div class="sworld" style="--c:${w.c}"><div class="swh"><i>${w.art}</i><div><b>${w.name}</b><small>${w.blurb}</small></div></div>
-      <div class="smoons">${SLEVELS.map((l, i) => [l, i]).filter(([l]) => l.w === wi).map(([l, i]) => { const s = S.sstars[i] || 0; return `<button class="smoon${s ? ' done' : ''}" data-a="st:${i}" style="--a:${EL[l.goal][2]}"><i>${EL[l.goal][0]}</i><span>${i + 1}</span><em>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</em></button>` }).join('')}</div></div>`).join('')}
-    <div class="row"><button class="btn ghost" data-a="close">Back</button></div>`);
+const stOpen = i => i === 0 || ((S.sstars || [])[i - 1] || 0) > 0;
+function stMap() { showScreen('voyage') }
+function renderVoyage() {
+  S.sstars = S.sstars || []; regen();
+  $('vLives').innerHTML = lifeHTML(S.lives); $('vCoins').textContent = S.coins;
+  const done = S.sstars.filter(Boolean).length, total = S.sstars.reduce((a, b) => a + (b || 0), 0);
+  $('vSub').textContent = tr('vsub', done, total);
+  $('worlds').innerHTML = SWORLDS.map((w, wi) => {
+    const ls = SLEVELS.map((l, i) => [l, i]).filter(([l]) => l.w === wi), seen = stOpen(ls[0][1]);
+    return `<div class="sworld${seen ? '' : ' far'}" style="--c:${w.c}"><div class="swh"><i>${w.art}</i><div><b>${tr('w' + wi)}</b><small>${seen ? tr('wb' + wi) : tr('wlock')}</small></div></div>
+      <div class="smoons">${ls.map(([l, i]) => { const st = S.sstars[i] || 0, o = stOpen(i), cur = o && !st; return `<button class="smoon${st ? ' done' : ''}${cur ? ' cur' : ''}${o ? '' : ' lock'}" data-st="${i}" style="--a:${o ? EL[l.goal][2] : '#3a2a50'}"><i>${o ? EL[l.goal][0] : '?'}</i><span>${i + 1}</span><em>${o ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</em></button>` }).join('')}</div></div>`
+  }).join('');
 }
+document.addEventListener('click', e => { const b = e.target.closest('#worlds [data-st]'); if (!b) return; const i = +b.dataset.st; if (!stOpen(i)) { toastAny(tr('locked_prev')); return } stBrief(i) });
 function stBrief(i) {
-  const l = SLEVELS[i], w = SWORLDS[l.w], el = EL[l.goal]; S.seen = S.seen || [];
-  const news = l.mech.filter(k => !S.seen.includes('sm:' + k)), deb = Object.keys(l.deb || {});
-  const rows = (news.length ? news : ['stellar']).map(k => { const m = SMECH[k]; return `<div class="nw"><i style="background:${m[2]}">${m[3]}</i><div><b>${m[0]}</b><small>${m[1]}</small></div></div>` }).join('');
-  modal(`<div class="kick">${w.name.toUpperCase()} · LEVEL ${i + 1} OF ${SLEVELS.length}</div>${orb(el[2], el[0])}<h2>Make ${el[1]}</h2><p>Atomic number ${l.goal + 1} in ${l.time} seconds.</p>
-    <div class="news"><div class="h">${news.length ? 'NEW IN THIS LEVEL' : 'REMEMBER'}</div>${rows}</div>
-    ${deb.length ? `<p class="regen">Debuffs here: ${deb.map(k => SMECH[k][0].replace('Debuff: ', '')).join(', ')}</p>` : ''}
+  if (!stOpen(i)) { toastAny(tr('locked_prev')); return }
+  const l = SLEVELS[i], el = EL[l.goal]; S.seen = S.seen || [];
+  const news = l.mech.filter(k => !S.seen.includes('sm:' + k)), deb = Object.keys(l.deb || {}), st = (S.sstars || [])[i] || 0;
+  const rows = (news.length ? news : ['stellar']).map(k => { const m = SMECH[k]; return `<div class="nw"><i style="background:${m[2]}">${m[3]}</i><div><b>${tr('sm_' + k + '_n')}</b><small>${tr('sm_' + k + '_d')}</small></div></div>` }).join('');
+  modal(`<div class="kick">${tr('lvl_of', tr('w' + l.w).toUpperCase(), i + 1, SLEVELS.length)}</div>${orb(el[2], el[0])}<h2>${tr('make', elN(l.goal))}</h2><p>${tr('atomic', l.goal + 1, l.time)}${st ? ' · ' + '★'.repeat(st) : ''}</p>
+    <div class="news"><div class="h">${news.length ? tr('new_lvl') : tr('remember')}</div>${rows}</div>
+    ${deb.length ? `<p class="regen">${tr('debuffs', deb.map(k => tr('sm_' + k + '_n')).join(', '))}</p>` : ''}
     <div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${lifeHTML(S.lives)}</div>
-    <div class="row">${S.lives > 0 ? `<button class="btn" data-a="stgo:${i}">Start</button>` : `<button class="btn gold" data-a="shop">Out of lives · Shop</button>`}<button class="btn ghost" data-a="stmap">Levels</button></div>`);
+    <div class="row">${S.lives > 0 ? `<button class="btn" data-a="stgo:${i}">${tr('start')}</button>` : `<button class="btn gold" data-a="shop">${tr('out_lives')}</button>`}<button class="btn ghost" data-a="stmap">${tr('levels')}</button></div>`);
 }
 
 function deal(){shotN++;if(stellarOn())return stDeal();
@@ -1054,21 +1213,21 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
-function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';showScreen('game');
+function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display=isVs&&vs.kind==='pvp'?'none':'';
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · vs '+vs.opp.name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
   else{cur=i;lv=i==='tc'?TESTLV:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · vs '+vs.opp.name):i==='tc'?'Test lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test);timeLeft=lv.time;resize();
-    lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,x,385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
+    lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,W/2+(x-W/2)*(R-L)/(R_WIDE-L_WIDE),385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
     sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';if(lv.stellar)stReset();
     cells.forEach((c,k)=>{c.classList.toggle('goal',k===lv.goal);c.classList.toggle('far',k<base||k>lv.goal)});cells5.forEach((c,k)=>c.classList.toggle('goal',k+36===lv.goal));ptUpdate(true);
     nextL=lv.stellar?{t:0}:{t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
   renderTray();tickRegen()}
-function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs||wasSt?'home':lv&&lv.test?'decay':'map');if(wasSt)stMap()}
+function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
 function win(){if(state!=='play')return;if(lv&&lv.vs){vsFinish(true,'goal');return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!S.tstars:!S.stars[cur],coins=first?8+4*st:2+st;
   if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test)S.tstars=Math.max(S.tstars||0,st);else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
-  setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?'STELLAR LEVEL '+(lv.n+1):lv.test?'TEST LAB':'LEVEL '+(cur+1)} COMPLETE</div>${orb(el[2],el[0])}<h2>${el[1]} synthesized!</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${Math.ceil(timeLeft)} s left · ${fusions} fusions</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' (replay)'}</div><div class="row">${adBtn('double','double coins')}</div>
-    <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">Next: ${EL[SLEVELS[lv.n+1].goal][1]}</button>`:'<button class="btn" data-a="retry">Play again</button>'):lv.test?'<button class="btn" data-a="retry">Play again</button>':`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
+  setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?tr('complete',lv.n+1):(lv.test?'TEST LAB':'LEVEL '+(cur+1))+' COMPLETE'}</div>${orb(el[2],el[0])}<h2>${tr('synth',elN(lv.goal))}</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${tr('left',Math.ceil(timeLeft),fusions)}</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' '+tr('replay')}</div><div class="row">${adBtn('double','double coins')}</div>
+    <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">${tr('next',elN(SLEVELS[lv.n+1].goal))}</button>`:'<button class="btn" data-a="retry">'+tr('play_again')+'</button>'):lv.test?'<button class="btn" data-a="retry">Play again</button>':`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
 const ACC={shatter:['The flask shattered!','Thermal shock cracked the glass and everything spilled out.'],fire:['Accidental combustion!','The mixture ignited and the flask went up in flames.'],fume:['Toxic fumes!','A runaway reaction filled the lab with green gas.'],spill:['The flask boiled over!','The mixture foamed up and poured over the rim.'],quit:['Experiment abandoned','Walking away from a live reaction counts as an accident.']};
 function overLimit(){return mode!=='endless'?3:chaos?3:[5,4.5,4][chambers.length-1]}
 let accWhy='';
@@ -1076,9 +1235,9 @@ function accident(type,why){if(state!=='play')return;if(vs){vsFinish(false,type=
   vib(type==='fire'||type==='shatter'?[200,60,120,60,400]:[120,80,240]);shake=16;makeCracks();
   if(type==='shatter'){noise(.6,.5);mkShards();setTimeout(()=>{noWalls=true},700)}else if(type==='fire'){noise(1.2,.35);tone(70,.9,'sawtooth',.2)}else if(type==='fume'){noise(1.5,.2);tone(110,1.2,'triangle',.12)}else noise(1,.25);
   S.lives=Math.max(0,S.lives-1);if(S.lives===maxL()-1)S.lifeAt=now();let rec=false;if(mode==='endless'&&score>S.best){S.best=score;rec=true}save();
-  setTimeout(()=>{const a=ACC[type].slice();if(accWhy)a[1]=accWhy;const tip=mode==='endless'&&type==='spill'?'<p class="regen" style="color:var(--gold)">Tip: atoms that don\'t fit a chamber\'s target are clutter. Aim for the target, or clear clutter with a Neutron bomb.</p>':'',end=tip+mode==='endless'?`<p>Run score <b style="color:var(--ink)">${score}</b> · ${molN} molecules${rec?' · new best!':' · best '+S.best}</p>`:'';
-    modal(`<div class="kick">LAB ACCIDENT · −1 LIFE</div><h2>${a[0]}</h2><p>${a[1]}</p>${end}<div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${lifeHTML(S.lives)}</div><p class="regen">${S.lives<maxL()?'Next life in '+fmt(S.lifeAt+lifeMs()-now()):''}</p>
-    <div class="row">${S.lives>0?'<button class="btn" data-a="retry">Try again</button>':adBtn('life','+1 life')+'<button class="btn gold" data-a="shop">Shop</button>'}<button class="btn ghost" data-a="map">Map</button></div>`)},type==='quit'?200:2300)}
+  setTimeout(()=>{const a=((D[LANG]&&D[LANG]['acc_'+type])||ACC[type]).slice();if(accWhy)a[1]=accWhy;const tip=mode==='endless'&&type==='spill'?'<p class="regen" style="color:var(--gold)">Tip: atoms that don\'t fit a chamber\'s target are clutter. Aim for the target, or clear clutter with a Neutron bomb.</p>':'',end=tip+mode==='endless'?`<p>Run score <b style="color:var(--ink)">${score}</b> · ${molN} molecules${rec?' · new best!':' · best '+S.best}</p>`:'';
+    modal(`<div class="kick">${tr('acc_kick')}</div><h2>${a[0]}</h2><p>${a[1]}</p>${end}<div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${lifeHTML(S.lives)}</div><p class="regen">${S.lives<maxL()?tr('next_life',fmt(S.lifeAt+lifeMs()-now())):''}</p>
+    <div class="row">${S.lives>0?'<button class="btn" data-a="retry">'+tr('try_again')+'</button>':adBtn('life','+1 life')+'<button class="btn gold" data-a="shop">'+tr('shop')+'</button>'}<button class="btn ghost" data-a="map">${tr('map')}</button></div>`)},type==='quit'?200:2300)}
 function mkShards(){for(let i=0;i<26;i++){const side=Math.random()<.5,x=side?L-6+Math.random()*12:R-6+Math.random()*12,y=TOP+Math.random()*(B-TOP);shards.push({x:Math.random()<.3?L+Math.random()*(R-L):x,y:Math.random()<.3?B:y,vx:(Math.random()-.5)*300,vy:-100-Math.random()*200,a:Math.random()*6,va:(Math.random()-.5)*12,s:6+Math.random()*14,d:.7+Math.random()*.4})}}
 let crackR=[];function makeCracks(){crackR=[];for(let c=0;c<6;c++){let x=c%2?R:L,y=TOP+60+Math.random()*(B-TOP-80);const pts=[{x,y}];for(let i=0;i<9;i++){x+=(c%2?-1:1)*(10+Math.random()*26);y+=(Math.random()-.5)*50;pts.push({x,y})}crackR.push(pts)}}
 $('gBack').addEventListener('click',()=>{if(state!=='play'){toMap();return}paused=true;modal(vs?`<h2>Leave the match?</h2><p>Leaving now counts as a loss. Versus matches never cost HP.</p><div class="row"><button class="btn" data-a="close">Keep racing</button><button class="btn ghost" data-a="quit">Leave (loss)</button></div>`:`<h2>Leave the lab?</h2><p>The reaction is still running. Leaving now counts as a lab accident and costs one life.</p><div class="row"><button class="btn" data-a="close">Keep playing</button><button class="btn ghost" data-a="quit">Leave (−1 life)</button></div>`,()=>{paused=false})});
@@ -1166,15 +1325,15 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
     if(loaded.kind){const tx=Math.max(80,Math.min(320,lx));ctx.fillStyle='#ffd36b';ctx.font='700 13px Fredoka,system-ui';ctx.textAlign='center';ctx.fillText((loaded.label?loaded.label+': ':'')+SP[loaded.kind].name.toUpperCase(),tx,LY+r+16)}}
   ctx.textAlign='center';ctx.textBaseline='middle';for(const p of pops){ctx.globalAlpha=Math.min(1,p.l*2);ctx.font=`700 ${p.sz}px Fredoka,system-ui`;ctx.lineWidth=5;ctx.strokeStyle='#170d22';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y)}ctx.globalAlpha=1;
   if(ac&&ae<.25){ctx.fillStyle=`rgba(255,${ac.type==='fume'?255:220},${ac.type==='fume'?150:180},${.7*(1-ae/.25)})`;ctx.fillRect(-50,-50,W+100,H+100)}
-  // HUD
-  ctx.beginPath();ctx.roundRect(L-8,4,140,40,14);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.textAlign='left';
+  // HUD, laid out on the wide frame so it keeps its place when the flask is narrow
+  {const L=L_WIDE,R=R_WIDE;ctx.beginPath();ctx.roundRect(L-8,4,140,40,14);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.textAlign='left';
   if(mode==='endless'){ctx.fillStyle='#f6ecff';ctx.font='700 20px JetBrains Mono,monospace';ctx.fillText(score,L+4,20);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(molN+' molecules · best '+Math.max(S.best,score),L+4,36);
     const nxt=STAGES[stage+1];ctx.textAlign='center';ctx.font='600 12px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText(nxt?'new atoms at '+nxt:'all atoms in play',236,18);ctx.beginPath();ctx.roundRect(180,30,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();if(nxt){ctx.beginPath();ctx.roundRect(180,30,112*Math.min(1,(score-STAGES[stage])/(nxt-STAGES[stage])),5,3);ctx.fillStyle='#9be36a';ctx.fill()}}
-  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';ctx.fillText(lv.vs?'Race to '+el[1]:'Make '+el[1],L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText('score '+score,L+34,34);
+  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';const gl=lv.vs?tr('race',elN(lv.goal)):tr('make',elN(lv.goal)),gw=ctx.measureText(gl).width;if(gw>96)ctx.font=`700 ${Math.max(9,Math.floor(15*96/gw))}px Fredoka,system-ui`;ctx.fillText(gl,L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText('score '+score,L+34,34);
     const tl=lv.vs?(vs?vs.t:0):Math.max(0,timeLeft),low=!lv.vs&&tl<10,fl=time-tFlash<1.2;ctx.textAlign='center';ctx.font=`700 ${fl?30:26}px JetBrains Mono,monospace`;ctx.fillStyle=fl?'#7ff3ff':low?'#ff5d8f':'#f6ecff';if(fl){ctx.font='700 16px Fredoka,system-ui';ctx.fillText('+8',300,22-(time-tFlash)*14);ctx.font='700 30px JetBrains Mono,monospace'}ctx.fillText(Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),236,22);
     if(!lv.vs){ctx.beginPath();ctx.roundRect(180,40,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(180,40,112*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('race time',236,40)}}
-  ctx.textAlign='right';ctx.fillStyle='#b9a3cf';ctx.font='500 12px Fredoka,system-ui';ctx.fillText('next',R-30,24);if(nextL)icon(nextL.t,nextL.kind,R-12,24,nextL.kind?12:Math.min(14,rad(nextL.t)*.6))}
-function update(dt){time+=dt;shake*=.88;if(shake<.2)shake=0;if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
+  ctx.textAlign='right';ctx.fillStyle='#b9a3cf';ctx.font='500 12px Fredoka,system-ui';ctx.fillText('next',R-30,24);if(nextL)icon(nextL.t,nextL.kind,R-12,24,nextL.kind?12:Math.min(14,rad(nextL.t)*.6))}}
+function update(dt){time+=dt;shake*=.88;if(S.set&&S.set.shake===false)shake=0;if(shake<.2)shake=0;if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
   if(state==='play'){vsTick(dt);stTick(dt);if(mode==='levels'&&!(lv&&lv.vs)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!revived&&adsLeft()>0){revived=true;reviveOffer()}else accident('time')}}cool-=dt;if(!loaded&&cool<=0)load();if(aim)hold+=dt;
     const lim=overLimit();for(const b of blobs){if(b.age>1.2&&!b.kind&&!(b.mol&&b.mol.bt)&&!b.fade&&b.cy-b.r*b.s<DANGER)b.over+=dt;else b.over=0;if(b.over>lim){const nm=b.mol?b.mol.r.name:mode==='endless'?CEL[b.t][1]:EL[b.t][1];accident('spill',mode==='endless'?`A ${nm.toLowerCase()} ${b.mol?'molecule':'atom'}${!chaos&&chambers.length>1?' in chamber '+(b.ch+1):''} stayed above the red danger line for ${lim} seconds. There is no timer in the Compound lab: this is the only way a run ends.`:`A ${nm.toLowerCase()} atom stayed above the red danger line for ${lim} seconds.`);break}}
     for(const b of blobs)if((b.kind==='bomb'||b.kind==='time')&&b.age>1.2&&!b.m){b.m=true;trigger(b,null)}
@@ -1204,13 +1363,14 @@ document.addEventListener('click',()=>{try{actx=actx||new (window.AudioContext||
 //  - Endless: first to finish 5 molecules. Each molecule you finish breaks the rival's half-built molecule apart.
 // Overflowing your flask, or leaving, loses the match. Versus matches never cost HP.
 const VS_INERT = 6;                     // seconds an incoming atom stays inert
+const PVE_COIN = .5;                     // PvE pays half the coins of the other modes
 const VS_MOLS = 5;                      // molecules to win an Endless race (measured: about 20 s of steady play)
 const SUBS = {
-  fusion:  { name: 'Classic',   c: '#ffb36b', art: 'He', goal: 7, base: 0, open: () => true, need: '',
-             rule: 'First to make oxygen wins. Every fusion that forms lithium or heavier drops that atom into your rival\'s flask, unable to fuse for 6 seconds.' },
-  decay:   { name: 'Decay Lab', c: '#c6ff3a', art: 'Tc', goal: 43, base: 36, open: () => BETA || cleared(16), need: 'Fuse Argon in Classic (level 17) to open.',
+  fusion:  { name: 'Stellar',   c: '#ffd36b', art: '☀', goal: 13, base: 0, stellar: true, open: () => true, need: '',
+             rule: 'First to make silicon wins, fusing the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Every fusion that forms carbon or heavier drops a lithium or boron into your rival\'s flask, unable to fuse for 6 seconds.' },
+  decay:   { name: 'Decay Lab', c: '#c6ff3a', art: 'Tc', goal: 43, base: 36, open: k => k === 'pve' || BETA || cleared(16), need: 'Make argon in Stellar Voyage (level 11) to open.',
              rule: 'First to make ruthenium wins, by fusing through unstable technetium while atoms decay on both sides. What you form lands in your rival\'s flask, inert for 6 seconds.' },
-  endless: { name: 'Endless',   c: '#9be36a', art: 'H₂O', mols: VS_MOLS, open: () => BETA || cleared(6), need: 'Fuse Oxygen in Classic (level 7) to open.',
+  endless: { name: 'Endless',   c: '#9be36a', art: 'H₂O', mols: VS_MOLS, open: k => k === 'pve' || BETA || cleared(6), need: 'Make oxygen in Stellar Voyage (level 6) to open.',
              rule: 'First to finish 5 molecules wins. Every molecule you finish breaks your rival\'s half-built molecule back into atoms.' }
 };
 const vsSub = () => SUBS[(vs && vs.sub) || 'fusion'];
@@ -1237,16 +1397,15 @@ function vsLevel() {
     // the technetium test level (goal: ruthenium, through unstable technetium), from a lighter flask (nothing heavier than strontium) so the race lasts
     return Object.assign({}, TESTLV, { test: false, name: 'Race to Technetium', time: Infinity, free: 4, pool: vs.kind === 'pve' ? ['cat', 'stab'] : [], vs: true, seed: TESTLV.seed.map(([t, x]) => [Math.min(t, 38), x]) });
   }
-  const b = LEVELS[SUBS.fusion.goal - 1];
-  // a lighter starting flask than the solo level (nothing heavier than lithium), so a race lasts long enough to feel like a fight
-  return Object.assign({}, b, { name: 'Race to ' + EL[SUBS.fusion.goal][1], time: Infinity, free: 5, pool: ['cat', 'bomb'], mech: [], vs: true, seed: b.seed.map(([t, x]) => [Math.min(t, 2), x]) });
+  // Stellar race: same rules as the Stellar Voyage, dealt from the Sun's mix (H and He), no debuffs
+  return Object.assign({}, SLEVELS[4], { name: 'Race to ' + EL[SUBS.fusion.goal][1], goal: SUBS.fusion.goal, n: -1, time: Infinity, mech: [], deb: {}, vs: true, mix: { 0: .45, 1: .55 }, drop: .04, drops: ['neutron', 'bomb'], assist: .15, seed: [[0, 110], [1, 290]] });
 }
 
 // ---- game hooks (called from the engine) ----
 function vsAttack(t) {           // I formed element t (Classic and Decay Lab)
   const s = vsSub();
-  if (!vs || vs.done || vsEndless() || t < s.base + 2 || state !== 'play') return;
-  const send = Math.min(t, s.goal - 3);
+  if (!vs || vs.done || vsEndless() || t < (s.stellar ? 5 : s.base + 2) || state !== 'play') return;
+  const send = s.stellar ? (t >= 8 ? 4 : 2) : Math.min(t, s.goal - 3);   // Stellar: lithium or boron, fragile clutter
   if (vs.kind === 'pve') aiReceive(send);
   else if (vs.net) vs.net.send({ k: 'atk', t: send });
   vs.sent++;
@@ -1287,7 +1446,7 @@ function vsMyBest() { if (vsEndless()) return vs.mols; let m = 0; for (const b o
 function vsTick(dt) {
   if (!vs || vs.done || state !== 'play') return;
   vs.t += dt;
-  if (vs.kind === 'pve') (vsEndless() ? aiStepEndless : aiStep)(dt);
+  if (vs.kind === 'pve') (vsEndless() ? aiStepEndless : vsSub().stellar ? aiStepStellar : aiStep)(dt);
   else if (vs.net) { vs.sendT -= dt; if (vs.sendT <= 0) { vs.sendT = 1; vs.net.send({ k: 'prog', best: vsMyBest(), fill: +vsMyFill().toFixed(2) }) } vs.snapT = (vs.snapT || 0) - dt; if (vs.snapT <= 0) { vs.snapT = .5; vs.net.snap && vs.net.snap(blobs.filter(b => !b.kind).map(b => [b.t, Math.round(b.cx), Math.round(b.cy), b.inert > time ? 1 : 0].join(',')).join(';')) } }
   vs.barT = (vs.barT || 0) - dt; if (vs.barT <= 0) { vs.barT = .2; vsBar() }
 }
@@ -1337,6 +1496,34 @@ function aiStep(dt) {
   }
   const n = a.list.length + a.inert.length;
   vs.opp.best = Math.max(b0, ...a.list, ...a.inert.map(x => x.v));
+  vs.opp.fill = Math.min(1, n / a.P.cap);
+  if (n > a.P.cap) vsFinish(true, 'overflow');
+}
+function aiStepStellar(dt) {   // the AI's flask under stellar rules: a list of element indexes
+  const a = vs.ai, s = vsSub();
+  for (const x of a.inert) x.t -= dt;
+  a.list.push(...a.inert.filter(x => x.t <= 0).map(x => x.v));
+  a.inert = a.inert.filter(x => x.t > 0);
+  for (let i = 0; i < a.list.length; i++) if (a.list[i] === 3 && Math.random() < dt * .45) a.list.splice(i, 1, 1, 1);   // its beryllium-8 falls apart too
+  a.tShot -= dt;
+  if (a.tShot <= 0) {
+    const val = ts => ts.reduce((q, t) => q + (t + 1) ** 2, 0) + 1;
+    a.tShot = a.P.shot * 1.3 * aiPace(a, val(a.list) / val(blobs.filter(b => !b.kind).map(b => b.t))) * (.75 + Math.random() * .5);
+    a.list.push(Math.random() < .45 ? 0 : 1);
+    let merged = true;
+    while (merged && !vs.done) {
+      merged = false; a.list.sort((x, y) => y - x);
+      outer: for (let i = 0; i < a.list.length; i++) for (let j = i + 1; j < a.list.length; j++) {
+        if (!sFuse(a.list[i], a.list[j]) || Math.random() > a.P.skill) continue;
+        const t = a.list[i] + a.list[j] + 1; a.list.splice(j, 1); a.list.splice(i, 1, t); merged = true;
+        if (t >= s.goal) { vsFinish(false, 'goal'); return }
+        if (t >= 5) vsIncoming(t >= 8 ? 4 : 2);
+        break outer;
+      }
+    }
+  }
+  const n = a.list.length + a.inert.length;
+  vs.opp.best = Math.max(0, ...a.list, ...a.inert.map(x => x.v));
   vs.opp.fill = Math.min(1, n / a.P.cap);
   if (n > a.P.cap) vsFinish(true, 'overflow');
 }
@@ -1406,18 +1593,18 @@ const vsGoalText = sub => sub === 'endless' ? `First to finish ${VS_MOLS} molecu
 let lobby = { sub: 'fusion', easy: false };
 const micSlot = () => `<div class="lmic"><span class="micbtn" aria-disabled="true">🎙</span><div><b>Team voice</b><small>Talk with your teammates. Switches on with team modes (2v2, 3v3, 5v5).</small></div></div>`;
 function subPicker() {
-  return `<div class="lsubs">${Object.entries(SUBS).map(([k, s]) => { const o = s.open(); return `<button class="lsub${lobby.sub === k ? ' on' : ''}${o ? '' : ' locked'}" data-a="lsub:${k}" style="--c:${s.c}" ${o ? '' : 'aria-disabled="true"'}><i>${s.art}</i><b>${s.name}</b>${o ? '' : '<small>Locked</small>'}</button>` }).join('')}</div>`;
+  return `<div class="lsubs">${Object.entries(SUBS).map(([k, s]) => { const o = s.open(lobby.kind); return `<button class="lsub${lobby.sub === k ? ' on' : ''}${o ? '' : ' locked'}" data-a="lsub:${k}" style="--c:${s.c}" ${o ? '' : 'aria-disabled="true"'}><i>${s.art}</i><b>${s.name}</b>${o ? '' : '<small>Locked</small>'}</button>` }).join('')}</div>`;
 }
 function vsLobby(kind) {
   if (kind) lobby.kind = kind;
-  if (!SUBS[lobby.sub].open()) lobby.sub = 'fusion';
+  if (!SUBS[lobby.sub].open(lobby.kind)) lobby.sub = 'fusion';
   const s = SUBS[lobby.sub];
   if (lobby.kind === 'pve') {
     const r = pveRating();
     modal(`<div class="kick">PVE LOBBY</div><h2>Battle an AI rival</h2>${subPicker()}<p class="lrule">${s.rule}</p>
       <div class="lplayers"><div class="lp"><span class="vsav" style="background:#ff5d8f">You</span><b>${playerName()}</b><small>Ready</small></div><b class="lvs">VS</b>
         <div class="lp"><span class="vsav" style="background:${lobby.easy ? '#ffd36b' : '#4fd6a8'}">${lobby.easy ? 'Sa' : 'Ki'}</span><b>${lobby.easy ? 'Sar' : 'Kiev'}</b><small>${lobby.easy ? 'Easy mode' : rivalName(r)}</small></div></div>
-      <div class="lopp"><button class="tab${lobby.easy ? '' : ' on'}" data-a="lopp:kiev">Kiev · adapts to you · <span class="coin"></span> ${pveReward(r)}</button><button class="tab${lobby.easy ? ' on' : ''}" data-a="lopp:sar">Sar · easy · <span class="coin"></span> ${VSREWARD.easy}</button></div>
+      <div class="lopp"><button class="tab${lobby.easy ? '' : ' on'}" data-a="lopp:kiev">Kiev · adapts to you · <span class="coin"></span> ${Math.ceil(pveReward(r) * PVE_COIN)}</button><button class="tab${lobby.easy ? ' on' : ''}" data-a="lopp:sar">Sar · easy · <span class="coin"></span> ${Math.ceil(VSREWARD.easy * PVE_COIN)}</button></div><p class="regen">${tr('pve_half')}</p>
       ${micSlot()}
       <div class="row"><button class="btn" data-a="lgo">Battle!</button><button class="btn ghost" data-a="close">Back</button></div><p class="regen">Powerups work in PvE. No HP is used.</p>`);
   } else {
@@ -1429,7 +1616,7 @@ function vsLobby(kind) {
   }
 }
 function lobbyAction(a) {        // returns true when handled
-  if (a.startsWith('lsub:')) { const k = a.slice(5); if (SUBS[k].open()) lobby.sub = k; else toastAny(SUBS[k].need); vsLobby(); return true }
+  if (a.startsWith('lsub:')) { const k = a.slice(5); if (SUBS[k].open(lobby.kind)) lobby.sub = k; else toastAny(SUBS[k].need); vsLobby(); return true }
   if (a.startsWith('lopp:')) { lobby.easy = a === 'lopp:sar'; vsLobby(); return true }
   if (a.startsWith('lkind:')) { vsLobby(a.slice(6)); return true }
   if (a === 'lgo') { vsChallenge({ easy: lobby.easy, sub: lobby.sub }); return true }
@@ -1453,7 +1640,7 @@ function vsFinish(won, why, remote) {
   if (!vs || vs.done) return;
   if (vs.kind === 'pvp' && vs.net && !remote) { vs.net.claim(won ? vs.net.me : vs.net.opp.uid, why); return }   // the referee decides
   vs.done = true; state = won ? 'won' : 'vsover'; aim = false;
-  const r = vs.kind === 'pve' ? (won ? (vs.easy ? VSREWARD.easy : pveReward(vs.r)) : 0) : (won ? VSREWARD.pvp.win : VSREWARD.pvp.loss);
+  const r = vs.kind === 'pve' ? (won ? Math.ceil((vs.easy ? VSREWARD.easy : pveReward(vs.r)) * PVE_COIN) : 0) : (won ? VSREWARD.pvp.win : VSREWARD.pvp.loss);
   let rn = '';
   if (vs.kind === 'pve' && vs.easy) rn = won ? 'Easy mode win. Kiev\'s level is unchanged.' : 'Even Sar gets lucky sometimes!';
   else if (vs.kind === 'pve') { const before = rivalName(S.pve.r); S.pve.r = Math.max(PVE_MIN, S.pve.r + (won ? PVE_WIN : -PVE_LOSS)); S.pve.n++; const after = rivalName(S.pve.r); rn = after !== before ? (won ? `Kiev is now a <b>${after}</b>. You're moving up!` : `Kiev is now a <b>${after}</b>.`) : (won ? 'Kiev will be a little sharper next time.' : 'Kiev will go a little easier next time.') }
@@ -1709,7 +1896,7 @@ async function useCredential(cred) {
   }
   const r = await a.signInWithCredential(cred); return afterSignIn(r.user, true, guest);
 }
-const progressCount = () => S.stars.filter(Boolean).length;
+const progressCount = () => (S.sstars||[]).filter(Boolean).length;
 async function afterSignIn(user, existing, guestLevels) {
   acct.user = user; acct.kind = kindOf(user); S.authChoice = 'account';
   if (existing) {                                          // a returning player: their account may already have a save
@@ -1820,7 +2007,7 @@ function acctModal() {
 // "Tap to start"; that tap also satisfies Android's rule that music needs a user gesture.
 const music = new Audio('media/molecular-drift.mp3'); music.loop = true; music.preload = 'auto';
 let musicOn = (() => { try { return localStorage.getItem('sq-music') !== 'off' } catch (e) { return true } })(), introOn = true;
-function musicLevel() { music.volume = screen === 'game' ? .25 : .55 }
+function musicLevel() { const v = S && S.set && S.set.vol != null ? S.set.vol : .8; music.volume = Math.min(1, (screen === 'game' ? .25 : .55) * v / .8) }
 function musicPlay() { if (!musicOn) return; musicLevel(); if (!music.paused) return; const p = music.play(); if (p && p.catch) p.catch(() => {}) }
 function musicBtn() { const b = $('hMusic'); if (b) { b.classList.toggle('off', !musicOn); b.setAttribute('aria-pressed', String(musicOn)) } }
 function musicToggle() { musicOn = !musicOn; try { localStorage.setItem('sq-music', musicOn ? 'on' : 'off') } catch (e) {} if (musicOn) musicPlay(); else music.pause(); musicBtn() }
@@ -1863,11 +2050,11 @@ function introStart() {
   });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (!introOn) musicPlay() });
-$('hMusic').addEventListener('click', musicToggle);
+$('hMusic').addEventListener('click', musicToggle); $('hSet').addEventListener('click', openSettings);
 musicBtn(); introStart();
 
-window.__g={introEnd,ff:n=>{for(let i=0;i<n;i++)tick(1/30)},bot:{aim:x=>{lx=x},fire:()=>fire(),get loaded(){return loaded},get nextL(){return nextL},exposed:()=>exposed()},get blobs(){return blobs},get gstate(){return state},get glv(){return lv},get timeLeft(){return timeLeft},get danger(){return DANGER},SLEVELS,fuseOK,fuseInto,stMap,startLv:start,get shotN(){return shotN},stDeal,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
-showScreen('home');requestAnimationFrame(frame);acctInit();setTimeout(betaWelcome,700);
+window.__g={introEnd,MODES,SUBS,get LANG(){return LANG},showScreen,vsStartPve:(sub,easy)=>{lobby.kind='pve';lobby.sub=sub;lobby.easy=!!easy;},ff:n=>{for(let i=0;i<n;i++)tick(1/30)},bot:{aim:x=>{lx=x},fire:()=>fire(),get loaded(){return loaded},get nextL(){return nextL},exposed:()=>exposed()},get blobs(){return blobs},get gstate(){return state},get glv(){return lv},get timeLeft(){return timeLeft},get danger(){return DANGER},SLEVELS,fuseOK,fuseInto,stMap,startLv:start,get shotN(){return shotN},stDeal,get molN(){return molN},get musicOn(){return musicOn},music,get acct(){return acct},cloudPush,cloudPull,vsStart,vsAttack,get loadedT(){return loaded&&!loaded.kind?loaded.t:-1},get vs(){return vs},vsFinish,get chambers(){return chambers.map(c=>c.target&&c.target.id)},addScore:v=>{score+=v},setT:v=>{timeLeft=v},tick:dt=>tick(dt),start,brief,get s(){return {screen,mode,state,lives:S.lives,coins:S.coins,score,molN,stage,timeLeft,paused,n:blobs&&blobs.length,bonds:bonds&&bonds.length,mols:mols&&mols.length}},close:closeModal,usePU,goTilt,fire:(x,p)=>{lx=x;hold=p/.85;fire()},get S(){return S},get blobs(){return blobs},get loaded(){return loaded}};
+setLang();applyPrefs();showScreen('home');requestAnimationFrame(frame);acctInit();setTimeout(betaWelcome,700);
 }
 </script>
 <script>
