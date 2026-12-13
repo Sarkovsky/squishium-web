@@ -21,6 +21,11 @@
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+.xatom{position:absolute;top:10px;right:10px;width:46px;height:46px;border:0;border-radius:50%;background:radial-gradient(circle,#7ff3ff33,#7ff3ff00 70%);padding:0;cursor:pointer;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .4s,transform .4s;z-index:3}
+.xatom.show{opacity:1;transform:scale(1);pointer-events:auto;animation:xglow 1.6s ease-in-out infinite}.xatom svg{width:100%;height:100%;overflow:visible}
+.xatom .orb ellipse{fill:none;stroke:#7ff3ff;stroke-width:1.2;opacity:.75}.xatom .els{animation:xspin 2.4s linear infinite;transform-origin:0 0}.xatom .el{fill:#fff7c2;filter:drop-shadow(0 0 2px #fff)}
+@keyframes xspin{to{transform:rotate(360deg)}}@keyframes xglow{50%{filter:drop-shadow(0 0 10px #7ff3ff) drop-shadow(0 0 18px #ffd36b)}}
+.xtip{position:absolute;top:50px;right:-2px;white-space:nowrap;background:#7ff3ff;color:#0f1c2a;font:700 11px Fredoka,system-ui;padding:3px 8px;border-radius:999px;pointer-events:none}.xtip:after{content:'';position:absolute;top:-6px;right:18px;border:5px solid transparent;border-bottom-color:#7ff3ff;border-top:0}
 .ib{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1.5px solid #ffffff55;background:#ffffff14;color:var(--ink);font:700 16px Georgia,serif;font-style:italic;display:grid;place-items:center;cursor:pointer;z-index:2}
 .ib.ping{border-color:var(--gold);color:var(--gold);animation:ibp 1.4s ease-out infinite}@keyframes ibp{0%{box-shadow:0 0 0 0 #ffd36b99}100%{box-shadow:0 0 0 14px #ffd36b00}}
 .ibtip{position:absolute;top:50px;right:6px;background:var(--gold);color:#2a1a08;font:700 11px Fredoka,system-ui;padding:3px 8px;border-radius:999px;z-index:2;animation:ibt 1.4s ease-in-out infinite;pointer-events:none}.ibtip:after{content:'';position:absolute;top:-6px;right:13px;border:5px solid transparent;border-bottom-color:var(--gold);border-top:0}@keyframes ibt{50%{transform:translateY(3px)}}
@@ -898,7 +903,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='keepcloud'){const c=acct._pending;acct._pending=null;if(c){loadSave(c.data);acct.cloudRev=c.rev;try{localStorage.setItem(syncKey(),String(c.rev))}catch(e){}}closeModal();acctUI();toastAny('Account progress loaded');return}
   if(a==='keeplocal'){acct._pending=null;save();cloudPush();closeModal();acctUI();toastAny("This phone's progress saved to your account");return}
   if(a==='syncnow'){cloudPull().then(()=>{if($('card'))acctModal()});return}if(a==='signout'){modal(`<h2>Sign out?</h2><p>Your progress is saved to your account. This phone will start fresh until you sign in again.</p><div class="row"><button class="btn" data-a="signout2">Sign out</button><button class="btn ghost" data-a="close">Cancel</button></div>`);return}if(a==='signout2'){signOutNow();return}
-  if(lobbyAction(a))return;if(a.startsWith('pve:')){vsLobby('pve');return}if(a==='pvpfind'){arenaFind();return}if(a==='pvpcancel'){arenaCancel();closeModal();return}
+  if(lobbyAction(a))return;if(a.startsWith('pve:')){vsLobby('pve');return}if(a==='pvpfind'){arenaFind();return}if(a==='pvpexpand'){arenaExpand();return}if(a==='pvpcancel'){arenaCancel();closeModal();return}
   if(a==='vsagain'){const k=vs&&vs.kind;closeModal();if(k==='pve')vsChallenge({easy:vs.easy,sub:vs.sub});else{lobby.sub=vs.sub;lobby.fmt=vs.n||1;state='idle';showScreen('home');arenaFind()}return}if(a==='vslobby'){const k=vs&&vs.kind;state='idle';showScreen('home');vsLobby(k);return}if(a==='vshome'){closeModal();state='idle';showScreen('home');return}
   if(a==='theme'){S.pass.theme=!S.pass.theme;applyTheme();save();openShop('pass');return}if(a==='daily'){if(S.pass.active&&S.lastDaily!==today()){S.lastDaily=today();S.coins+=20;save()}openShop('pass');return}
   if(a==='endpass'){S.pass.active=false;applyTheme();S.lives=Math.min(S.lives,MAXL);save();openShop('pass');return}
@@ -1780,7 +1785,7 @@ const GUIDE = {
     + nwRow('#4fd6a8', 'AI', 'PvE', 'Powerups work in PvE. No HP is used.') + nwRow('#ffd36b', '½', 'Coins', 'PvE pays half coins.')
     + nwRow('#ff5d8f', '⚔', 'PvP', 'No powerups: only skill counts. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
   rating: ['Rating', () => nwRow('#7d93ff', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
-    + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde matches you with players near your rating. The range widens the longer you wait, and lab bots fill empty seats after 15 s (25 s in Solo). Matches with bots count half.')
+    + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 1:30 without a full match, lab bots fill the empty seats. Matches with bots count half.')
     + RIVALS.map(([r, n], i) => nwRow(['#9aa0ab', '#4fd6a8', '#7d93ff', '#e982ff', '#ffd36b'][i % 5], '★', n, r ? r + '+' : '')).join('')]
 };
 const gNew = sec => !(S.gseen || []).includes(sec);
@@ -1806,7 +1811,7 @@ const STAR_CLASSES = [[0, 'M', '#ff6b4a', '3,200'], [900, 'K', '#ffa552', '4,500
 const starClass = r => STAR_CLASSES.filter(c => r >= c[0]).pop();
 const sunBadge = (r, size) => { const c = starClass(r); return `<span class="sun ${size || ''}" style="--s:${c[2]}" aria-label="Rating ${r}"><b>${r}</b></span>` };
 GUIDE.rating[1] = () => nwRow('#ffd36b', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
-  + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde matches you with players near your rating. The range widens the longer you wait, and lab bots fill empty seats after 15 s (25 s in Solo). Matches with bots count half.')
+  + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 1:30 without a full match, lab bots fill the empty seats. Matches with bots count half.')
   + nwRow('#ff8f6b', '☀', 'Your star', 'Your rating glows like a star: the higher it is, the hotter the star. Real stars run from cool red M-type to blazing blue O-type.')
   + STAR_CLASSES.map(c => `<div class="nw"><span class="sun xs" style="--s:${c[2]}"><b>${c[1]}</b></span><div><b>${c[1]}-type · ${c[0] ? c[0] + '+' : 'start'}</b><small>${c[3]} K</small></div></div>`).join('');
 
@@ -1830,12 +1835,13 @@ GUIDE.rating[1] = () => nwRow('#ffd36b', '★', 'Your rating', 'Everyone starts 
 // not full after 15 s (25 s for Solo), lab bots take the empty seats at the humans' average rating, so a
 // match always starts. Bots run on the room host's phone.
 const FMTS = { 1: 'Solo', 2: '2v2', 3: '3v3' };
-const MMC = { win0: 100, grow: 20, winMax: 450, fill: { 1: 25, 2: 15, 3: 15 }, stale: 90, lobby: 12 };
+const MMC = { win0: 100, grow: 5, winMax: 250, xWin: 5000, expandAt: 30, botsAt: 90, stale: 150, lobby: 12 };   // seconds; ratings
 const BOT_NAMES = ['Bot Nova', 'Bot Pip', 'Bot Argo', 'Bot Volt', 'Bot Quill', 'Bot Mira'];
 const mmrOf = sub => { S.pvp = S.pvp || {}; return S.pvp[sub] = Object.assign({ r: 1000, rd: 350, n: 0, w: 0, l: 0, at: 0 }, S.pvp[sub] || {}) };
 const rdNow = m => Math.min(350, Math.hypot(m.rd, m.at ? 25 * Math.sqrt(Math.max(0, (Date.now() - m.at) / 864e5)) : 0));
 const expectedScore = (ra, rb) => 1 / (1 + 10 ** ((rb - ra) / 400));
-const mmWindow = (secs, rd) => Math.min(MMC.winMax, MMC.win0 + MMC.grow * secs + (rd || 0) / 4);
+// your rating range: near your rating, slowly widening; everyone once you expand the search
+const mmWindow = (secs, rd, x) => x ? MMC.xWin : Math.min(MMC.winMax, MMC.win0 + MMC.grow * secs + (rd || 0) / 4);
 function rateMatch(sub, myTeamR, oppTeamR, won, withBots) {
   const m = mmrOf(sub), rd = rdNow(m), K = 16 + 48 * rd / 350, E = expectedScore(myTeamR, oppTeamR);
   const d = Math.round(K * ((won ? 1 : 0) - E) * (withBots ? .5 : 1)), before = m.r;
@@ -1900,14 +1906,22 @@ function arenaCancel() {
 }
 function arenaSearchUI() {
   const a = arena; if (!a || a.phase !== 'search') return;
-  const w = Math.floor((Date.now() - a.t0) / 1000), m = mmrOf(a.sub), win = Math.round(mmWindow(w, rdNow(m))), botIn = Math.max(0, MMC.fill[a.n] - w);
-  const e = $('mmT'); if (e) e.textContent = `${w} s · rating ${m.r - win}–${m.r + win}` + (botIn ? ` · bots in ${botIn} s` : ' · adding bots');
+  const w = Math.floor((Date.now() - a.t0) / 1000), m = mmrOf(a.sub), win = Math.round(mmWindow(w, rdNow(m), a.x)), botIn = Math.max(0, MMC.botsAt - w);
+  const clock = `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}`;
+  const e = $('mmT'); if (e) e.textContent = `${clock} · ` + (a.x ? 'all ratings' : `rating ${m.r - win}–${m.r + win}`) + (botIn ? (w >= 60 ? ` · bots in ${botIn} s` : '') : ' · adding bots');
+  const x = $('xatom'); if (x) x.classList.toggle('show', !a.x && w >= MMC.expandAt);
+}
+function arenaExpand() {             // the player opts in: any rating is welcome
+  const a = arena; if (!a || a.phase !== 'search' || a.x) return;
+  a.x = true; if (a.me) a.st.set(`mq/${a.sub}_${a.n}/${a.me}/x`, a.st.TS());
+  const h = $('mmH'); if (h) h.textContent = 'Expanded search: all ratings';
+  tone(660, .15, 'sine', .12); tone(990, .2, 'sine', .1, .1); vib(15); arenaSearchUI();
 }
 async function arenaFind() {
   if (arena) arenaCancel();
   const sub = lobby.sub, n = lobby.fmt || 1, st = /local/.test(location.hash) ? StoreLocal() : StoreFirebase(), m = mmrOf(sub);
-  arena = { st, sub, n, t0: Date.now(), phase: 'search', offs: [] };
-  modal(`<div class="kick">PVP · ${SUBS[sub].name.toUpperCase()} · ${FMTS[n].toUpperCase()}</div><div class="spin"></div><h2>Klyde is Preparing the Arena</h2><p>Finding players near your rating…</p><p class="regen" id="mmT">0 s</p><div class="row"><button class="btn ghost" data-a="pvpcancel">Cancel</button></div>`);
+  arena = { st, sub, n, t0: Date.now(), phase: 'search', offs: [], x: false };
+  modal(`<button id="xatom" class="xatom" data-a="pvpexpand" aria-label="Expand search"><svg viewBox="-20 -20 40 40"><g class="orb"><ellipse rx="17" ry="6"/><ellipse rx="17" ry="6" transform="rotate(60)"/><ellipse rx="17" ry="6" transform="rotate(120)"/></g><g class="els"><circle class="el" cx="17" cy="0" r="2.2"/><circle class="el" cx="-8.5" cy="14.7" r="2.2"/><circle class="el" cx="-8.5" cy="-14.7" r="2.2"/></g><circle r="3.4" cx="-1.6" cy="-1" fill="#ff6b8a"/><circle r="3.4" cx="2" cy="1.4" fill="#9fd0ff"/><circle r="3.2" cx="-1" cy="2.8" fill="#ff6b8a"/><circle r="3" cx="1.6" cy="-2.6" fill="#9fd0ff"/></svg><span class="xtip">Expand search</span></button><div class="kick">PVP · ${SUBS[sub].name.toUpperCase()} · ${FMTS[n].toUpperCase()}</div><div class="spin"></div><h2>Klyde is Preparing the Arena</h2><p id="mmH">Finding players near your rating…</p><p class="regen" id="mmT">0:00</p><div class="row"><button class="btn ghost" data-a="pvpcancel">Cancel</button></div>`);
   arena.uiT = setInterval(arenaSearchUI, 500);
   try { await st.init() } catch (e) { arenaCancel(); arenaError(); return }
   const a = arena; if (!a) return;
@@ -1926,10 +1940,11 @@ async function arenaHostTick() {
     const list = Object.entries(all).filter(([u, v]) => v && !v.room && typeof v.t === 'number' && now - v.t < MMC.stale * 1000).map(([u, v]) => Object.assign({ u }, v)).sort((x, y) => x.t - y.t || (x.u < y.u ? -1 : 1));
     const mine = list.find(x => x.u === me);
     if (!mine || list[0].u !== me) return;                            // the longest-waiting player assembles the room
-    const waited = (now - mine.t) / 1000, need = 2 * n - 1;
-    const near = list.filter(x => x.u !== me && Math.abs(x.r - mine.r) <= Math.max(mmWindow(waited, mine.rd), mmWindow((now - x.t) / 1000, x.rd)))
+    const waited = (now - mine.t) / 1000, need = 2 * n - 1, win = p => mmWindow((now - p.t) / 1000, p.rd, !!p.x);
+    // a player who expanded the search accepts any rating gap; otherwise the gap must fit both players' ranges
+    const near = list.filter(x => x.u !== me && Math.abs(x.r - mine.r) <= Math.max(win(mine), win(x)))
       .sort((x, y) => Math.abs(x.r - mine.r) - Math.abs(y.r - mine.r));
-    if (near.length < need && waited < MMC.fill[n]) return;
+    if (near.length < need && waited < MMC.botsAt) return;           // after 1:30, lab bots take the empty seats
     await arenaBuild([mine, ...near.slice(0, need)]);
   } catch (e) { } finally { a.busy = false }
 }
