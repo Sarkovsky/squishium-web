@@ -2019,13 +2019,13 @@ function vsFxDraw() {            // what is on me right now, under the HUD
 // ---- match chat: quick chat bubbles and short typed messages, to your team or to everyone ----
 // Quick chat is sent as an id, so every player reads it in their own language. Typed messages are short and filtered.
 const QCHAT = {
-  nice: [['g1', 'Nice fusion!'], ['g2', 'Great job, team!'], ['g3', 'We got this!'], ['g4', 'Hold the line!'], ['g5', 'Help, my flask is full!'], ['g6', 'Thanks!'], ['g7', 'Good luck, have fun!'], ['g8', 'Well played!']],
+  nice: [['g1', 'Nice fusion!'], ['t9', 'See you later, nerds👨‍🔬'], ['g3', 'We got this!'], ['g4', 'Hold the line!'], ['g5', 'Help, my flask is full!'], ['g6', 'Thanks!'], ['g7', 'Good luck, have fun!'], ['g8', 'Well played!']],
   spicy: [['t1', 'Is that all you\'ve got?'], ['t2', 'Too slow!'], ['t3', 'My flask is spotless 😎'], ['t4', 'Enjoy the lead!'], ['t5', 'Catch this!'], ['t6', 'Your atoms look lonely'], ['t7', 'Unstable, just like your aim'], ['t8', 'Calculated.']]
 };
 // lines only Kiev (k) and Sar (s) say
 const AILINES = [['k1', 'Your flask is looking a little crowded 👀'], ['k2', 'I\'ve seen faster fusions in a cold star.'], ['k3', 'Is your periodic table upside down?'], ['k4', 'Tick tock, the red line is coming for you.'], ['k5', 'Oops, was that your molecule? 😏'], ['k6', 'I\'m not even trying yet.'], ['k7', 'Nice try. Really. Almost.'], ['k8', 'My atoms fuse in their sleep.'], ['k9', 'You call that a chain reaction?'], ['k10', 'Catch up, lab rat!'], ['k11', 'That one goes in my highlight reel.'], ['k12', 'Feeling a little unstable?'], ['k13', 'Okay, okay. Lucky streak.'], ['k14', 'Don\'t get comfy.'], ['k15', 'This is fine. Totally fine. 🔥'],
   ['s1', 'Ooh, pretty fusion!'], ['s2', 'Take your time, I\'m slow too 😊'], ['s3', 'This is so fun!'], ['s4', 'Wow, you\'re good at this!'], ['s5', 'My flask is a mess, haha'], ['s6', 'Go go go!']];
-const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy, ...AILINES]);
+const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy, ...AILINES, ['g2', 'Great job, team!']]);   // g2: still shown if an older app sends it
 const CHAT_BAD = /\b(f+u+c+k+\w*|sh[i1]t+\w*|b[i1]tch\w*|a+s+s+h+o+l+e+\w*|d[i1]ck\w*|c+u+n+t+\w*|n[i1]gg\w*|f[a4]gg?\w*|r[e3]tard\w*|wh[o0]re\w*|sl[uv]t\w*|putang\w*|puta\w*|gago\w*|tanga\w*|bobo\w*|tangina\w*|kupal\w*|pendej\w*|cabr[oó]n\w*|mierda\w*|kys|kill\s*yourself)\b/gi;
 const chatClean = t => String(t || '').replace(/[<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '***').replace(CHAT_BAD, m => '*'.repeat(m.length)).slice(0, 60).trim();
 let chatTo = 'all', chatLast = 0, chatLog = [];
@@ -2059,7 +2059,7 @@ function aiChat(ev) {                   // PvE: Kiev trash-talks, Sar cheers you
   if (!vs || vs.kind !== 'pve' || (vs.done && ev !== 'end') || prefs().chat === 'off' || time < (vs.aiChatT || 0)) return;
   const L = vs.easy
     ? { start: ['g7', 's3'], mine: ['g1', 's1', 's4', 's6'], theirs: ['s5', 'g6', 's3'], full: ['g4', 's6', 's2'], hit: ['s5', 'g6'], threw: ['s2'], idle: ['s2', 's3', 's6', 's5', 'g3'], aifull: ['s5'], ahead: ['s4', 'g1'], end: ['g8', 's3'] }
-    : { start: ['g7', 't8', 'k6', 'k10'], mine: ['k13', 'k14', 't1', 'k7'], theirs: ['k8', 'k11', 't2', 't3', 'k6'], full: ['k1', 'k4', 'k12', 't6'], hit: ['k7', 't1', 'k14'], threw: ['t5', 't4', 'k5', 'k12'], idle: ['k2', 'k3', 'k9', 'k10', 'k6', 'k8', 't8'], aifull: ['k15'], ahead: ['k13', 'k14', 'k3'], end: ['g8'] };
+    : { start: ['g7', 't8', 'k6', 'k10'], mine: ['k13', 'k14', 't1', 'k7'], theirs: ['k8', 'k11', 't2', 't3', 'k6'], full: ['k1', 'k4', 'k12', 't6'], hit: ['k7', 't1', 'k14'], threw: ['t5', 't4', 'k5', 'k12'], idle: ['k2', 'k3', 'k9', 'k10', 'k6', 'k8', 't8'], aifull: ['k15'], ahead: ['k13', 'k14', 'k3'], end: ['g8', 't9'] };
   const chance = { start: 1, mine: .6, theirs: .7, full: .75, hit: .85, threw: .9, idle: .8, aifull: .9, ahead: .7, end: 1 }[ev] || 0;
   const per = { full: 25, aifull: 30, ahead: 35, mine: 10, theirs: 10 }[ev]; vs.evT = vs.evT || {};
   if (per && time < (vs.evT[ev] || 0)) return; if (per) vs.evT[ev] = time + per;
