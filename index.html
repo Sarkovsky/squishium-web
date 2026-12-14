@@ -145,7 +145,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sub2{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.sub2 .back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;font-size:22px}
 .sub2 b{font-size:24px}.sub2 small{color:var(--mute)}
 .stages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-top:4px}
-.stg{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.stg.more{opacity:.55;border-style:dashed}.stg{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
 .stg .o{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font:700 22px Fredoka;color:#2a1235;box-shadow:inset -6px -8px 0 #00000030}
 .stg b{display:block;font-size:17px}.stg small{color:var(--mute)}.stg[disabled]{opacity:.45}
 #intro{position:fixed;inset:0;z-index:200;background:#181222 url(media/intro_poster.jpg) center/cover no-repeat;transition:opacity .6s}#intro.out{opacity:0;pointer-events:none}
@@ -342,13 +342,56 @@ EL.push(
  ['Bi','Bismuth','#ff9fc0','Its crystals grow in rainbow staircases. It is so slightly radioactive that it counts as stable.'],
  ['Po','Polonium','#ffb36b','Discovered by Marie and Pierre Curie in 1898 and named after Poland. Every form is radioactive.'],
  ['At','Astatine','#ff6b8a','The rarest natural element: less than a gram exists in Earth\'s crust at any moment.'],
- ['Rn','Radon','#7ff3ff','']);
+ ['Rn','Radon','#7ff3ff','A radioactive gas that seeps out of the ground.'],
+ ['Fr','Francium','#ff8fb1','The most unstable natural element: its longest-lived form lasts about 22 minutes.'],
+ ['Ra','Radium','#9be36a','It glows faintly. It was once painted on watch dials, which harmed the painters.'],
+ ['Ac','Actinium','#7fb6ff','It glows pale blue in the dark from its own radiation.'],
+ ['Th','Thorium','#c9a7ff','Its main form lasts about 14 billion years, about as long as the universe has existed.'],
+ ['Pa','Protactinium','#ffb36b','One of the rarest natural elements. It decays into actinium.'],
+ ['U','Uranium','#9be3a0','Uranium-235 can split in two: the reaction that powers nuclear reactors.'],
+ ['Np','Neptunium','#5cc8ff','Named after Neptune, the planet after Uranus.'],
+ ['Pu','Plutonium','#ff8f6b','Plutonium-238 stays warm for decades and powers deep-space probes.'],
+ ['Am','Americium','#ffd36b','A tiny amount sits inside most household smoke detectors.'],
+ ['Cm','Curium','#e982ff','Named after Marie and Pierre Curie. It powered instruments on Mars rovers.'],
+ ['Bk','Berkelium','#4fd6a8','Named after Berkeley, California, where it was first made.'],
+ ['Cf','Californium','#ffc46b','One of the strongest neutron sources: it is used to start nuclear reactors.'],
+ ['Es','Einsteinium','#7d93ff','Named after Einstein. First found in the debris of the first hydrogen bomb test.'],
+ ['Fm','Fermium','#ff9fc0','Named after Enrico Fermi. Also first found in hydrogen bomb debris.'],
+ ['Md','Mendelevium','#b5e36a','Named after Mendeleev, who created the periodic table. It was first made one atom at a time.'],
+ ['No','Nobelium','#ffe066','Named after Alfred Nobel, founder of the Nobel Prizes.'],
+ ['Lr','Lawrencium','#9fd0ff','Named after Ernest Lawrence, inventor of the cyclotron.'],
+ ['Rf','Rutherfordium','#ff6b8a','Named after Ernest Rutherford, who discovered the atomic nucleus.'],
+ ['Db','Dubnium','#c48bff','Named after Dubna, the Russian town with a famous heavy-element lab.'],
+ ['Sg','Seaborgium','#5fd4c4','Named after Glenn Seaborg while he was still alive.'],
+ ['Bh','Bohrium','#7ff3ff','Named after Niels Bohr, who pictured electrons in orbits.'],
+ ['Hs','Hassium','#ffb36b','Named after Hesse, the German state where it was first made.'],
+ ['Mt','Meitnerium','#ff9fc0','Named after Lise Meitner, who helped explain nuclear fission.'],
+ ['Ds','Darmstadtium','#9be36a','Named after Darmstadt, Germany.'],
+ ['Rg','Roentgenium','#eaffb0','Named after Wilhelm Röntgen, who discovered X-rays.'],
+ ['Cn','Copernicium','#7fd0ff','Named after Copernicus. It may be a liquid, or even a gas, near room temperature.'],
+ ['Nh','Nihonium','#ff5d5d','Named after Japan (Nihon): the first element discovered in Asia.'],
+ ['Fl','Flerovium','#c9d3ff','Named after the Flerov lab in Dubna. It may be a volatile metal.'],
+ ['Mc','Moscovium','#ffd36b','Named after the Moscow region.'],
+ ['Lv','Livermorium','#b085ff','Named after Livermore, California.'],
+ ['Ts','Tennessine','#4fd6a8','Named after Tennessee. Only a handful of its atoms have ever been made.'],
+ ['Og','Oganesson','#ff6b8a','The heaviest element known. Its atoms last less than a millisecond.']);
 const RADIO=new Set([42]);   // the radioactive element of the current Decay lab stage
 const TESTLV={test:true,id:'tc',radio:42,goal:43,base:36,name:'Unstable technetium',time:60,free:4,assist:.55,pool:['time','cat'],mech:['decay'],seed:[[36,60],[37,120],[38,180],[39,240],[40,300],[36,345],[37,90],[38,150],[40,210],[39,270],[41,330],[36,200]]};
 const tcSeed=TESTLV.seed;
 const PMLV={test:true,id:'pm',radio:60,goal:61,base:53,name:'Promethium glow',time:65,free:4,assist:.55,pool:['time','cat'],mech:['decay','dark'],dark:true,dk:{ec:.5,beta:.2},seed:tcSeed.map(([t,x])=>[t+17,x])};   // one element lower than technetium's start: more fusions to make
 const ALV={test:true,id:'alpha',radio:83,goal:84,base:76,name:'Beyond lead',time:65,free:4,assist:.55,pool:['time','cat'],mech:['decay','alpha'],alpha:true,seed:tcSeed.map(([t,x])=>[t+40,x])};
 const DLV={tc:TESTLV,pm:PMLV,alpha:ALV};
+// [atomic number of the radioactive element, its traits, glow colour]. Goal: the next element (for the last stage, oganesson itself).
+const DCHAIN=[[85,['fleeting','scarce']],[86,['float','alpha']],[87,['fizz','fleeting']],[88,['dark','alpha'],'#9be36a'],[89,['dark'],'#7fb6ff'],[90,['calm']],[91,['alpha','fizz']],[92,['fission']],[93,['gust']],[94,['heat']],
+ [95,['smoke','alpha']],[96,['heat','alpha']],[97,['gust','fleeting']],[98,['neutrons','fission']],[99,['boom','dark'],'#7d93ff'],[100,['fission','fleeting']],[101,['scarce','fleeting']],[102,['neutrons','gust']],[103,['alpha','heat']],
+ [104,['fission','scarce']],[105,['fizz','gust']],[106,['boom','alpha']],[107,['smoke','fizz']],[108,['heat','fission']],[109,['fission','neutrons','fleeting']],[110,['dark','gust'],'#9be36a'],[111,['boom','smoke']],
+ [112,['float','fleeting']],[113,['dark','fizz'],'#ff5d5d'],[114,['float','heat']],[115,['fission','gust','fleeting']],[116,['alpha','smoke','fizz']],[117,['float','fission','smoke','fleeting','boom'],null,true]];
+const DIDS=['tc','pm','alpha'];
+DCHAIN.forEach(([Z,traits,glow,last],n)=>{const r=Z-1,calm=traits.includes('calm'),id=last?'og':'z'+Z,o=calm?r-44:r-43;
+  DLV[id]={test:true,id,radio:r,goal:last?r+1:r+1,base:r-(calm?8:7),name:EL[last?r+1:r][1],time:65,free:traits.includes('scarce')?0:4,assist:.55,pool:['time','cat'],mech:['decay',...traits],traits,glow,
+    dark:traits.includes('dark')||traits.includes('smoke'),alpha:traits.includes('alpha'),life:(traits.includes('fleeting')?.55:1)*(traits.includes('calm')?1.8:1)*(Z>103?.85:1),seed:tcSeed.map(([t,x])=>[t+o,x])};
+  if(last)DLV[id].dk={ec:.72,beta:.05};DIDS.push(id)});   // the final stage: no easy lucky beta decay into oganesson
+PMLV.traits=['dark'];PMLV.glow='#ff9fc0';ALV.traits=['alpha'];TESTLV.traits=[];
 const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the radioactive atom closest to decaying. It has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every radioactive atom in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
 const LVNAMES=['','Noble start','First metal','Stiff stuff','Boron bonfire','Carbon rush','Nitrogen knot','Oxygen challenge','Fluorine fury','Neon nights','Salt starter','Magnesium flare','Can do','Silicon valley','Phosphor glow','Sulfur springs','Pool party','Argon finale'];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -362,7 +405,18 @@ const MECH={how:['How to play','Drag to aim along the top. Hold to charge, relea
  coins:['Gold coins & shop','Clearing a level earns a few coins (much less on replays). Spend them on powerups and lives in the shop.','#ffc93b','$'],
  free:['Free drops','Some shots load a free special instead of an atom. They are rare, so aim them well.','#7ff3ff','+'],
  combo:['Combo','Three fusions in a quick burst earn a free Catalyst on your next drop.','#fff7c2','x3'],
- dark:['Lights out','The lab is dark. Only promethium glows (it once lit watch dials in luminous paint), so you see the flask only near it and where you aim.','#ff9fc0','☾'],
+ float:['Rising gas','The radioactive atoms are a gas: they float up toward the danger line until you fuse them.','#7ff3ff','↑'],
+fizz:['Jittery','The radioactive atoms twitch and jump around, so they are hard to hit.','#ff6b8a','ϟ'],
+fission:['Spontaneous fission','Sometimes an atom splits in two: two lighter atoms burst out and clutter the flask.','#ffd36b','✂'],
+neutrons:['Neutron shower','Each decay fires neutrons that bump nearby atoms up one element. Helpful, but chaotic.','#a9bdd4','n'],
+gust:['Strong gusts','Every few seconds a gust shoves everything sideways. Watch for the arrow.','#9fd0ff','≋'],
+heat:['Hot atoms','The radioactive atoms run hot and push their neighbours away.','#ff8f6b','♨'],
+smoke:['Smoke','Smoke hides most of the flask. You see clearly only near the launcher and the radioactive atoms.','#b0b0b8','☁'],
+fleeting:['Short-lived','The radioactive atoms decay much faster here.','#ff5d8f','⏱'],
+calm:['Long-lived','The radioactive atoms decay slowly, but you start further from the goal.','#9be36a','⌛'],
+scarce:['Scarce','No free powerups fall in this stage.','#9aa0ab','∅'],
+boom:['Violent decay','Gamma bursts hit twice as hard and come more often.','#eaffb0','✸'],
+dark:['Lights out','The lab is dark. Only the radioactive atoms glow, so you see the flask only near them and where you aim.','#ff9fc0','☾'],
 alpha:['Alpha decay','Polonium spits out a helium nucleus and drops two elements, down to lead. The helium clutters the flask until it bubbles away after 10 seconds.','#ffb36b','α'],
 res:['Resonance','A finished molecule only bonds when you hit its frequency, somewhere in your voice range (75–1,100 Hz, or 200–1,500 Hz for higher voices and whistling: pick in Settings). Sing, hum or whistle into the mic, or drag the tuner. If a note is still out of reach, turn on "Any octave counts" in Settings. Molecules with more bond energy need a longer hold. Each window is different: narrow ones pay ×1.5, low or high spreads ×1.2, wide ones are easy but pay no bonus.','#7ff3ff','♪'],
 bond:['Bonding, not fusing','In the Compound lab, different atoms stick together with stretchy bonds. When they match a recipe, they snap into the molecule\'s real shape. Two identical molecules that touch get bottled and leave the flask.','#9be36a','⌬'],
@@ -825,9 +879,9 @@ Object.assign(D.ja, { m_fusion_name: 'ステラ・ボヤージュ', m_fusion_des
 Object.assign(D.es, { m_fusion_name: 'Viaje Estelar', m_fusion_desc: 'Fusiona como una estrella', m_compound_name: 'Laboratorio de compuestos', m_compound_desc: 'Crea moléculas reales', m_decay_name: 'Laboratorio de desintegración', m_decay_desc: 'Doma átomos radiactivos', m_rush_name: 'Elemental Rush', m_rush_desc: 'Gánale al reloj', m_pvp_desc: 'Compite con jugadores reales', m_pve_desc: 'Enfréntate a Kiev o Sar', m_daily_name: 'Reacción diaria', m_daily_desc: 'Un puzle al día' });
 // element names, H (index 0) to Fe (index 25)
 const ELN = {
-  fil: ['Hidroheno', 'Helyo', 'Litio', 'Berilyo', 'Boron', 'Karbon', 'Nitroheno', 'Oksiheno', 'Plurin', 'Neon', 'Sodyo', 'Magnesyo', 'Aluminyo', 'Silikon', 'Posporo', 'Asupre', 'Kloro', 'Argon', 'Potasyo', 'Kalsyo', 'Eskandyo', 'Titanyo', 'Banadyo', 'Kromyo', 'Manganeso', 'Bakal', 'Kobalt', 'Nikel', 'Tanso', 'Sink', 'Galyo', 'Germanyo', 'Arseniko', 'Selenyo', 'Bromo', 'Kripton', 'Rubidyo', 'Estronsyo', 'Itriyo', 'Sirkonyo', 'Niobyo', 'Molibdeno', 'Teknesyo', 'Rutenyo', 'Rodyo', 'Paladyo', 'Pilak', 'Kadmiyo', 'Indiyo', 'Lata', 'Antimonyo', 'Teluryo', 'Yodo', 'Xenon', 'Sesyo', 'Baryo', 'Lantano', 'Seryo', 'Praseodimyo', 'Neodimyo', 'Promethyo', 'Samaryo', 'Europyo', 'Gadolinyo', 'Terbyo', 'Disprosyo', 'Holmyo', 'Erbyo', 'Tulyo', 'Iterbyo', 'Lutesyo', 'Hafnyo', 'Tantalyo', 'Tungsten', 'Renyo', 'Osmyo', 'Iridyo', 'Platino', 'Ginto', 'Asoge', 'Talyo', 'Tingga', 'Bismuto', 'Polonyo', 'Astatina', 'Radon'],
-  ja: ['水素', 'ヘリウム', 'リチウム', 'ベリリウム', 'ホウ素', '炭素', '窒素', '酸素', 'フッ素', 'ネオン', 'ナトリウム', 'マグネシウム', 'アルミニウム', 'ケイ素', 'リン', '硫黄', '塩素', 'アルゴン', 'カリウム', 'カルシウム', 'スカンジウム', 'チタン', 'バナジウム', 'クロム', 'マンガン', '鉄', 'コバルト', 'ニッケル', '銅', '亜鉛', 'ガリウム', 'ゲルマニウム', 'ヒ素', 'セレン', '臭素', 'クリプトン', 'ルビジウム', 'ストロンチウム', 'イットリウム', 'ジルコニウム', 'ニオブ', 'モリブデン', 'テクネチウム', 'ルテニウム', 'ロジウム', 'パラジウム', '銀', 'カドミウム', 'インジウム', 'スズ', 'アンチモン', 'テルル', 'ヨウ素', 'キセノン', 'セシウム', 'バリウム', 'ランタン', 'セリウム', 'プラセオジム', 'ネオジム', 'プロメチウム', 'サマリウム', 'ユウロピウム', 'ガドリニウム', 'テルビウム', 'ジスプロシウム', 'ホルミウム', 'エルビウム', 'ツリウム', 'イッテルビウム', 'ルテチウム', 'ハフニウム', 'タンタル', 'タングステン', 'レニウム', 'オスミウム', 'イリジウム', '白金', '金', '水銀', 'タリウム', '鉛', 'ビスマス', 'ポロニウム', 'アスタチン', 'ラドン'],
-  es: ['Hidrógeno', 'Helio', 'Litio', 'Berilio', 'Boro', 'Carbono', 'Nitrógeno', 'Oxígeno', 'Flúor', 'Neón', 'Sodio', 'Magnesio', 'Aluminio', 'Silicio', 'Fósforo', 'Azufre', 'Cloro', 'Argón', 'Potasio', 'Calcio', 'Escandio', 'Titanio', 'Vanadio', 'Cromo', 'Manganeso', 'Hierro', 'Cobalto', 'Níquel', 'Cobre', 'Zinc', 'Galio', 'Germanio', 'Arsénico', 'Selenio', 'Bromo', 'Kriptón', 'Rubidio', 'Estroncio', 'Itrio', 'Circonio', 'Niobio', 'Molibdeno', 'Tecnecio', 'Rutenio', 'Rodio', 'Paladio', 'Plata', 'Cadmio', 'Indio', 'Estaño', 'Antimonio', 'Telurio', 'Yodo', 'Xenón', 'Cesio', 'Bario', 'Lantano', 'Cerio', 'Praseodimio', 'Neodimio', 'Prometio', 'Samario', 'Europio', 'Gadolinio', 'Terbio', 'Disprosio', 'Holmio', 'Erbio', 'Tulio', 'Iterbio', 'Lutecio', 'Hafnio', 'Tantalio', 'Wolframio', 'Renio', 'Osmio', 'Iridio', 'Platino', 'Oro', 'Mercurio', 'Talio', 'Plomo', 'Bismuto', 'Polonio', 'Astato', 'Radón']
+  fil: ['Hidroheno', 'Helyo', 'Litio', 'Berilyo', 'Boron', 'Karbon', 'Nitroheno', 'Oksiheno', 'Plurin', 'Neon', 'Sodyo', 'Magnesyo', 'Aluminyo', 'Silikon', 'Posporo', 'Asupre', 'Kloro', 'Argon', 'Potasyo', 'Kalsyo', 'Eskandyo', 'Titanyo', 'Banadyo', 'Kromyo', 'Manganeso', 'Bakal', 'Kobalt', 'Nikel', 'Tanso', 'Sink', 'Galyo', 'Germanyo', 'Arseniko', 'Selenyo', 'Bromo', 'Kripton', 'Rubidyo', 'Estronsyo', 'Itriyo', 'Sirkonyo', 'Niobyo', 'Molibdeno', 'Teknesyo', 'Rutenyo', 'Rodyo', 'Paladyo', 'Pilak', 'Kadmiyo', 'Indiyo', 'Lata', 'Antimonyo', 'Teluryo', 'Yodo', 'Xenon', 'Sesyo', 'Baryo', 'Lantano', 'Seryo', 'Praseodimyo', 'Neodimyo', 'Promethyo', 'Samaryo', 'Europyo', 'Gadolinyo', 'Terbyo', 'Disprosyo', 'Holmyo', 'Erbyo', 'Tulyo', 'Iterbyo', 'Lutesyo', 'Hafnyo', 'Tantalyo', 'Tungsten', 'Renyo', 'Osmyo', 'Iridyo', 'Platino', 'Ginto', 'Asoge', 'Talyo', 'Tingga', 'Bismuto', 'Polonyo', 'Astatina', 'Radon', 'Fransiyo', 'Radyo', 'Aktinyo', 'Toryo', 'Protaktinyo', 'Uranyo', 'Neptunyo', 'Plutonyo', 'Amerisyo', 'Kuryo', 'Berkelyo', 'Kalipornyo', 'Einsteinyo', 'Fermyo', 'Mendelebyo', 'Nobelyo', 'Lawrensyo', 'Rutherfordyo', 'Dubnyo', 'Seaborgyo', 'Bohryo', 'Hasyo', 'Meitneryo', 'Darmstadtyo', 'Roentgenyo', 'Kopernisyo', 'Nihonyo', 'Flerobyo', 'Moskobyo', 'Livermoryo', 'Tenesino', 'Oganeson'],
+  ja: ['水素', 'ヘリウム', 'リチウム', 'ベリリウム', 'ホウ素', '炭素', '窒素', '酸素', 'フッ素', 'ネオン', 'ナトリウム', 'マグネシウム', 'アルミニウム', 'ケイ素', 'リン', '硫黄', '塩素', 'アルゴン', 'カリウム', 'カルシウム', 'スカンジウム', 'チタン', 'バナジウム', 'クロム', 'マンガン', '鉄', 'コバルト', 'ニッケル', '銅', '亜鉛', 'ガリウム', 'ゲルマニウム', 'ヒ素', 'セレン', '臭素', 'クリプトン', 'ルビジウム', 'ストロンチウム', 'イットリウム', 'ジルコニウム', 'ニオブ', 'モリブデン', 'テクネチウム', 'ルテニウム', 'ロジウム', 'パラジウム', '銀', 'カドミウム', 'インジウム', 'スズ', 'アンチモン', 'テルル', 'ヨウ素', 'キセノン', 'セシウム', 'バリウム', 'ランタン', 'セリウム', 'プラセオジム', 'ネオジム', 'プロメチウム', 'サマリウム', 'ユウロピウム', 'ガドリニウム', 'テルビウム', 'ジスプロシウム', 'ホルミウム', 'エルビウム', 'ツリウム', 'イッテルビウム', 'ルテチウム', 'ハフニウム', 'タンタル', 'タングステン', 'レニウム', 'オスミウム', 'イリジウム', '白金', '金', '水銀', 'タリウム', '鉛', 'ビスマス', 'ポロニウム', 'アスタチン', 'ラドン', 'フランシウム', 'ラジウム', 'アクチニウム', 'トリウム', 'プロトアクチニウム', 'ウラン', 'ネプツニウム', 'プルトニウム', 'アメリシウム', 'キュリウム', 'バークリウム', 'カリホルニウム', 'アインスタイニウム', 'フェルミウム', 'メンデレビウム', 'ノーベリウム', 'ローレンシウム', 'ラザホージウム', 'ドブニウム', 'シーボーギウム', 'ボーリウム', 'ハッシウム', 'マイトネリウム', 'ダームスタチウム', 'レントゲニウム', 'コペルニシウム', 'ニホニウム', 'フレロビウム', 'モスコビウム', 'リバモリウム', 'テネシン', 'オガネソン'],
+  es: ['Hidrógeno', 'Helio', 'Litio', 'Berilio', 'Boro', 'Carbono', 'Nitrógeno', 'Oxígeno', 'Flúor', 'Neón', 'Sodio', 'Magnesio', 'Aluminio', 'Silicio', 'Fósforo', 'Azufre', 'Cloro', 'Argón', 'Potasio', 'Calcio', 'Escandio', 'Titanio', 'Vanadio', 'Cromo', 'Manganeso', 'Hierro', 'Cobalto', 'Níquel', 'Cobre', 'Zinc', 'Galio', 'Germanio', 'Arsénico', 'Selenio', 'Bromo', 'Kriptón', 'Rubidio', 'Estroncio', 'Itrio', 'Circonio', 'Niobio', 'Molibdeno', 'Tecnecio', 'Rutenio', 'Rodio', 'Paladio', 'Plata', 'Cadmio', 'Indio', 'Estaño', 'Antimonio', 'Telurio', 'Yodo', 'Xenón', 'Cesio', 'Bario', 'Lantano', 'Cerio', 'Praseodimio', 'Neodimio', 'Prometio', 'Samario', 'Europio', 'Gadolinio', 'Terbio', 'Disprosio', 'Holmio', 'Erbio', 'Tulio', 'Iterbio', 'Lutecio', 'Hafnio', 'Tantalio', 'Wolframio', 'Renio', 'Osmio', 'Iridio', 'Platino', 'Oro', 'Mercurio', 'Talio', 'Plomo', 'Bismuto', 'Polonio', 'Astato', 'Radón', 'Francio', 'Radio', 'Actinio', 'Torio', 'Protactinio', 'Uranio', 'Neptunio', 'Plutonio', 'Americio', 'Curio', 'Berkelio', 'Californio', 'Einstenio', 'Fermio', 'Mendelevio', 'Nobelio', 'Lawrencio', 'Rutherfordio', 'Dubnio', 'Seaborgio', 'Bohrio', 'Hasio', 'Meitnerio', 'Darmstatio', 'Roentgenio', 'Copernicio', 'Nihonio', 'Flerovio', 'Moscovio', 'Livermorio', 'Teneso', 'Oganesón']
 };
 const elN = t => (ELN[LANG] && ELN[LANG][t]) || EL[t][1];
 function tr(k, ...a) { let v = (D[LANG] && D[LANG][k]) ?? D.en[k] ?? k; if (typeof v === 'string') v = v.replace(/\{(\d)\}/g, (m, i) => a[+i] ?? ''); return v }
@@ -867,7 +921,7 @@ document.addEventListener('change', e => { if (e.target.matches('[data-vol]')) s
 // placeholders: "Win +{N0} coins" or "You made {E0} first." Element names are translated with elN().
 const ELI = {}; for (let i = 0; i < EL.length; i++) if (!['Gold', 'Lead', 'Platinum'].includes(EL[i][1])) ELI[EL[i][1].toLowerCase()] = i;   // gold/lead/platinum also appear as ordinary words
 const ELRE = new RegExp('\\b(' + Object.keys(ELI).sort((a, b) => b.length - a.length).join('|') + ')\\b', 'gi');
-const SYRE = new RegExp('\\b(' + [...EL.slice(0, 44).map(e => e[0]), 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'Rn'].sort((a, b) => b.length - a.length).join('|') + ')\\b', 'g');   // element symbols stay as they are
+const SYRE = new RegExp('\\b(' + [...EL.slice(0, 44).map(e => e[0]), 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'Rn', 'Fr', 'Ra', 'Ac', 'Th', 'Pa', 'U', 'Np', 'Pu', 'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm', 'Md', 'Lr', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds', 'Rg', 'Cn', 'Nh', 'Fl', 'Mc', 'Lv', 'Ts', 'Og'].sort((a, b) => b.length - a.length).join('|') + ')\\b', 'g');   // element symbols stay as they are
 function normT(s) {
   let t = String(s).replace(/\s+/g, ' ').trim();
   if (!t || !/[A-Za-z]{2}/.test(t)) return null;
@@ -935,7 +989,7 @@ const MODEINTRO={fusion:'Fuse the way stars do: atomic numbers add, and atoms fu
   decay:'Radioactive elements decay unless you fuse them in time. Each stage introduces a new kind of decay and the powerups that keep atoms stable.'};
 function showScreen(id){if(id!=='map')aufLastScreen=id;screen=id==='game'?'game':id;musicLevel();for(const x of ['home','map','decay','game','signin','voyage'])$(x).classList.toggle('hidden',x!==id);if(id==='signin')$('signin').innerHTML=signinHTML();if(id==='home'){renderHome();if(welcomePending){welcomePending=false;setTimeout(betaWelcome,300)}}if(id==='map')renderMap();if(id==='decay')renderDecay();if(id==='voyage')renderVoyage()}
 function renderHome(){regen();const ol=offerLeft();$('hOffers').innerHTML=(!S.starter&&ol>0?`<button class="offer" data-shop="offers"><i>★</i><div><b>Starter pack · ${RM.starter.price}</b><small>200 coins + 2 Catalysts + 1 Gyro tilt · ends in <span id="offT">${fmtL(ol)}</span></small></div></button>`:'')+`<button class="offer" data-shop="pass" style="background:linear-gradient(90deg,#9be36a26,#7ff3ff1f);border-color:#9be36a66"><i style="background:#9be36a">P</i><div><b>${S.pass.active?'Monthly Pass active':'Monthly Pass · '+RM.pass.price}</b><small>${S.pass.active?(S.lastDaily!==today()?'Daily bonus ready: 20 coins':'Daily bonus claimed · see you tomorrow'):'Max HP 6 · daily bonus · Aurora theme'}</small></div></button>`;$('hLives').innerHTML=lifeHTML(S.lives);$('hCoins').textContent=S.coins;const fz=S.stars.filter(Boolean).length,st=S.stars.reduce((a,b)=>a+(b||0),0);
-  const prog={fusion:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:`★ ${mmrOf('fusion').r} · ${rivalName(mmrOf('fusion').r)}`,stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:`${DSTAGES.filter(d=>dStars(d.id)>0).length}/3 stages`,daily:''};
+  const prog={fusion:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:`★ ${mmrOf('fusion').r} · ${rivalName(mmrOf('fusion').r)}`,stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:`${DSTAGES.filter(d=>dStars(d.id)>0).length}/${DSTAGES.length} stages`,daily:''};
   $('modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">'+tr('locked')+'</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${mT(k,'name')}</b><small>${mT(k,'desc')}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const k=b.dataset.mode,m=MODES[k];
   if(!m.open()){modal(`<div class="kick">LOCKED</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${m.desc}</p><div style="text-align:left">${m.more||''}</div><p style="color:var(--gold)">${m.need}</p><div class="row"><button class="btn ghost" data-a="close">OK</button></div>`);return}
@@ -943,8 +997,8 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');
   if(MODEINTRO[k]&&!S.seen.includes('mode:'+k)){S.seen.push('mode:'+k);save();modal(`${infoBtn(GSEC[k]||'basics',true)}<div class="kick">${tr('new_mode')}</div>${orb(m.c,m.art)}<h2>${mT(k,'name')}</h2><p class="regen">${mT(k,'desc')}</p><div class="row"><button class="btn" data-a="close">${tr('enter')}</button></div>`,()=>showScreen(k==='fusion'?'voyage':k));return}
   showScreen(k==='fusion'?'voyage':k)});
 const dStars=id=>((S.dstars||{})[id]||(id==='tc'?S.tstars:0)||0);
-const DSTAGES=[{id:'tc',name:'Unstable technetium',el:42,desc:'Fuse past Tc (43) to ruthenium.',open:()=>true},{id:'pm',name:'Promethium glow',el:60,desc:'Lights out: only promethium glows.',open:()=>dStars('tc')>0},{id:'alpha',name:'Beyond lead',el:83,desc:'Polonium spits out helium.',open:()=>dStars('pm')>0}];
-function renderDecay(){$('dLives').innerHTML=lifeHTML(S.lives);$('dCoins').textContent=S.coins;$('stages').innerHTML=DSTAGES.map((d,i)=>{const o=d.open(),st=dStars(d.id);return `<button class="stg" data-stage="${d.id}" ${o?'':'disabled'}><div class="o" style="background:${EL[d.el][2]}">${EL[d.el][0]}</div><div><b>${i+1}. ${d.name}</b><small>${o?d.desc:'Clear stage '+i+' to open'}</small></div><div class="stars" style="color:var(--gold)">${o?'★'.repeat(st)+'☆'.repeat(3-st):'🔒'}</div></button>`}).join('')}
+const DSTAGES=DIDS.map((id,i)=>{const L2=DLV[id],el=id==='og'?L2.goal:L2.radio;return {id,el,name:i<3?['Unstable technetium','Promethium glow','Beyond lead'][i]:EL[el][1],desc:i<3?['Fuse past Tc (43) to ruthenium.','Lights out: only promethium glows.','Polonium spits out helium.'][i]:(L2.traits||[]).map(k=>MECH[k][0]).join(' · '),open:()=>i===0||dStars(DIDS[i-1])>0}});
+function renderDecay(){$('dLives').innerHTML=lifeHTML(S.lives);$('dCoins').textContent=S.coins;const nOpen=DSTAGES.filter(d=>d.open()).length;$('stages').innerHTML=DSTAGES.map((d,i)=>{const o=d.open(),st=dStars(d.id);if(i>nOpen+1)return '';return `<button class="stg" data-stage="${d.id}" ${o?'':'disabled'}><div class="o" style="background:${EL[d.el][2]}">${EL[d.el][0]}</div><div><b>${i+1}. ${d.name}</b><small>${o?d.desc:'Clear stage '+i+' to open'}</small></div><div class="stars" style="color:var(--gold)">${o?'★'.repeat(st)+'☆'.repeat(3-st):'🔒'}</div></button>`}).join('')+(nOpen+2<DSTAGES.length?`<div class="stg more"><div class="o" style="background:#3a2a50">?</div><div><b>${DSTAGES.length-nOpen-2} more unstable elements</b><small>All the way to oganesson (118)</small></div></div>`:'')}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b&&!b.disabled)brief(b.dataset.stage)});
 
 // ---------- modal cards ----------
@@ -975,7 +1029,7 @@ const orb=(c,g,cls='big')=>`<div class="${cls}" style="background:${c}">${g}</di
 function newsFor(i){const out=[];
   if(i==='endless'){['bond','res','chambers','overflow','pile'].forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});
     CEL.forEach((c,j)=>{if(atomOK(j)&&!S.seen.includes('c:'+j))out.push(['c',j])});['spark','fork','tilt','bomb'].forEach(k=>{if(!S.seen.includes('pu:'+k))out.push(['pu',k])});return out}
-  if(DLV[i]&&i!=='tc'){const L2=DLV[i];L2.mech.forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});[L2.radio,L2.goal].forEach(t=>{if(!S.seen.includes('el:'+t))out.push(['el',t])});return out}
+  if(DLV[i]&&i!=='tc'){const L2=DLV[i];L2.mech.forEach(k=>{if(!S.seen.includes('m:'+k)||(L2.traits||[]).includes(k))out.push(['m',k])});[L2.radio,L2.goal].forEach(t=>{if(!S.seen.includes('el:'+t))out.push(['el',t])});return out}
   if(i==='tc'){['decay'].forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});if([36,37,38,39,40,41].some(t=>!S.seen.includes('el:'+t)))out.push(['steps',0]);[42,43].forEach(t=>{if(!S.seen.includes('el:'+t))out.push(['el',t])});['stab','jacket'].forEach(k=>{if(!S.seen.includes('pu:'+k))out.push(['pu',k])});return out}
   const lv=LEVELS[i];lv.mech.forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});
   for(let t=lv.base;t<=lv.goal;t++)if(!S.seen.includes('el:'+t))out.push(['el',t]);
@@ -992,7 +1046,7 @@ function brief(i){if(typeof i==='string'&&i[0]==='s')return stBrief(+i.slice(1))
   if(i==='endless'){modal(`${infoBtn(sec,news.length>0&&gNew(sec))}<div class="kick">COMPOUND LAB</div><h2>Compound lab</h2><p class="regen">Endless. Bond atoms into real molecules.</p>${S.best?`<div class="facts"><span><small>Best</small><b>${S.best}</b></span><span><small>⌬</small><b>${S.book.length}/${RECIPES.length}</b></span></div>`:''}${chips}${lifeRow}
     <div class="row">${startBtn}<button class="btn ghost" data-a="close">Back</button></div>`);return}
   const lv=DLV[i]||LEVELS[i],e=EL[lv.goal],st=(DLV[i]?dStars(i):S.stars[i])||0;
-  modal(`${infoBtn(sec,news.length>0&&gNew(sec))}<div class="kick">${DLV[i]?'DECAY LAB · STAGE '+(DSTAGES.findIndex(d=>d.id===i)+1):'LEVEL '+(i+1)}</div>${i==='tc'&&!S.tcGift?'<p class="regen" style="color:var(--gold)">Test gift: 1 Isotope stabilizer + 1 Lead jacket</p>':''}${orb(e[2],e[0])}<h2>Make ${e[1]}</h2><div class="facts"><span><small>⏱</small><b>${lv.time}s</b></span>${st?`<span><small>★</small><b>${st}</b></span>`:''}</div>${chips}${lifeRow}${S.lives?'':'<p class="regen">Next life in '+fmt(S.lifeAt+lifeMs()-now())+'</p>'}
+  modal(`${infoBtn(sec,news.length>0&&gNew(sec))}<div class="kick">${DLV[i]?'DECAY LAB · STAGE '+(DSTAGES.findIndex(d=>d.id===i)+1):'LEVEL '+(i+1)}</div>${i==='tc'&&!S.tcGift?'<p class="regen" style="color:var(--gold)">Test gift: 1 Isotope stabilizer + 1 Lead jacket</p>':''}${orb(e[2],e[0])}<h2>Make ${e[1]}</h2>${DLV[i]&&EL[lv.radio][3]&&i!=='tc'?`<p class="regen">${EL[i==='og'?lv.goal:lv.radio][3]}</p>`:''}<div class="facts"><span><small>⏱</small><b>${lv.time}s</b></span>${st?`<span><small>★</small><b>${st}</b></span>`:''}</div>${chips}${lifeRow}${S.lives?'':'<p class="regen">Next life in '+fmt(S.lifeAt+lifeMs()-now())+'</p>'}
     <div class="row">${startBtn}<button class="btn ghost" data-a="close">Back</button></div>`)}
 
 // ---------- shop ----------
@@ -1136,7 +1190,7 @@ function constraints(){
     for(const e of m.mem){const px=e.x,py=e.y,qx=e.b.cx-cx,qy=e.b.cy-cy;a+=px*qx+py*qy;c+=px*qy-py*qx}const th=Math.atan2(c,a)+m.spin,co=Math.cos(th),si=Math.sin(th);m.ang=th;
     for(const e of m.mem){const tx=cx+co*e.x-si*e.y,ty=cy+si*e.x+co*e.y;moveBlob(e.b,(tx-e.b.cx)*.35,(ty-e.b.cy)*.35)}}}
 function step(h){const ga=tiltAng(),gx=G*Math.sin(ga),gy=G*Math.cos(ga)*(state==='accident'&&acc0.type==='spill'?-.25:1),sk=-ga*.55;
-  for(const b of blobs){b.age+=h;b.s+=(1-b.s)*Math.min(1,h*9);const lift=b.mol&&b.mol.bt?-2.4:1;for(const p of b.pts){p.ox=p.x;p.oy=p.y;p.vx+=gx*h;p.vy+=gy*h*lift;p.x+=p.vx*h;p.y+=p.vy*h}}
+  for(const b of blobs){b.age+=h;b.s+=(1-b.s)*Math.min(1,h*9);const lift=b.mol&&b.mol.bt?-2.4:b.float?-.45:1;for(const p of b.pts){p.ox=p.x;p.oy=p.y;p.vx+=gx*h;p.vy+=gy*h*lift;p.x+=p.vx*h;p.y+=p.vy*h}}
   for(let it=0;it<3;it++){for(const b of blobs)shapeMatch(b,stiff(b),b.kind?0:sk);if(mode==='endless')constraints();
     for(let i=0;i<blobs.length;i++)for(let j=i+1;j<blobs.length;j++){const A=blobs[i],Bb=blobs[j];if(A.m||Bb.m)continue;if(A.mol&&A.mol===Bb.mol)continue;const rr=(A.r*A.s+Bb.r*Bb.s)*1.12+18,dx=A.cx-Bb.cx,dy=A.cy-Bb.cy;if(dx*dx+dy*dy>rr*rr)continue;
       if((A.cl&&A.cl===Bb.cl))continue;if(!(mode==='levels'&&fuseOK(A.t,Bb.t)&&!A.kind&&!Bb.kind))sepCore(A,Bb);pushPts(A,Bb);if(!A.m)pushPts(Bb,A)}
@@ -1281,12 +1335,12 @@ let darkC=null;
 function darkDecor(){                  // Promethium glow: the flask is dark except near glowing promethium and the launcher
   const cv=ctx.canvas;if(!darkC)darkC=document.createElement('canvas');if(darkC.width!==cv.width||darkC.height!==cv.height){darkC.width=cv.width;darkC.height=cv.height}
   const d=darkC.getContext('2d');d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,darkC.width,darkC.height);d.setTransform(ctx.getTransform());
-  d.globalCompositeOperation='source-over';d.fillStyle='rgba(6,3,14,.92)';d.fillRect(L-6,TOP-14,R-L+12,B-TOP+22);d.globalCompositeOperation='destination-out';
+  const sm=hasT('smoke')&&!hasT('dark');d.globalCompositeOperation='source-over';d.fillStyle=sm?'rgba(70,66,80,.86)':'rgba(6,3,14,.92)';d.fillRect(L-6,TOP-14,R-L+12,B-TOP+22);d.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=d.createRadialGradient(x,y,r*.25,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.beginPath();d.arc(x,y,r,0,6.283);d.fill()};
-  for(const b of blobs)if(RADIO.has(b.t)&&!b.kind)hole(b.cx,b.cy,95+12*Math.sin(time*3+b.cx));
+  for(const b of blobs)if(RADIO.has(b.t)&&!b.kind)hole(b.cx,b.cy,(sm?75:95)+12*Math.sin(time*3+b.cx));
   hole(lx,TOP+30,85);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(darkC,0,0);ctx.restore();
-  for(const b of blobs)if(RADIO.has(b.t)&&!b.kind){ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4);ctx.fillStyle='#ff9fc0';ctx.shadowColor='#ff9fc0';ctx.shadowBlur=30;ctx.beginPath();ctx.arc(b.cx,b.cy,b.r*b.s*.9,0,6.283);ctx.fill();ctx.restore()}
+  if(!sm)for(const b of blobs)if(RADIO.has(b.t)&&!b.kind){const gc=lv.glow||'#ff9fc0';ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4);ctx.fillStyle=gc;ctx.shadowColor=gc;ctx.shadowBlur=30;ctx.beginPath();ctx.arc(b.cx,b.cy,b.r*b.s*.9,0,6.283);ctx.fill();ctx.restore()}
 }
 function trigger(S2,O){
   if((S2.kind==='cat'||S2.kind==='core'||S2.kind==='neutron')&&O&&mode==='levels'){const up=SP[S2.kind].up;let t=Math.min(EL.length-1,O.t+up);if(O.t<lv.goal)t=Math.min(t,lv.goal);kill(S2,O);ptFlash(O.t,'used');for(let k=O.t+1;k<t;k++)setTimeout(()=>ptFlash(k,'made'),(k-O.t)*140);
@@ -1301,12 +1355,24 @@ function trigger(S2,O){
     pop(S2.cx,S2.cy,'BOOM! '+n+' cleared',26,'#e2ccff');if(O)O.m=false;return}
   if(S2.kind==='time'){kill(S2);addTime(S2.cx,S2.cy);if(O)O.m=false;return}
   kill(S2);if(O)O.m=false}
-function setDecay(b){b.d0=time;b.decayAt=time+9+Math.random()*5}
-function decayUpdate(dt){for(const b of blobs.slice()){if(b.heT!=null&&!b.m){if(time-b.heT>10){burst(b.cx,b.cy,'#ffb36b',10);pop(b.cx,b.cy-14,'He bubbles away',13,'#ffd1a6');kill(b)}continue}if(b.kind||!RADIO.has(b.t)||b.m)continue;if(b.decayAt==null)setDecay(b);const tot=b.decayAt-b.d0,frac=Math.max(0,(b.decayAt-time)/tot);
+function setDecay(b){b.d0=time;b.decayAt=time+(9+Math.random()*5)*((lv&&lv.life)||1)}
+const hasT=k=>!!(lv&&lv.traits&&lv.traits.includes(k));
+function traitTick(dt){
+  for(const b of blobs){if(b.kind||!RADIO.has(b.t)){b.float=false;continue}
+    b.float=hasT('float')&&b.cy>DANGER+80;                                                  // gas: drifts up toward the danger line
+    if(hasT('fizz')&&Math.random()<dt*3){const kx=(Math.random()-.5)*520,ky=-Math.random()*260;for(const p of b.pts){p.vx+=kx;p.vy+=ky}}   // jittery
+    if(hasT('heat'))for(const o of blobs){if(o===b||o.kind)continue;const dx=o.cx-b.cx,dy=o.cy-b.cy,d=Math.hypot(dx,dy);if(d>0&&d<b.r*b.s+o.r*o.s+26){const f=380*dt;for(const p of o.pts){p.vx+=dx/d*f*60;p.vy+=dy/d*f*60}}}}
+  if(hasT('gust')){traitTick.g=(traitTick.g??8)-dt;if(traitTick.g<=0){traitTick.g=9+Math.random()*4;const dir=Math.random()<.5?-1:1;pop(200,TOP+40,dir<0?'Strong gust ←':'Strong gust →',20,'#9fd0ff');setTimeout(()=>{if(state!=='play')return;for(const b of blobs)for(const p of b.pts){p.vx+=dir*300;p.vy-=50}shake=6;vib([30,30])},1200)}}
+}
+function decayUpdate(dt){traitTick(dt);for(const b of blobs.slice()){if(b.heT!=null&&!b.m){if(time-b.heT>10){burst(b.cx,b.cy,'#ffb36b',10);pop(b.cx,b.cy-14,'He bubbles away',13,'#ffd1a6');kill(b)}continue}if(b.kind||!RADIO.has(b.t)||b.m)continue;if(b.decayAt==null)setDecay(b);const tot=b.decayAt-b.d0,frac=Math.max(0,(b.decayAt-time)/tot);
   if(Math.random()<dt*(2+(1-frac)*16))tone(1800+Math.random()*600,.012,'square',.025);if(time>=b.decayAt)decayAtom(b)}}
-function decayAtom(b){const R0=lv.radio||42,r=Math.random(),P=lv.dk||{ec:.62,beta:.2},kind=lv.alpha?(r<.85?'alpha':'gamma'):r<P.ec?'ec':r<P.ec+P.beta?'beta':'gamma',shield=b.jUntil>time;
+function decayAtom(b){const R0=lv.radio||42,r=Math.random(),P=lv.dk||{ec:.62,beta:.2},shield=b.jUntil>time;
+  let kind=lv.alpha?(r<.85?'alpha':'gamma'):r<P.ec?'ec':r<P.ec+P.beta?'beta':'gamma';if(hasT('fission')&&Math.random()<.5)kind='fission';if(hasT('boom')&&Math.random()<.35)kind='gamma';
+  if(hasT('neutrons')&&!shield){let n=0;for(const o of blobs.slice()){if(n>=2||o===b||o.kind||RADIO.has(o.t)||o.t<base||o.t>=lv.goal-1)continue;if(Math.hypot(o.cx-b.cx,o.cy-b.cy)<120){n++;kill(o);spawn(o.t+1,o.cx,o.cy,o.r/rad(o.t+1));sparks.push({x:o.cx,y:o.cy,vx:0,vy:-40,l:.6,c:'#a9bdd4'})}}if(n)pop(b.cx,b.cy-48,'Neutron shower',16,'#c9d6e6')}
+  if(kind==='fission'){kill(b);rings.push({x:b.cx,y:b.cy,l:1,big:1});burst(b.cx,b.cy,'#ffd36b',60);shake=9;pop(b.cx,b.cy-30,'Spontaneous fission!',19,'#ffe7a6');tone(160,.5,'sawtooth',.1);vib([60,40,80]);
+    for(const [t,dx] of [[base+1,-22],[base+2,22]]){const nb=mkBlob(t,b.cx+dx,b.cy-10,dx*12,-200,1);nb.age=.2;blobs.push(nb)}return}
   if(!shield)for(const o of blobs){if(o===b||!RADIO.has(o.t)||o.kind||o.jUntil>time||!o.decayAt)continue;if(Math.hypot(o.cx-b.cx,o.cy-b.cy)<140){o.decayAt-=3;pop(o.cx,o.cy-26,'−3s',16,'#c6ff3a')}}
-  if(kind==='gamma'){if(!shield){for(const o of blobs){if(o===b)continue;const dx=o.cx-b.cx,dy=o.cy-b.cy,d=Math.hypot(dx,dy);if(d>150)continue;const f=520*(1-d/150);for(const p of o.pts){p.vx+=dx/(d||1)*f;p.vy+=dy/(d||1)*f-120}}shake=10}
+  if(kind==='gamma'){if(!shield){for(const o of blobs){if(o===b)continue;const dx=o.cx-b.cx,dy=o.cy-b.cy,d=Math.hypot(dx,dy);if(d>150)continue;const f=520*(1-d/150)*(hasT('boom')?2:1);for(const p of o.pts){p.vx+=dx/(d||1)*f;p.vy+=dy/(d||1)*f-120}}shake=10}
     setDecay(b);b.decayAt-=4;rings.push({x:b.cx,y:b.cy,l:1,big:1});burst(b.cx,b.cy,'#eaffb0',40);pop(b.cx,b.cy-30,shield?'Gamma burst (absorbed)':'Gamma burst!',20,'#eaffb0');tone(2400,.2,'sine',.08);vib(shield?15:[40,30,40]);return}
   kill(b);ptFlash(R0,'used');rings.push({x:b.cx,y:b.cy,l:1});
   if(kind==='alpha'){burst(b.cx,b.cy,'#ffb36b',44);pop(b.cx,b.cy-30,'Alpha decay: '+EL[R0][0]+' → '+EL[R0-2][0]+' + He',18,'#ffd1a6');tone(220,.4,'sawtooth',.09);vib(shield?20:[50,40,50]);spawn(R0-2,b.cx,b.cy,b.r/rad(R0-2));const he=mkBlob(1,b.cx+8,b.cy-18,(Math.random()-.5)*260,-240,1);he.heT=time;he.age=.2;blobs.push(he)}
@@ -1478,7 +1544,7 @@ function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display=isVs&&vs.kind==='pvp'?'none':'';
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
-  else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc');if(lv.test){RADIO.clear();RADIO.add(lv.radio)}timeLeft=lv.time;resize();
+  else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc');if(lv.test){RADIO.clear();RADIO.add(lv.radio);traitTick.g=8}timeLeft=lv.time;resize();
     lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,W/2+(x-W/2)*(R-L)/(R_WIDE-L_WIDE),385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
     sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';res.q=[];res.hold=0;res.forkUntil=0;if(mode==='endless'&&!vs&&prefs().mic&&!res.an)resMic(true);if(lv.stellar)stReset();
     cells.forEach((c,k)=>{c.classList.toggle('goal',k===lv.goal);c.classList.toggle('far',k<base||k>lv.goal)});cells5.forEach((c,k)=>c.classList.toggle('goal',k+36===lv.goal));ptUpdate(true);
@@ -1946,7 +2012,7 @@ const GUIDE = {
   stellar: ['Stellar', () => ['stellar', 'shaky', 'iron'].map(smRow).join('') + SWORLDS.map((w, i) => nwRow(w.c, w.art, tr('w' + i), tr('wb' + i))).join('')],
   hazards: ['Debuffs & drops', () => ['flare', 'ray', 'swell', 'photo', 'neutron'].map(smRow).join('') + ['time', 'bomb', 'cat', 'tilt'].map(puRow).join('')],
   compound: ['Compound lab', () => ['bond', 'res', 'chambers', 'overflow', 'pile'].map(mRow).join('') + RECIPES.map(r => nwRow('#7ff3ff', '♪', r.f, '⚡ ' + (RES_E[r.id] || '?') + ' kJ/mol · hold ' + resHold(r) + ' s')).join('') + ['spark', 'fork'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
-  decay: ['Decay lab', () => ['decay', 'dark', 'alpha'].map(mRow).join('') + [42, 43, 60, 61, 83, 84].map(t => nwRow(EL[t][2], EL[t][0], EL[t][1], EL[t][3])).join('') + ['stab', 'jacket'].map(puRow).join('')],
+  decay: ['Decay lab', () => ['decay', 'dark', 'alpha', 'float', 'fizz', 'fission', 'neutrons', 'gust', 'heat', 'smoke', 'fleeting', 'calm', 'scarce', 'boom'].map(mRow).join('') + [42, 60, 83, 117].map(t => nwRow(EL[t][2], EL[t][0], EL[t][1], EL[t][3])).join('') + ['stab', 'jacket'].map(puRow).join('')],
   versus: ['PvP & PvE', () => Object.entries(SUBS).map(([k, s]) => nwRow(s.c, s.art, s.name, s.rule)).join('')
     + nwRow('#7d93ff', '2v2', 'Teams', 'The first player to reach the goal wins it for the whole team. A player whose flask overflows is out; a team loses when all of its players are out.')
     + nwRow('#4fd6a8', 'AI', 'PvE', 'Powerups work in PvE. No HP is used.') + nwRow('#ffd36b', '½', 'Coins', 'PvE pays half coins.')
