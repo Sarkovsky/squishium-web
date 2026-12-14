@@ -315,7 +315,7 @@ const MECH={how:['How to play','Drag to aim along the top. Hold to charge, relea
  coins:['Gold coins & shop','Clearing a level earns a few coins (much less on replays). Spend them on powerups and lives in the shop.','#ffc93b','$'],
  free:['Free drops','Some shots load a free special instead of an atom. They are rare, so aim them well.','#7ff3ff','+'],
  combo:['Combo','Three fusions in a quick burst earn a free Catalyst on your next drop.','#fff7c2','x3'],
- res:['Resonance','A finished molecule only bonds when you hit its frequency, somewhere between 75 and 1,100 Hz. Sing or hum into the mic, or drag the tuner. If a note is out of your range, turn on "Any octave counts" in Settings. Molecules with more bond energy need a longer hold. Each window is different: narrow ones pay ×1.5, low or high spreads ×1.2, wide ones are easy but pay no bonus.','#7ff3ff','♪'],
+ res:['Resonance','A finished molecule only bonds when you hit its frequency, somewhere in your voice range (75–1,100 Hz, or 200–1,500 Hz for higher voices and whistling: pick in Settings). Sing, hum or whistle into the mic, or drag the tuner. If a note is still out of reach, turn on "Any octave counts" in Settings. Molecules with more bond energy need a longer hold. Each window is different: narrow ones pay ×1.5, low or high spreads ×1.2, wide ones are easy but pay no bonus.','#7ff3ff','♪'],
 bond:['Bonding, not fusing','In the Compound lab, different atoms stick together with stretchy bonds. When they match a recipe, they snap into the molecule\'s real shape. Two identical molecules that touch get bottled and leave the flask.','#9be36a','⌬'],
  chambers:['Chambers','You start with one chamber and one target molecule. Atoms only stick to atoms that the chamber\'s target needs; the rest pile up as clutter. A finished molecule snaps into shape and is bottled, and a new target appears. A second chamber opens at '+600+' points, a third at '+2000+'. Past '+6000+' points comes the Chaos lab: one big flask, every recipe at once.','#7ff3ff','▥'],
  overflow:['How a run ends','There is no timer. A run ends only if something stays above the red danger line too long: 5 seconds with one chamber, 4 with three, 3 in the Chaos lab. A countdown ring warns you. Early on, clutter that fits no target dissolves after a while (10 s with one chamber, 20 s with three); in the Chaos lab it never does.','#ff5d8f','!'],
@@ -681,7 +681,7 @@ function detectLang() {
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) {}
   return LREG[LTZ[tz]] || 'en';
 }
-const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true, anyOct: false }, S.set || {}));
+const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true, anyOct: false, vrange: 'low' }, S.set || {}));
 let LANG = 'en';
 function setLang() { const p = prefs(); LANG = p.lang !== 'auto' && LANGS[p.lang] ? p.lang : detectLang(); document.documentElement.lang = LANG; applyI18n(); if (typeof trAll === 'function') trAll() }
 const D = {
@@ -796,7 +796,7 @@ function openSettings() {
       </div>
     <div class="sset">${row(tr('s_music'), sw('music', musicOn))}
       ${row(tr('s_vol'), `<input type="range" min="0" max="100" value="${Math.round(p.vol * 100)}" data-vol="1" aria-label="${tr('s_vol')}">`)}
-      ${row(tr('s_sfx'), sw('sfx', p.sfx))}${row(tr('s_vib'), sw('vib', p.vib))}${row(tr('s_shake'), sw('shake', p.shake))}${row('Any octave counts', sw('anyOct', p.anyOct))}</div>
+      ${row(tr('s_sfx'), sw('sfx', p.sfx))}${row(tr('s_vib'), sw('vib', p.vib))}${row(tr('s_shake'), sw('shake', p.shake))}<div class="srow"><b>Voice range</b><span class="langs"><button class="lng${(p.vrange || 'low') === 'low' ? ' on' : ''}" data-set="vr:low">75–1,100 Hz</button><button class="lng${p.vrange === 'high' ? ' on' : ''}" data-set="vr:high">200–1,500 Hz</button></span></div>${row('Any octave counts', sw('anyOct', p.anyOct))}</div>
     <div class="sset">${row(tr('s_account'), `<button class="btn ghost" data-set="acct" style="padding:6px 14px">${acct.kind === 'guest' ? 'Guest' : (acct.user && acct.user.email) || acct.kind}</button>`)}</div>
     <p class="regen">${tr('s_version', appVer())}</p>
     <div class="row"><button class="btn" data-a="close">${tr('s_done')}</button></div>`);
@@ -804,6 +804,7 @@ function openSettings() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]'); if (!b) return; const k = b.dataset.set, p = prefs();
   if (k.startsWith('lang:')) { p.lang = k.slice(5); setLang(); renderHome(); }
+  else if (k.startsWith('vr:')) { p.vrange = k.slice(3) }
   else if (k === 'music') { musicToggle() }
   else if (k === 'acct') { closeModal(); acctModal(); return }
   else p[k] = !p[k];
@@ -1148,17 +1149,20 @@ const noteOf = f => { const n = Math.round(12 * Math.log2(f / 440)) + 69; return
 const resOn = () => mode === 'endless' && !vs;
 const res = { q: [], hold: 0, hz: 0, slider: 0, mic: null, an: null, buf: null, drag: false, forkUntil: 0 };
 // Targets are spread over 75–1,100 Hz (deep bass to high soprano). The tuner shows that whole range on a log scale.
-const RES_LO = 75, RES_HI = 1100, resPos = hz => Math.max(0, Math.min(100, Math.log(hz / RES_LO) / Math.log(RES_HI / RES_LO) * 100)), resHzAt = f => RES_LO * (RES_HI / RES_LO) ** f;
+// Voice range (Settings): deeper voices 75–1,100 Hz, or higher voices and whistling 200–1,500 Hz.
+const RES_RANGES = { low: [75, 1100], high: [200, 1500] };
+const resRange = () => RES_RANGES[prefs().vrange] || RES_RANGES.low;
+const resPos = hz => { const [a, b] = resRange(); return Math.max(0, Math.min(100, Math.log(hz / a) / Math.log(b / a) * 100)) }, resHzAt = f => { const [a, b] = resRange(); return a * (b / a) ** f };
 const resCents = (hz, target) => { if (!hz) return null; let c = 1200 * Math.log2(hz / target); if (prefs().anyOct) c = ((c % 1200) + 1800) % 1200 - 600; return c };   // "any octave counts" is an option in Settings
 // Each waiting molecule gets a window: [cents below the note, cents above, score bonus]. ±165 cents is ±10%.
 const RES_VAR = [['Normal', 165, 165, 1, 4], ['Narrow', 60, 60, 1.5, 2], ['Wide', 300, 300, 1, 2], ['Low spread', 330, 50, 1.2, 2], ['High spread', 50, 330, 1.2, 2]];
 function resVariant() { const tot = RES_VAR.reduce((q, v) => q + v[4], 0); let r = Math.random() * tot; for (const v of RES_VAR) { r -= v[4]; if (r <= 0) return v } return RES_VAR[0] }
 const resIn = (c, p) => c != null && c >= -(p ? p.dn : 165) && c <= (p ? p.up : 165);
-function resQueue(id, r) { if (!res.q.some(p => p.id === id)) { const v = resVariant(); res.q.push({ id, r, t0: time, vn: v[0], dn: v[1], up: v[2], bonus: v[3], hz: Math.round(Math.exp(Math.log(RES_LO * 2 ** (v[1] / 1200)) + Math.random() * (Math.log(RES_HI / 2 ** (v[2] / 1200)) - Math.log(RES_LO * 2 ** (v[1] / 1200))))) }); resUI(true) } }
+function resQueue(id, r) { if (!res.q.some(p => p.id === id)) { const v = resVariant(); const [lo0, hi0] = resRange(), a0 = Math.log(lo0 * 2 ** (v[1] / 1200)), b0 = Math.log(hi0 / 2 ** (v[2] / 1200)); res.q.push({ id, r, t0: time, vn: v[0], dn: v[1], up: v[2], bonus: v[3], hz: Math.round(Math.exp(a0 + Math.random() * (b0 - a0))) }); resUI(true) } }
 function resPitch() {          // autocorrelation pitch detector, 80–1000 Hz
   const an = res.an; if (!an) return 0;
   const b = res.buf; an.getFloatTimeDomainData(b); let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / b.length); if (rms < .012) return 0;
-  const sr = an.context.sampleRate, lo = Math.floor(sr / 1250), hi = Math.floor(sr / 70), N = b.length - hi; let best = -1, bl = 0, prev = 0, c0 = 0;
+  const sr = an.context.sampleRate, lo = Math.floor(sr / 1700), hi = Math.floor(sr / 70), N = b.length - hi; let best = -1, bl = 0, prev = 0, c0 = 0;
   for (let i = 0; i < N; i += 2) c0 += b[i] * b[i];
   const cor = new Float32Array(hi + 2);
   for (let l = lo; l <= hi + 1; l++) { let c = 0; for (let i = 0; i < N; i += 2) c += b[i] * b[i + l]; cor[l] = c / c0 }   // every other sample: half the work
@@ -1200,7 +1204,7 @@ function resUI(force) {
   el.classList.remove('hidden');
   const target = p.hz, c = resCents(res.hz, target), lo = Math.round(target * 2 ** (-p.dn / 1200)), hi = Math.round(target * 2 ** (p.up / 1200));
   const x = res.hz ? resPos(res.hz) : null;
-  if (force || !el.firstChild || el.dataset.k !== p.id + p.vn) { el.dataset.k = p.id + p.vn; el.innerHTML = `<div class="rf" data-notr>${p.r.f}</div><div class="rmid"><div class="rtxt"><b>♪ <span id="rT"></span></b><small id="rY"></small></div><div class="rtrack" id="rTrack"><div class="rband"></div><div class="rneedle" id="rN"></div><div class="rhold" id="rH"></div><span class="rl">75</span><span class="rr">1100 Hz</span></div></div><button class="rmic" id="rMic" aria-label="Microphone on or off"></button>`;
+  if (force || !el.firstChild || el.dataset.k !== p.id + p.vn) { el.dataset.k = p.id + p.vn; el.innerHTML = `<div class="rf" data-notr>${p.r.f}</div><div class="rmid"><div class="rtxt"><b>♪ <span id="rT"></span></b><small id="rY"></small></div><div class="rtrack" id="rTrack"><div class="rband"></div><div class="rneedle" id="rN"></div><div class="rhold" id="rH"></div><span class="rl">${resRange()[0]}</span><span class="rr">${resRange()[1]} Hz</span></div></div><button class="rmic" id="rMic" aria-label="Microphone on or off"></button>`;
     const bd = el.querySelector('.rband'), l0 = resPos(p.hz * 2 ** (-p.dn / 1200)); bd.style.left = l0 + '%'; bd.style.width = (resPos(p.hz * 2 ** (p.up / 1200)) - l0) + '%'; bd.classList.toggle('narrow', p.dn + p.up < 200); }
   $('rT').textContent = `${p.vn}${p.bonus > 1 ? ' ×' + p.bonus : ''} · ${lo}–${hi} Hz · ${noteOf(target)} · hold ${resHold(p.r)} s`;
   $('rY').textContent = time < res.forkUntil ? `Tuning fork: ${Math.ceil(res.forkUntil - time)} s` : res.hz ? `You: ${Math.round(res.hz)} Hz${resIn(c, p) ? ' ✓' : ''}` : (res.an ? 'Sing or hum the note' : 'Drag the tuner to the band');
