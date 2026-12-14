@@ -21,6 +21,12 @@
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+.res{display:flex;align-items:center;gap:8px;margin:4px 10px 0;padding:6px 8px;border-radius:14px;background:#0f2a35cc;border:1px solid #7ff3ff66}
+.res .rf{font:700 15px Fredoka,system-ui;color:#7ff3ff;min-width:44px;text-align:center}.res .rmid{flex:1;min-width:0}.res .rtxt{display:flex;flex-direction:column;line-height:1.15}.res .rtxt b{font:700 11px Fredoka,system-ui;color:#d9fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res .rtxt small{font:600 11px JetBrains Mono,monospace;color:#9fdbe6}
+.rtrack{position:relative;height:22px;margin-top:4px;border-radius:11px;background:linear-gradient(90deg,#ff6b8a33,#ffffff10 30%,#ffffff10 70%,#ff6b8a33);touch-action:none;cursor:ew-resize;overflow:hidden}
+.rband{position:absolute;left:36.25%;width:27.5%;top:0;bottom:0;background:#9be36a44;border-left:2px solid #9be36a;border-right:2px solid #9be36a}
+.rneedle{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 6px #fff;transition:left .08s linear}.rneedle.in{background:#9be36a;box-shadow:0 0 10px #9be36a}.rneedle.off{opacity:.25}
+.rhold{position:absolute;left:0;bottom:0;height:3px;background:#ffd36b}.rmic{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #7ff3ff88;background:#ffffff10;font-size:18px}.rmic.on{background:#7ff3ff;box-shadow:0 0 12px #7ff3ff}
 .xatom{position:absolute;top:10px;right:10px;width:46px;height:46px;border:0;border-radius:50%;background:radial-gradient(circle,#7ff3ff33,#7ff3ff00 70%);padding:0;cursor:pointer;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .4s,transform .4s;z-index:3}
 .xatom.show{opacity:1;transform:scale(1);pointer-events:auto;animation:xglow 1.6s ease-in-out infinite}.xatom svg{width:100%;height:100%;overflow:visible}
 .xatom .orb ellipse{fill:none;stroke:#7ff3ff;stroke-width:1.2;opacity:.75}.xatom .els{animation:xspin 2.4s linear infinite;transform-origin:0 0}.xatom .el{fill:#fff7c2;filter:drop-shadow(0 0 2px #fff)}
@@ -234,6 +240,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="vsbar hidden" id="vsbar"></div>
   <div class="fig" id="fig"><canvas id="c"></canvas><div class="toast" id="toast" style="opacity:0"></div>
     <div class="tilt hidden" id="tiltUI"><button id="tL" aria-label="Tilt left">◀</button><p>Tilt your phone<br>or tap a side</p><button id="tR" aria-label="Tilt right">▶</button></div></div>
+  <div class="res hidden" id="res"></div>
   <div class="tray" id="tray"></div>
 </section>
 
@@ -295,7 +302,7 @@ const EXTRA=[['K','Potassium','#d9c2ff',''],['Ca','Calcium','#f0f0f0',''],['Sc',
 EL.push(...EXTRA);
 const RADIO=new Set([42]);
 const TESTLV={test:true,goal:43,base:36,name:'Unstable technetium',time:60,free:4,assist:.55,pool:['time','cat'],mech:['decay'],seed:[[36,60],[37,120],[38,180],[39,240],[40,300],[36,345],[37,90],[38,150],[40,210],[39,270],[41,330],[36,200]]};
-const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the technetium closest to decaying. Technetium has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every technetium in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'}};
+const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the technetium closest to decaying. Technetium has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every technetium in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
 const LVNAMES=['','Noble start','First metal','Stiff stuff','Boron bonfire','Carbon rush','Nitrogen knot','Oxygen challenge','Fluorine fury','Neon nights','Salt starter','Magnesium flare','Can do','Silicon valley','Phosphor glow','Sulfur springs','Pool party','Argon finale'];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LEVELS=[];for(let g=1;g<=17;g++){const base=Math.max(0,g-7),r=rng(g*7+3),n=Math.min(14,4+g),seed=[];
@@ -308,7 +315,8 @@ const MECH={how:['How to play','Drag to aim along the top. Hold to charge, relea
  coins:['Gold coins & shop','Clearing a level earns a few coins (much less on replays). Spend them on powerups and lives in the shop.','#ffc93b','$'],
  free:['Free drops','Some shots load a free special instead of an atom. They are rare, so aim them well.','#7ff3ff','+'],
  combo:['Combo','Three fusions in a quick burst earn a free Catalyst on your next drop.','#fff7c2','x3'],
- bond:['Bonding, not fusing','In the Compound lab, different atoms stick together with stretchy bonds. When they match a recipe, they snap into the molecule\'s real shape. Two identical molecules that touch get bottled and leave the flask.','#9be36a','⌬'],
+ res:['Resonance','A finished molecule only bonds when you hit its frequency. Sing or hum into the mic (any octave counts), or drag the tuner. Molecules with more bond energy need a longer hold.','#7ff3ff','♪'],
+bond:['Bonding, not fusing','In the Compound lab, different atoms stick together with stretchy bonds. When they match a recipe, they snap into the molecule\'s real shape. Two identical molecules that touch get bottled and leave the flask.','#9be36a','⌬'],
  chambers:['Chambers','You start with one chamber and one target molecule. Atoms only stick to atoms that the chamber\'s target needs; the rest pile up as clutter. A finished molecule snaps into shape and is bottled, and a new target appears. A second chamber opens at '+600+' points, a third at '+2000+'. Past '+6000+' points comes the Chaos lab: one big flask, every recipe at once.','#7ff3ff','▥'],
  overflow:['How a run ends','There is no timer. A run ends only if something stays above the red danger line too long: 5 seconds with one chamber, 4 with three, 3 in the Chaos lab. A countdown ring warns you. Early on, clutter that fits no target dissolves after a while (10 s with one chamber, 20 s with three); in the Chaos lab it never does.','#ff5d8f','!'],
  decay:['Radioactive decay','Technetium has no stable form. Each one shows a shrinking meter. Fuse two before it runs out. If not, it decays: usually by electron capture back to molybdenum (you lose progress), sometimes by beta decay up to ruthenium (lucky!), or with a gamma burst that shoves its neighbours and restarts its meter. Every decay also cuts 3 seconds off nearby technetium.','#c6ff3a','β'],
@@ -332,7 +340,7 @@ const CHC=['#7ff3ff','#ffd36b','#ff9fc0'],CH2=600,CH3=2000,CHAOS=6000;
 const STAGES=[0,250,700,1400,2400],STAGE_ATOMS=[['H','O'],['C'],['N'],['Na','Cl'],[]];
 
 // ---------- save ----------
-const blank=()=>({v:2,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:['classic','jelly'],flask:'classic',atom:'jelly'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
+const blank=()=>({v:2,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0,fork:1},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:['classic','jelly'],flask:'classic',atom:'jelly'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
 let S=blank(),dbDoc=null,saving=false,pend=false,devOffset=0;
 const now=()=>Date.now()+devOffset;
 try{const raw=localStorage.getItem('squishium-modes');if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
@@ -914,8 +922,8 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
 const orb=(c,g,cls='big')=>`<div class="${cls}" style="background:${c}">${g}</div>`;
 // pre-level briefing: everything new in this level is introduced here, before play starts
 function newsFor(i){const out=[];
-  if(i==='endless'){['bond','chambers','overflow','pile'].forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});
-    CEL.forEach((c,j)=>{if(atomOK(j)&&!S.seen.includes('c:'+j))out.push(['c',j])});['spark','tilt','bomb'].forEach(k=>{if(!S.seen.includes('pu:'+k))out.push(['pu',k])});return out}
+  if(i==='endless'){['bond','res','chambers','overflow','pile'].forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});
+    CEL.forEach((c,j)=>{if(atomOK(j)&&!S.seen.includes('c:'+j))out.push(['c',j])});['spark','fork','tilt','bomb'].forEach(k=>{if(!S.seen.includes('pu:'+k))out.push(['pu',k])});return out}
   if(i==='tc'){['decay'].forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});if([36,37,38,39,40,41].some(t=>!S.seen.includes('el:'+t)))out.push(['steps',0]);[42,43].forEach(t=>{if(!S.seen.includes('el:'+t))out.push(['el',t])});['stab','jacket'].forEach(k=>{if(!S.seen.includes('pu:'+k))out.push(['pu',k])});return out}
   const lv=LEVELS[i];lv.mech.forEach(k=>{if(!S.seen.includes('m:'+k))out.push(['m',k])});
   for(let t=lv.base;t<=lv.goal;t++)if(!S.seen.includes('el:'+t))out.push(['el',t]);
@@ -980,8 +988,9 @@ const PACKS=[
   {id:'pk_blast',name:'Blast pack',give:{bomb:2,tilt:1},price:70,mode:'Every mode'},
   {id:'pk_core',name:'Core pack',give:{core:2,cat:1},price:90,mode:'Stellar'},
   {id:'pk_spark',name:'Bond pack',give:{spark:3},price:90,mode:'Compound lab'},
+  {id:'pk_fork',name:'Tune pack',give:{fork:2},price:80,mode:'Compound lab'},
   {id:'pk_decay',name:'Shield pack',give:{stab:2,jacket:2},price:130,mode:'Decay lab'}];
-const ALLPU=['time','cat','bomb','tilt','core','spark','stab','jacket'];
+const ALLPU=['time','cat','bomb','tilt','core','spark','stab','jacket','fork'];
 const packTxt=g=>Object.entries(g).map(([k,n])=>`${n} ${SP[k].name}`).join(' · ');
 function rmBuy(k){const r=RM[k];modal(`<div class="kick">PROTOTYPE PURCHASE</div><h2>${r.name}</h2><p>${r.desc}</p><div class="pill" style="display:inline-flex;font-size:18px">${r.price}</div><p class="proto">In the real app this opens the Google Play or App Store payment sheet. No payment is taken in this prototype, and the price is a placeholder.</p><div class="row"><button class="btn gold" data-a="rmok:${k}">Simulate purchase</button><button class="btn ghost" data-a="tab:${shopTab}">Cancel</button></div>`)}
 function rmGrant(k){const r=RM[k];monLegit();
@@ -1102,7 +1111,7 @@ function bondOK(A,Bb){if(A.mol||Bb.mol||A.kind||Bb.kind||(A.cl&&A.cl===Bb.cl))re
   if(chaos){const f=fitsR(m);return f.length?{m,f}:null}if(A.ch!==Bb.ch)return null;const tg=chambers[A.ch]&&chambers[A.ch].target;if(!tg||!subC(m,tg.cnt))return null;return {m,f:[tg]}}
 function tryBond(A,Bb){const ok=bondOK(A,Bb);if(!ok)return;const {m,f}=ok;const id=A.cl||Bb.cl||++clId,old=[A.cl,Bb.cl].filter(Boolean);for(const b of blobs)if(b===A||b===Bb||(b.cl&&old.includes(b.cl)))b.cl=id;
   bonds.push({a:A,b:Bb});tone(500+Math.random()*80,.08,'sine',.08);sparks.push({x:(A.cx+Bb.cx)/2,y:(A.cy+Bb.cy)/2,vx:0,vy:-30,l:.5,c:'#fff7c2'});
-  const ex=f.find(r=>sameC(r.cnt,m));if(ex)formMol(id,ex)}
+  const ex=f.find(r=>sameC(r.cnt,m));if(ex){if(resOn())resQueue(id,ex);else formMol(id,ex)}}
 function formMol(id,r){const mem=blobs.filter(b=>b.cl===id&&!b.mol),used=new Set(),U=44,list=[];
   r.atoms.forEach(([s,x,y])=>{const b=mem.find(m=>m.t===CI[s]&&!used.has(m));if(b){used.add(b);list.push({b,x:x*U,y:y*U})}});
   const m={r,mem:list,t0:time,spin:0,auto:chaos?0:time+1.1,ch:list[0]?list[0].b.ch:0};mols.push(m);for(const e of list){e.b.mol=m;e.b.cl=0}bonds=bonds.filter(d=>!used.has(d.a)&&!used.has(d.b));
@@ -1118,12 +1127,94 @@ function layout(n){const old=chambers,w=(R-L)/n;chambers=[];for(let i=0;i<n;i++)
 function chamberWant(){return vs?1:score>=CH3?3:score>=CH2?2:1}
 function bottle(a,b){a.bt=b.bt=time;const r=a.r,pts=r.atoms.length**2*20;score+=pts;let cx=0,cy=0;for(const e of a.mem.concat(b.mem)){cx+=e.b.cx;cy+=e.b.cy}cx/=a.mem.length+b.mem.length;cy/=a.mem.length+b.mem.length;
   burst(cx,cy,'#ffd36b',50);rings.push({x:cx,y:cy,l:1,big:1});pop(cx,cy-30,'2 × '+r.f+' bottled!',22,'#ffd36b');pop(cx,cy-4,'+'+pts,18,'#ffd36b');tone(780,.2,'triangle',.18);tone(1170,.3,'sine',.14,.1);vib([30,30,60]);shake=6;heat+=pts}
-function endlessUpdate(dt){if(!chaos){const lim=[10,14,20][chambers.length-1];for(const b of blobs){if(b.kind||b.mol||b.cl||b.fade){b.loose=0;continue}b.loose=(b.loose||0)+dt;if(b.loose>lim){b.fade=time}}
+function endlessUpdate(dt){resTick(dt);if(!chaos){const lim=[10,14,20][chambers.length-1];for(const b of blobs){if(b.kind||b.mol||b.cl||b.fade){b.loose=0;continue}b.loose=(b.loose||0)+dt;if(b.loose>lim){b.fade=time}}
   for(const b of blobs.filter(b=>b.fade&&time-b.fade>.6)){burst(b.cx,b.cy,CEL[b.t][2],8);kill(b)}}
   for(const m of mols){if(m.auto&&!m.bt&&time>m.auto){m.bt=time;const pts=m.r.atoms.length**2*15;score+=pts;let cx=0,cy=0;for(const e of m.mem){cx+=e.b.cx;cy+=e.b.cy}cx/=m.mem.length;cy/=m.mem.length;pop(cx,cy-20,'Bottled! +'+pts,18,'#ffd36b');burst(cx,cy,'#ffd36b',24);tone(880,.15,'triangle',.12)}}
   for(const m of mols.slice()){if(m.bt&&time-m.bt>.9){for(const e of m.mem){burst(e.b.cx,e.b.cy,CEL[e.b.t][2],6)}kill(...m.mem.map(e=>e.b));mols=mols.filter(x=>x!==m)}}
   const ns=STAGES.filter(s=>score>=s).length-1;if(ns>stage){stage=ns;const na=STAGE_ATOMS[stage].filter(a=>atomOK(CI[a]));if(na.length)toast('New atoms arriving: '+na.map(a=>CEL[CI[a]][1]).join(' and ')+'. New recipes unlocked.');renderBook()}
   if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){layout(n);toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}
+// ---------- Resonance (Compound lab, solo only): a finished molecule bonds only when you hit its frequency ----------
+// Each molecule has a target pitch. Any octave counts, so low and high voices both work. The band is ±10%
+// (about ±1.7 semitones), and the pitch must stay in it for half a second in total.
+// Input: the microphone (pitch detected on the phone, nothing recorded or sent) or a slider for anyone without one.
+// Off in PvP and PvE races: a shared room would be too noisy to be fair.
+const RES_HZ = { H2: 220, O2: 262, H2O: 294, CO2: 330, CH4: 196, N2: 175, NH3: 247, NaCl: 165, HCl: 349, NaOH: 392 };
+// Energy stored in the molecule's bonds (kJ/mol, sum of average bond enthalpies). The stronger the bonds,
+// the longer the note must be held: from about 0.35 s (HCl) to about 1.2 s (methane).
+const RES_E = { H2: 436, O2: 498, N2: 945, H2O: 926, CO2: 1598, CH4: 1652, NH3: 1173, HCl: 432, NaCl: 412, NaOH: 795 };
+const RES_BAND = .10, resHold = r => +(0.3 + 0.9 * Math.max(0, ((RES_E[r.id] || 600) - 400)) / 1250).toFixed(2);
+const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const noteOf = f => { const n = Math.round(12 * Math.log2(f / 440)) + 69; return NOTE[(n % 12 + 12) % 12] + (Math.floor(n / 12) - 1) };
+const resOn = () => mode === 'endless' && !vs;
+const res = { q: [], hold: 0, hz: 0, slider: 0, mic: null, an: null, buf: null, drag: false, forkUntil: 0 };
+const resCents = (hz, target) => { if (!hz) return null; let c = 1200 * Math.log2(hz / target); c = ((c % 1200) + 1800) % 1200 - 600; return c };   // folded to the nearest octave, −600…+600
+const resIn = c => c != null && Math.abs(c) <= 1200 * Math.log2(1 + RES_BAND);
+function resQueue(id, r) { if (!res.q.some(p => p.id === id)) { res.q.push({ id, r, t0: time }); resUI(true) } }
+function resPitch() {          // autocorrelation pitch detector, 80–1000 Hz
+  const an = res.an; if (!an) return 0;
+  const b = res.buf; an.getFloatTimeDomainData(b); let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / b.length); if (rms < .012) return 0;
+  const sr = an.context.sampleRate, lo = Math.floor(sr / 1000), hi = Math.floor(sr / 80), N = b.length - hi; let best = -1, bl = 0, prev = 0, c0 = 0;
+  for (let i = 0; i < N; i += 2) c0 += b[i] * b[i];
+  const cor = new Float32Array(hi + 2);
+  for (let l = lo; l <= hi + 1; l++) { let c = 0; for (let i = 0; i < N; i += 2) c += b[i] * b[i + l]; cor[l] = c / c0 }   // every other sample: half the work
+  for (let l = lo + 1; l <= hi; l++) if (cor[l] > .5 && cor[l] > cor[l - 1] && cor[l] >= cor[l + 1] && cor[l] > best) { best = cor[l]; bl = l; if (best > .9) break }
+  if (!bl) return 0;
+  const a = cor[bl - 1], m = cor[bl], c = cor[bl + 1], sh = (a - c) / (2 * (a - 2 * m + c) || 1);   // parabolic interpolation
+  return sr / (bl + sh);
+}
+async function resMic(on) {
+  prefs().mic = on; save();
+  if (!on) { if (res.mic) res.mic.getTracks().forEach(t => t.stop()); res.mic = res.an = null; resUI(); return }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    const src = actx.createMediaStreamSource(st), an = actx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+    res.mic = st; res.an = an; res.buf = new Float32Array(an.fftSize); toastAny('Mic on: sing or hum the note');
+  } catch (e) { prefs().mic = false; save(); toastAny('No mic access: use the slider') }
+  resUI();
+}
+function resStop() { if (res.mic) res.mic.getTracks().forEach(t => t.stop()); res.mic = res.an = null; res.q = []; res.hold = 0; resUI() }
+function resTick(dt) {
+  if (!resOn() || state !== 'play') return;
+  // drop molecules that fell apart (an atom faded, a bomb hit it)
+  res.q = res.q.filter(p => { const mem = blobs.filter(b => b.cl === p.id && !b.mol); return mem.length && sameC(compOf(p.id), p.r.cnt) });
+  const p = res.q[0]; if (!p) { if (!$('res').classList.contains('hidden')) resUI(); return }
+  const target = RES_HZ[p.r.id] || 262;
+  if (time < res.forkUntil) res.hz = target;                     // tuning fork: always in tune
+  else if (res.an) { res.pt = (res.pt || 0) - dt; if (res.pt <= 0) { res.pt = .05; res.hz = resPitch() } }   // listen 20 times a second
+  else res.hz = res.drag || res.slider ? target * 2 ** (res.slider / 1200) : 0;
+  const c = resCents(res.hz, target), inb = resIn(c);
+  res.hold = inb ? res.hold + dt : Math.max(0, res.hold - dt * .5);
+  if (res.hold >= resHold(p.r)) { res.q.shift(); res.hold = 0; res.slider = 0; tone(target, .25, 'sine', .14); tone(target * 1.5, .3, 'sine', .1, .08); formMol(p.id, p.r) }
+  resUI();
+}
+function resUI(force) {
+  const el = $('res'); if (!el) return; const p = res.q[0];
+  if (!resOn() || !p) { el.classList.add('hidden'); return }
+  el.classList.remove('hidden');
+  const target = RES_HZ[p.r.id] || 262, c = resCents(res.hz, target), lo = Math.round(target * (1 - RES_BAND)), hi = Math.round(target * (1 + RES_BAND));
+  const x = c == null ? null : Math.max(0, Math.min(100, 50 + c / 6 * .5));            // ±600 cents across the track
+  if (force || !el.firstChild) el.innerHTML = `<div class="rf" data-notr>${p.r.f}</div><div class="rmid"><div class="rtxt"><b>♪ <span id="rT"></span></b><small id="rY"></small></div><div class="rtrack" id="rTrack"><div class="rband"></div><div class="rneedle" id="rN"></div><div class="rhold" id="rH"></div></div></div><button class="rmic" id="rMic" aria-label="Microphone on or off"></button>`;
+  $('rT').textContent = `${lo}–${hi} Hz · ${noteOf(target)} · ⚡ ${RES_E[p.r.id] || '?'} kJ/mol · hold ${resHold(p.r)} s`;
+  $('rY').textContent = time < res.forkUntil ? `Tuning fork: ${Math.ceil(res.forkUntil - time)} s` : res.hz ? `You: ${Math.round(res.hz)} Hz${resIn(c) ? ' ✓' : ''}` : (res.an ? 'Sing or hum the note' : 'Drag the tuner to the band');
+  const n = $('rN'); n.style.left = (x == null ? 50 : x) + '%'; n.classList.toggle('off', x == null); n.classList.toggle('in', resIn(c));
+  $('rH').style.width = Math.min(100, res.hold / resHold(p.r) * 100) + '%';
+  const m = $('rMic'); m.textContent = res.an ? '🎙' : '🎚'; m.classList.toggle('on', !!res.an);
+  if (res.q.length > 1) $('rY').textContent += `  ·  ${res.q.length - 1} more waiting`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#rMic')) resMic(!res.an) });
+document.addEventListener('pointerdown', e => { const t = e.target.closest('#rTrack'); if (!t || res.an) return; res.drag = true; resSlide(e, t); t.setPointerCapture && t.setPointerCapture(e.pointerId) });
+document.addEventListener('pointermove', e => { if (!res.drag) return; const t = $('rTrack'); if (t) resSlide(e, t) });
+document.addEventListener('pointerup', () => { res.drag = false });
+function resSlide(e, t) { const r = t.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); res.slider = (f - .5) * 1200 }
+function resDecor() {          // the waiting molecule glows and shows its note
+  const p = res.q[0]; if (!p || !resOn()) return; const mem = blobs.filter(b => b.cl === p.id && !b.mol); if (!mem.length) return;
+  let cx = 0, cy = 0, rr = 0; for (const b of mem) { cx += b.cx; cy += b.cy } cx /= mem.length; cy /= mem.length; for (const b of mem) rr = Math.max(rr, Math.hypot(b.cx - cx, b.cy - cy) + b.r * b.s);
+  const a = .5 + .5 * Math.sin(time * 6); ctx.save(); ctx.strokeStyle = '#7ff3ff'; ctx.globalAlpha = .5 + .4 * a; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -time * 30;
+  ctx.beginPath(); ctx.arc(cx, cy, rr + 8, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = 1; ctx.fillStyle = '#7ff3ff'; ctx.font = '700 13px Fredoka,system-ui'; ctx.textAlign = 'center'; ctx.fillText('♪ ' + (RES_HZ[p.r.id] || 262) + ' Hz', cx, cy - rr - 14); ctx.restore();
+}
+
 function trigger(S2,O){
   if((S2.kind==='cat'||S2.kind==='core'||S2.kind==='neutron')&&O&&mode==='levels'){const up=SP[S2.kind].up;let t=Math.min(EL.length-1,O.t+up);if(O.t<lv.goal)t=Math.min(t,lv.goal);kill(S2,O);ptFlash(O.t,'used');for(let k=O.t+1;k<t;k++)setTimeout(()=>ptFlash(k,'made'),(k-O.t)*140);
     burst(O.cx,O.cy,SP[S2.kind].c,44);burst(O.cx,O.cy,EL[t][2],24);rings.push({x:O.cx,y:O.cy,l:1});react(t);spawn(t,O.cx,O.cy,O.r/rad(t));pop(O.cx,O.cy-10,EL[O.t][0]+' → '+EL[t][0]+'!',26,'#ffd36b');score+=2**(t-base+1);shake=9;tone(660,.3,'triangle',.18);vib(30);return}
@@ -1290,10 +1381,11 @@ const chAt=x=>chaos||!chambers.length?0:Math.max(0,Math.min(chambers.length-1,Ma
 function fire(){if(!loaded||state!=='play'||paused)return;const pw=power();let x=lx;const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
 
 // ---------- powerup tray ----------
-const trayKeys=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?['bomb','tilt','spark']:lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
-function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
+const trayKeys=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
+function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
 $('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;const k=b.dataset.k;if(!S.inv[k]){openShop();return}usePU(k)});
-function usePU(k){if(k==='tilt'&&tilt)return;if(k==='stab'||k==='jacket'){const tc=blobs.filter(b=>RADIO.has(b.t)&&!b.kind&&b.decayAt);if(!tc.length){toast('No technetium in the flask yet. Save it for when one forms.');return}
+function usePU(k){if(k==='tilt'&&tilt)return;
+  if(k==='fork'){if(time<res.forkUntil){toast('The tuning fork is already ringing');return}S.inv.fork--;if(!S.seen.includes('pu:fork'))S.seen.push('pu:fork');save();renderTray();res.forkUntil=time+90;pop(200,TOP+70,'Tuning fork: 90 s in tune',20,'#c9d3ff');tone(440,.6,'sine',.12);tone(880,.6,'sine',.06,.05);vib(20);resUI(true);return}if(k==='stab'||k==='jacket'){const tc=blobs.filter(b=>RADIO.has(b.t)&&!b.kind&&b.decayAt);if(!tc.length){toast('No technetium in the flask yet. Save it for when one forms.');return}
     S.inv[k]--;if(!S.seen.includes('pu:'+k))S.seen.push('pu:'+k);save();renderTray();
     if(k==='stab'){const b=tc.sort((a,c)=>a.decayAt-c.decayAt)[0];b.decayAt+=20;b.d0=b.decayAt-((b.decayAt-time));b.stabT=time;pop(b.cx,b.cy-30,'Stabilized +20s',20,'#8ff7d1');burst(b.cx,b.cy,'#8ff7d1',30);tone(700,.3,'sine',.12)}
     else{for(const b of tc){b.jUntil=time+15;burst(b.cx,b.cy,'#9aa0ab',20)}pop(200,TOP+70,'Lead jacket on: 15s',22,'#c9ced6');tone(180,.3,'triangle',.12);vib(20)}return}
@@ -1314,11 +1406,11 @@ function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
   else{cur=i;lv=i==='tc'?TESTLV:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):i==='tc'?'Test lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test);timeLeft=lv.time;resize();
     lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,W/2+(x-W/2)*(R-L)/(R_WIDE-L_WIDE),385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
-    sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';if(lv.stellar)stReset();
+    sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';res.q=[];res.hold=0;res.forkUntil=0;if(mode==='endless'&&!vs&&prefs().mic&&!res.an)resMic(true);if(lv.stellar)stReset();
     cells.forEach((c,k)=>{c.classList.toggle('goal',k===lv.goal);c.classList.toggle('far',k<base||k>lv.goal)});cells5.forEach((c,k)=>c.classList.toggle('goal',k+36===lv.goal));ptUpdate(true);
     nextL=lv.stellar?{t:0}:{t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
   renderTray();tickRegen()}
-function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
+function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();resStop();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
 function win(){if(state!=='play')return;if(lv&&lv.vs){vsFinish(true,'goal');return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!S.tstars:!S.stars[cur],coins=first?8+4*st:2+st;
   if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test)S.tstars=Math.max(S.tstars||0,st);else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
   setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?tr('complete',lv.n+1):(lv.test?'TEST LAB':'LEVEL '+(cur+1))+' COMPLETE'}</div>${orb(el[2],el[0])}<h2>${tr('synth',elN(lv.goal))}</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${tr('left',Math.ceil(timeLeft),fusions)}</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' '+tr('replay')}</div><div class="row">${adBtn('double','double coins')}</div>
@@ -1405,7 +1497,7 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
   for(const g of rings){ctx.strokeStyle=`rgba(255,240,200,${g.l})`;ctx.lineWidth=4*g.l;ctx.beginPath();ctx.arc(g.x,g.y,(1-g.l)*(g.big?150:90)+10,0,6.28);ctx.stroke()}
   for(const m of mols){const a=m.bt?Math.max(0,1-(time-m.bt-.3)/.6):1;for(const [i,j] of m.r.bonds){const A=m.mem[i],Bb=m.mem[j];if(A&&Bb)stick(A.b,Bb.b,a)}}
   for(const bd of bonds)spring(bd.a,bd.b);
-  for(const b of blobs){drawBlob(b);if(lv&&lv.stellar)stDecor(b)}
+  for(const b of blobs){drawBlob(b);if(lv&&lv.stellar)stDecor(b)}if(mode==='endless')resDecor();
   for(const s of shards){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillStyle='rgba(220,235,255,.55)';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-s.s);ctx.lineTo(s.s*s.d,s.s*.6);ctx.lineTo(-s.s*.7,s.s*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
   ctx.restore();
   if(ac&&ac.type==='fire'){for(let i=0;i<70;i++){const k=(i*37%70)/70,ph=(time*1.6+k)%1,x=L+k*(R-L)+Math.sin(time*7+i)*10,y=B-ph*(B-TOP+160)*Math.min(1,ae*1.5),s=(1-ph)*30*Math.min(1,ae*2);ctx.fillStyle=`rgba(255,${120+ph*120|0},40,${(1-ph)*.8})`;ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.quadraticCurveTo(x,y-s*2,x+s*.5,y);ctx.fill()}
@@ -1779,7 +1871,7 @@ const GUIDE = {
   basics: ['Basics', () => ['how', 'danger', 'lives', 'coins', 'free', 'combo'].map(mRow).join('')],
   stellar: ['Stellar', () => ['stellar', 'shaky', 'iron'].map(smRow).join('') + SWORLDS.map((w, i) => nwRow(w.c, w.art, tr('w' + i), tr('wb' + i))).join('')],
   hazards: ['Debuffs & drops', () => ['flare', 'ray', 'swell', 'photo', 'neutron'].map(smRow).join('') + ['time', 'bomb', 'cat', 'tilt'].map(puRow).join('')],
-  compound: ['Compound lab', () => ['bond', 'chambers', 'overflow', 'pile'].map(mRow).join('') + ['spark'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
+  compound: ['Compound lab', () => ['bond', 'res', 'chambers', 'overflow', 'pile'].map(mRow).join('') + RECIPES.map(r => nwRow('#7ff3ff', '♪', r.f + ' · ' + (RES_HZ[r.id] || '') + ' Hz', '⚡ ' + (RES_E[r.id] || '?') + ' kJ/mol · hold ' + resHold(r) + ' s')).join('') + ['spark', 'fork'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
   decay: ['Decay lab', () => mRow('decay') + [42, 43].map(t => nwRow(EL[t][2], EL[t][0], EL[t][1], EL[t][3])).join('') + ['stab', 'jacket'].map(puRow).join('')],
   versus: ['PvP & PvE', () => Object.entries(SUBS).map(([k, s]) => nwRow(s.c, s.art, s.name, s.rule)).join('')
     + nwRow('#7d93ff', '2v2', 'Teams', 'The first player to reach the goal wins it for the whole team. A player whose flask overflows is out; a team loses when all of its players are out.')
