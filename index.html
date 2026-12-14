@@ -1314,7 +1314,7 @@ const RES_E = { H2: 436, O2: 498, N2: 945, H2O: 926, CO2: 1598, CH4: 1652, NH3: 
 const RES_BAND = .10, resHold = r => +(0.3 + 0.9 * Math.max(0, ((RES_E[r.id] || 600) - 400)) / 1250).toFixed(2);
 const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const noteOf = f => { const n = Math.round(12 * Math.log2(f / 440)) + 69; return NOTE[(n % 12 + 12) % 12] + (Math.floor(n / 12) - 1) };
-const resOn = () => mode === 'endless' && !vs;
+const resOn = () => mode === 'endless';   // solo Compound lab, and the Compound sub-mode of PvE and PvP
 const res = { q: [], hold: 0, hz: 0, slider: 0, mic: null, an: null, buf: null, drag: false, forkUntil: 0 };
 // Targets are spread over 75–1,100 Hz (deep bass to high soprano). The tuner shows that whole range on a log scale.
 // Voice range (Settings): deeper voices 75–1,100 Hz, or higher voices and whistling 200–1,500 Hz.
@@ -1586,7 +1586,7 @@ function fire(){if(!loaded||state!=='play'||paused)return;const shk=vsFx('shaky'
 
 // ---------- powerup tray ----------
 const trayKeys=()=>{const k=trayKeys0();return vs?[...k.filter(x=>x!=='time'),'dbf']:k};
-const trayKeys0=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
+const trayKeys0=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark','fork']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
 function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=k==='dbf'?vsDTotal():S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',dbf:'Debuffs'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
 $('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;const k=b.dataset.k;if(k==='dbf'){dsheet($('dsheet').classList.contains('hidden'));return}if(!S.inv[k]){openShop();return}usePU(k)});
 function usePU(k){if(k==='tilt'&&tilt)return;sideFail('nopu');
@@ -1608,7 +1608,7 @@ function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.inc
 function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
-  if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
+  if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load();res.q=[];res.hold=0;res.forkUntil=0;if(prefs().mic&&!res.an)resMic(true)}
   else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc'||isVs);if(lv.test){RADIO.clear();RADIO.add(lv.radio);traitTick.g=8}timeLeft=lv.time;resize();
     lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,W/2+(x-W/2)*(R-L)/(R_WIDE-L_WIDE),385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
     sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';res.q=[];res.hold=0;res.forkUntil=0;if(mode==='endless'&&!vs&&prefs().mic&&!res.an)resMic(true);if(lv.stellar)stReset();
@@ -1766,7 +1766,7 @@ const SUBS = {
   decay:   { name: 'Decay Lab', c: '#c6ff3a', art: 'Tc', goal: 43, base: 36, open: k => k === 'pve' || BETA || cleared(16), need: 'Make argon in Stellar Voyage (level 11) to open.',
              rule: 'Climb the Decay lab chain, a new unstable element every stage, from technetium to oganesson. What you form lands in a rival\'s flask, inert for 6 seconds.' },
   endless: { name: 'Endless',   c: '#9be36a', art: 'H₂O', mols: VS_MOLS, open: k => k === 'pve' || BETA || cleared(6), need: 'Make oxygen in Stellar Voyage (level 6) to open.',
-             rule: 'Every 4 molecules opens another chamber, up to 3. Then it starts again, harder. Every molecule you finish breaks a rival\'s half-built molecule back into atoms.' }
+             rule: 'Sing each molecule into place, as in the Compound lab. Every 4 molecules opens another chamber, up to 3. Then it starts again, harder. Every molecule you finish breaks a rival\'s half-built molecule back into atoms.' }
 };
 const vsSub = () => SUBS[(vs && vs.sub) || 'fusion'];
 const vsEndless = () => !!vs && vs.sub === 'endless';
@@ -1953,7 +1953,7 @@ function vsDebTick(dt) {
   // Kiev throws a few too (more as it gets stronger)
   if (vs.kind === 'pve' && !vs.easy) {
     const a = vs.ai; if (a.dLeft == null) { a.dLeft = vs.r < 925 ? 1 : vs.r < 1250 ? 2 : 3; a.dT = 40 + Math.random() * 30 }
-    a.dT -= dt; if (a.dT <= 0) { a.dT = 40 + Math.random() * 35; if (a.dLeft > 0) { const id = aiPickDeb(vsTimedOn()); if (id) { a.dLeft--; vsHit(id); if (Math.random() < .5) chatShow(vs.opp.name, { q: ['t5', 't4', 't7'][Math.floor(Math.random() * 3)] }, 'all') } } }
+    a.dT -= dt; if (a.dT <= 0) { a.dT = 40 + Math.random() * 35; if (a.dLeft > 0) { const id = aiPickDeb(vsTimedOn()); if (id) { a.dLeft--; vsHit(id); vs.aiChatT = 0; aiChat('threw') } } }
   }
   vs.shT = (vs.shT || 0) - dt; if (vs.shT <= 0) { vs.shT = .5; if (!$('dsheet').classList.contains('hidden')) dsheet(true) }
 }
@@ -1987,7 +1987,10 @@ const QCHAT = {
   nice: [['g1', 'Nice fusion!'], ['g2', 'Great job, team!'], ['g3', 'We got this!'], ['g4', 'Hold the line!'], ['g5', 'Help, my flask is full!'], ['g6', 'Thanks!'], ['g7', 'Good luck, have fun!'], ['g8', 'Well played!']],
   spicy: [['t1', 'Is that all you\'ve got?'], ['t2', 'Too slow!'], ['t3', 'My flask is spotless 😎'], ['t4', 'Enjoy the lead!'], ['t5', 'Catch this!'], ['t6', 'Your atoms look lonely'], ['t7', 'Unstable, just like your aim'], ['t8', 'Calculated.']]
 };
-const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy]);
+// lines only Kiev (k) and Sar (s) say
+const AILINES = [['k1', 'Your flask is looking a little crowded 👀'], ['k2', 'I\'ve seen faster fusions in a cold star.'], ['k3', 'Is your periodic table upside down?'], ['k4', 'Tick tock, the red line is coming for you.'], ['k5', 'Oops, was that your molecule? 😏'], ['k6', 'I\'m not even trying yet.'], ['k7', 'Nice try. Really. Almost.'], ['k8', 'My atoms fuse in their sleep.'], ['k9', 'You call that a chain reaction?'], ['k10', 'Catch up, lab rat!'], ['k11', 'That one goes in my highlight reel.'], ['k12', 'Feeling a little unstable?'], ['k13', 'Okay, okay. Lucky streak.'], ['k14', 'Don\'t get comfy.'], ['k15', 'This is fine. Totally fine. 🔥'],
+  ['s1', 'Ooh, pretty fusion!'], ['s2', 'Take your time, I\'m slow too 😊'], ['s3', 'This is so fun!'], ['s4', 'Wow, you\'re good at this!'], ['s5', 'My flask is a mess, haha'], ['s6', 'Go go go!']];
+const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy, ...AILINES]);
 const CHAT_BAD = /\b(f+u+c+k+\w*|sh[i1]t+\w*|b[i1]tch\w*|a+s+s+h+o+l+e+\w*|d[i1]ck\w*|c+u+n+t+\w*|n[i1]gg\w*|f[a4]gg?\w*|r[e3]tard\w*|wh[o0]re\w*|sl[uv]t\w*|putang\w*|puta\w*|gago\w*|tanga\w*|bobo\w*|tangina\w*|kupal\w*|pendej\w*|cabr[oó]n\w*|mierda\w*|kys|kill\s*yourself)\b/gi;
 const chatClean = t => String(t || '').replace(/[<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '***').replace(CHAT_BAD, m => '*'.repeat(m.length)).slice(0, 60).trim();
 let chatTo = 'all', chatLast = 0, chatLog = [];
@@ -2015,17 +2018,20 @@ function chatSend(m) {                    // m: a quick chat id, or { t: text }
   const to = chatTeamOK() ? chatTo : 'all';
   chatShow(playerName(), msg, to, true);
   if (vs.kind === 'pvp' && arena) arena.st.push(`rooms2/${arena.room}/ev`, Object.assign({ u: arena.me, k: 'chat', to, team: arena.mem[arena.me].team }, msg));
-  else if (vs.kind === 'pve' && Math.random() < .6) setTimeout(() => { if (vs && !vs.done) chatShow(vs.opp.name, { q: chatReply(msg) }, 'all') }, 1200 + Math.random() * 1800);
+  else if (vs.kind === 'pve' && Math.random() < .9) setTimeout(() => { if (vs && !vs.done) chatShow(vs.opp.name, { q: chatReply(msg) }, 'all') }, 1200 + Math.random() * 1800);
 }
-function aiChat(ev) {                   // PvE: Kiev (cheeky) or Sar (friendly) reacts to the match
-  if (!vs || vs.kind !== 'pve' || vs.done || prefs().chat === 'off' || time < (vs.aiChatT || 0)) return;
-  const L = vs.easy ? { start: ['g7'], mine: ['g1', 'g8'], theirs: ['g6', 'g4'], full: ['g4', 'g3'], hit: ['g6'], end: ['g8'] }
-    : { start: ['g7', 't8'], mine: ['g1', 't1', 't8'], theirs: ['t2', 't3', 't8'], full: ['t6', 't2', 't1'], hit: ['t1', 't3'], end: ['g8'] };
-  const chance = { start: .9, mine: .3, theirs: .35, full: .4, hit: .5, end: .9 }[ev] || 0;
-  if (Math.random() > chance) return; const l = L[ev]; vs.aiChatT = time + 12;
-  setTimeout(() => { if (vs && (ev === 'end' || !vs.done)) chatShow(vs.opp.name, { q: l[Math.floor(Math.random() * l.length)] }, 'all') }, 700 + Math.random() * 1200);
+function aiChat(ev) {                   // PvE: Kiev trash-talks, Sar cheers you on
+  if (!vs || vs.kind !== 'pve' || (vs.done && ev !== 'end') || prefs().chat === 'off' || time < (vs.aiChatT || 0)) return;
+  const L = vs.easy
+    ? { start: ['g7', 's3'], mine: ['g1', 's1', 's4', 's6'], theirs: ['s5', 'g6', 's3'], full: ['g4', 's6', 's2'], hit: ['s5', 'g6'], threw: ['s2'], idle: ['s2', 's3', 's6', 's5', 'g3'], aifull: ['s5'], ahead: ['s4', 'g1'], end: ['g8', 's3'] }
+    : { start: ['g7', 't8', 'k6', 'k10'], mine: ['k13', 'k14', 't1', 'k7'], theirs: ['k8', 'k11', 't2', 't3', 'k6'], full: ['k1', 'k4', 'k12', 't6'], hit: ['k7', 't1', 'k14'], threw: ['t5', 't4', 'k5', 'k12'], idle: ['k2', 'k3', 'k9', 'k10', 'k6', 'k8', 't8'], aifull: ['k15'], ahead: ['k13', 'k14', 'k3'], end: ['g8'] };
+  const chance = { start: 1, mine: .6, theirs: .7, full: .75, hit: .85, threw: .9, idle: .8, aifull: .9, ahead: .7, end: 1 }[ev] || 0;
+  const per = { full: 25, aifull: 30, ahead: 35, mine: 10, theirs: 10 }[ev]; vs.evT = vs.evT || {};
+  if (per && time < (vs.evT[ev] || 0)) return; if (per) vs.evT[ev] = time + per;
+  if (Math.random() > chance) return; const l = L[ev]; vs.aiChatT = time + 6;
+  setTimeout(() => { if (vs && (ev === 'end' || !vs.done)) chatShow(vs.opp.name, { q: l[Math.floor(Math.random() * l.length)] }, 'all') }, 600 + Math.random() * 1000);
 }
-function chatReply(msg) { const nice = msg.q && msg.q[0] === 'g'; const l = nice ? ['g6', 'g7', 'g8', 't8'] : ['t1', 't2', 't6', 't8', 'g7']; return l[Math.floor(Math.random() * l.length)] }
+function chatReply(msg) { const nice = msg.q && msg.q[0] === 'g'; const l = vs.easy ? (nice ? ['g6', 's3', 's4'] : ['s2', 's5', 'g7']) : nice ? ['g6', 't8', 'k6', 'k14'] : ['t1', 't2', 'k3', 'k7', 'k9', 'k12']; return l[Math.floor(Math.random() * l.length)] }
 function chatShow(name, msg, to, me) {    // a bubble in the feed; it fades after 6 s
   const pr = prefs().chat; if (pr === 'off' || (!me && msg.t && pr !== 'on')) return;
   const txt = msg.q ? QTXT[msg.q] : msg.t; if (!txt) return;
@@ -2100,7 +2106,7 @@ function vsMyBest() { if (vsEndless()) return vs.mols; let m = 0; for (const b o
 function vsTick(dt) {
   if (!vs || vs.done || (state !== 'play' && !(state === 'vsout' && vs.kind === 'pvp'))) return;
   vs.t += dt;
-  if (state === 'play') { if (vs.pend) { vs.pend = 0; vsClear() } DANGER = vsDanger(); vsDebTick(dt); if (vs.kind === 'pve' && vsMyFill() > .85) aiChat('full') }
+  if (state === 'play') { if (vs.pend) { vs.pend = 0; vsClear() } DANGER = vsDanger(); vsDebTick(dt); if (vs.kind === 'pve') { if (vsMyFill() > .85) aiChat('full'); else if (vs.opp.fill > .8) aiChat('aifull'); else if (vs.clears > (vs.opp.stg || 0) + 1) aiChat('ahead'); vs.idleT = (vs.idleT ?? 15) - dt; if (vs.idleT <= 0) { vs.idleT = 14 + Math.random() * 8; aiChat('idle') } } }
   if (vs.kind === 'pve') { AIC = pveCtx(); aiStepFor()(dt) }
   else if (vs.net) vs.net.tick(dt);
   vs.barT = (vs.barT || 0) - dt; if (vs.barT <= 0) { vs.barT = .2; vsBar() }
@@ -2210,7 +2216,7 @@ function aiStepStellar(dt) {   // the AI's flask under stellar rules: a list of 
 function aiBreak() { const a = aiInit(AIC.a); a.prog *= .35; a.parts = a.parts.slice(0, Math.floor(a.parts.length * .35)); a.clut += .025 }
 function aiStepEndless(dt) {
   const a = aiInit(AIC.a), myPart = blobs.some(b => b.cl && !b.mol) ? .4 : 0; aiDebTick(a, dt);
-  a.prog += dt / (a.need * (aiSlow(a) ? 1.3 : 1) * aiPace(a, (AIC.o.best + a.prog + .01) / (vs.mols + myPart + .01)));
+  a.prog += dt / (a.need * (aiSlow(a) ? 1.3 : 1) * (resOn() ? 1.35 : 1) * aiPace(a, (AIC.o.best + a.prog + .01) / (vs.mols + myPart + .01)));
   a.clut += dt * (.0015 + .0015 * Math.min(3, a.cyc) + vsCreep(vs.t) / 290 * .02);   // stray atoms pile up
   const want = Math.floor(a.prog * 5);
   while (a.parts.length < want) a.parts.push([0, 0, 1, 2][Math.floor(Math.random() * 4)]);   // H, H, O, C
