@@ -404,10 +404,10 @@ EL.push(
  ['Ts','Tennessine','#4fd6a8','Named after Tennessee. Only a handful of its atoms have ever been made.'],
  ['Og','Oganesson','#ff6b8a','The heaviest element known. Its atoms last less than a millisecond.']);
 const RADIO=new Set([42]);   // the radioactive element of the current Decay lab stage
-const TESTLV={test:true,id:'tc',radio:42,goal:43,base:36,name:'Unstable technetium',time:60,free:4,assist:.55,pool:['time','cat'],mech:['decay'],seed:[[36,60],[37,120],[38,180],[39,240],[40,300],[36,345],[37,90],[38,150],[40,210],[39,270],[41,330],[36,200]]};
+const TESTLV={test:true,id:'tc',radio:42,goal:43,base:36,name:'Unstable technetium',time:60,free:4,assist:.55,pool:['cat'],mech:['decay'],seed:[[36,60],[37,120],[38,180],[39,240],[40,300],[36,345],[37,90],[38,150],[40,210],[39,270],[41,330],[36,200]]};
 const tcSeed=TESTLV.seed;
-const PMLV={test:true,id:'pm',radio:60,goal:61,base:53,name:'Promethium glow',time:65,free:4,assist:.55,pool:['time','cat'],mech:['decay','dark'],dark:true,dk:{ec:.5,beta:.2},seed:tcSeed.map(([t,x])=>[t+17,x])};   // one element lower than technetium's start: more fusions to make
-const ALV={test:true,id:'alpha',radio:83,goal:84,base:76,name:'Beyond lead',time:65,free:4,assist:.55,pool:['time','cat'],mech:['decay','alpha'],alpha:true,seed:tcSeed.map(([t,x])=>[t+40,x])};
+const PMLV={test:true,id:'pm',radio:60,goal:61,base:53,name:'Promethium glow',time:65,free:4,assist:.55,pool:['cat'],mech:['decay','dark'],dark:true,dk:{ec:.5,beta:.2},seed:tcSeed.map(([t,x])=>[t+17,x])};   // one element lower than technetium's start: more fusions to make
+const ALV={test:true,id:'alpha',radio:83,goal:84,base:76,name:'Beyond lead',time:65,free:4,assist:.55,pool:['cat'],mech:['decay','alpha'],alpha:true,seed:tcSeed.map(([t,x])=>[t+40,x])};
 const DLV={tc:TESTLV,pm:PMLV,alpha:ALV};
 // [atomic number of the radioactive element, its traits, glow colour]. Goal: the next element (for the last stage, oganesson itself).
 const DCHAIN=[[85,['fleeting','scarce']],[86,['float','alpha']],[87,['fizz','fleeting']],[88,['dark','alpha'],'#9be36a'],[89,['dark'],'#7fb6ff'],[90,['calm']],[91,['alpha','fizz']],[92,['fission']],[93,['gust']],[94,['heat']],
@@ -416,13 +416,13 @@ const DCHAIN=[[85,['fleeting','scarce']],[86,['float','alpha']],[87,['fizz','fle
  [112,['float','fleeting']],[113,['dark','fizz'],'#ff5d5d'],[114,['float','heat']],[115,['fission','gust','fleeting']],[116,['alpha','smoke','fizz']],[117,['float','fission','smoke','fleeting','boom'],null,true]];
 const DIDS=['tc','pm','alpha'];
 DCHAIN.forEach(([Z,traits,glow,last],n)=>{const r=Z-1,calm=traits.includes('calm'),id=last?'og':'z'+Z,o=calm?r-44:r-43;
-  DLV[id]={test:true,id,radio:r,goal:last?r+1:r+1,base:r-(calm?8:7),name:EL[last?r+1:r][1],time:65,free:traits.includes('scarce')?0:4,assist:.55,pool:['time','cat'],mech:['decay',...traits],traits,glow,
+  DLV[id]={test:true,id,radio:r,goal:last?r+1:r+1,base:r-(calm?8:7),name:EL[last?r+1:r][1],time:65,free:traits.includes('scarce')?0:4,assist:.55,pool:['cat'],mech:['decay',...traits],traits,glow,
     dark:traits.includes('dark')||traits.includes('smoke'),alpha:traits.includes('alpha'),life:(traits.includes('fleeting')?.55:1)*(traits.includes('calm')?1.8:1)*(Z>103?.85:1),seed:tcSeed.map(([t,x])=>[t+o,x])};
   if(last)DLV[id].dk={ec:.72,beta:.05};DIDS.push(id)});   // the final stage: no easy lucky beta decay into oganesson
 PMLV.traits=['dark'];PMLV.glow='#ff9fc0';ALV.traits=['alpha'];TESTLV.traits=[];
 // Each stage asks for its goal more than once (the finished atom bursts out of the flask), with time to match
 const needTime=(t,n)=>Math.round(t*(1+.85*(n-1))/5)*5;
-for(const id of DIDS){const l=DLV[id];l.need=id==='tc'?2:3;l.time=needTime(l.time,l.need)}
+DIDS.forEach((id,i)=>{const l=DLV[id];l.need=id==='tc'?2:i<12?3:4;l.time=needTime(l.time,l.need)});   // stages 13+ (from Th) ask four times
 const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the radioactive atom closest to decaying. It has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every radioactive atom in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},dbf:{name:'Debuffs',c:'#ff5d8f',g:'☄',r:0,desc:''},clear:{name:'Clear air',c:'#e6f7ff',g:'✧',r:0,desc:'Ends a Blackout or Smoke bomb at once.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
 const LVNAMES=['','Noble start','First metal','Stiff stuff','Boron bonfire','Carbon rush','Nitrogen knot','Oxygen challenge','Fluorine fury','Neon nights','Salt starter','Magnesium flare','Can do','Silicon valley','Phosphor glow','Sulfur springs','Pool party','Argon finale'];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -451,7 +451,7 @@ dark:['Lights out','The lab is dark. Only the radioactive atoms glow, so you see
 alpha:['Alpha decay','Polonium spits out a helium nucleus and drops two elements, down to lead. The helium clutters the flask until it bubbles away after 10 seconds.','#ffb36b','α'],
 res:['Resonance','A finished molecule only bonds when you hit its frequency, somewhere in your voice range (75–1,100 Hz, or 220–880 Hz for higher voices and whistling: pick in Settings). Sing, hum or whistle into the mic, or drag the tuner. If a note is still out of reach, turn on "Any octave counts" in Settings. Molecules with more bond energy need a longer hold. Each window is different: narrow ones pay ×1.5, low or high spreads ×1.2, wide ones are easy but pay no bonus. The tuner falls back to zero when you let go, and the hold drains if you leave the band, so keep it in the band the whole time.','#7ff3ff','♪'],
 bond:['Bonding, not fusing','In the Compound lab, different atoms stick together with stretchy bonds. When they match a recipe, they snap into the molecule\'s real shape. Two identical molecules that touch get bottled and leave the flask.','#9be36a','⌬'],
- chambers:['Chambers','You start with one chamber and one target molecule. Atoms only stick to atoms that the chamber\'s target needs; the rest pile up as clutter. A finished molecule snaps into shape and is bottled, and a new target appears. A second chamber opens at '+600+' points, a third at '+2000+'. Past '+6000+' points comes the Chaos lab: one big flask, every recipe at once.','#7ff3ff','▥'],
+ chambers:['Chambers','You start with one chamber and one target molecule. Atoms only stick to atoms that the chamber\'s target needs; the rest pile up as clutter. A finished molecule snaps into shape and is bottled, and a new target appears.','#7ff3ff','▥'],
  overflow:['How a run ends','There is no timer. A run ends only if something stays above the red danger line too long: 5 seconds with one chamber, 4 with three, 3 in the Chaos lab. A countdown ring warns you. Early on, clutter that fits no target dissolves after a while (10 s with one chamber, 20 s with three); in the Chaos lab it never does.','#ff5d8f','!'],
  decay:['Radioactive decay','Technetium has no stable form. Each one shows a shrinking meter. Fuse two before it runs out. If not, it decays: usually by electron capture back to molybdenum (you lose progress), sometimes by beta decay up to ruthenium (lucky!), or with a gamma burst that shoves its neighbours and restarts its meter. Every decay also cuts 3 seconds off nearby technetium.','#c6ff3a','β'],
  pile:['Endless','There is no timer. Leftover atoms pile up, and new atom types arrive as your score grows. The run ends when the flask boils over.','#ff5d8f','∞']};
@@ -1184,7 +1184,7 @@ function buy(k){const pk=PACKS.find(p=>p.id===k),price=k==='life'?30:k==='refill
   if(k==='life')S.lives=Math.min(maxL(),S.lives+1);else if(k==='refill')S.lives=maxL();else{for(const [pu,n] of Object.entries(pk.give)){S.inv[pu]+=n;if(!S.seen.includes('pu:'+pu))S.seen.push('pu:'+pu)}toastAny(pk.name+' added')}if(S.lives>=maxL())S.lifeAt=now();save();openShop();tickRegen()}
 
 // ---------- engine ----------
-let goalN=0,goalPend=0,side=null,nextSide=null,surT=0,tFlash=-9,chambers=[],chaos=false,mode='levels',lv,cur=0,base=0,blobs,sparks,pops,rings,bubbles,steam,shards,merges,fx,bonds,mols,clId,score,time,shake,lx,aim,hold,loaded,nextL,cool,state,timeLeft,shotN,fusions,heat,ke,recent,comboUsed,acc0,tilt=null,gamma=null,gamma0=null,tShow=0,stage=0,molN=0;
+let streak=0,lastGoal=0,chaosWarned=false,chaosCalm=0,goalN=0,goalPend=0,side=null,nextSide=null,surT=0,tFlash=-9,chambers=[],chaos=false,mode='levels',lv,cur=0,base=0,blobs,sparks,pops,rings,bubbles,steam,shards,merges,fx,bonds,mols,clId,score,time,shake,lx,aim,hold,loaded,nextL,cool,state,timeLeft,shotN,fusions,heat,ke,recent,comboUsed,acc0,tilt=null,gamma=null,gamma0=null,tShow=0,stage=0,molN=0;
 const rad=t=>mode==='endless'?CEL[t][3]:lv&&lv.test&&t<base?12:lv&&lv.stellar?14*Math.pow(1.065,t):15*Math.pow(1.2,t-base);
 function mkBlob(t,x,y,vx,vy,s,kind){const r=kind?SP[kind].r:rad(t),n=Math.min(26,Math.round(12+r*.13)),pts=[];
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,cx=Math.cos(a),cy=Math.sin(a);pts.push({x:x+cx*r*s,y:y+cy*r*s,ox:0,oy:0,vx,vy,ux:cx,uy:cy})}
@@ -1247,10 +1247,14 @@ function sideMet(){if(!side||!side.ok)return false;if(side.k==='fast')return tim
 function goalTick(){                     // a goal atom was made but more are needed: it bursts out of the flask
   if(!goalPend)return;goalPend=0;
   for(const b of blobs.slice())if(!b.kind&&b.t>=lv.goal){burst(b.cx,b.cy,EL[b.t][2],50);rings.push({x:b.cx,y:b.cy,l:1,big:1});kill(b);score+=2**Math.min(12,lv.goal-base+1)}
-  pop(W/2,TOP+80,elN(lv.goal)+' '+goalN+'/'+lv.need,26,'#ffd36b');tone(523,.15,'triangle',.15);tone(784,.2,'triangle',.15,.1);vib([20,30,20]);
+  pop(W/2,TOP+80,elN(lv.goal)+' '+goalN+'/'+lv.need,26,'#ffd36b');
+  // streak: the next goal within 25 s of the last one keeps it going; it pays seconds and score, more each time
+  streak=time-lastGoal<25&&lastGoal?streak+1:1;lastGoal=time;
+  if(streak>1){const sec=3*(streak-1);timeLeft+=sec;tFlash=time;score+=50*streak;pop(W/2,TOP+112,'Streak ×'+streak+' · +'+sec+' s',20,'#7ff3ff');tone(880+streak*110,.15,'triangle',.1)}tone(523,.15,'triangle',.15);tone(784,.2,'triangle',.15,.1);vib([20,30,20]);
 }
 function surprise(){                     // every half minute or so: something good or something bad
-  const good=Math.random()<.5,k=(good?['lucky','gift','time']:['tremor','gust','clutter'])[Math.floor(Math.random()*3)];
+  // form: ahead of pace, surprises lean good; behind, they lean bad
+  const pace=(goalN+.5)/lv.need-(1-timeLeft/lv.time),good=Math.random()<(pace>.1?.68:pace<-.1?.32:.5),k=(good?['lucky','gift','time']:['tremor','gust','clutter'])[Math.floor(Math.random()*3)];
   tone(good?880:200,.25,good?'sine':'sawtooth',.08);
   if(k==='lucky'){const c=blobs.filter(b=>!b.kind&&!b.m&&b.t>=base&&b.t<lv.goal-1);if(!c.length)return surprise();const b=c[Math.floor(Math.random()*c.length)];kill(b);spawn(b.t+1,b.cx,b.cy,1);burst(b.cx,b.cy,'#9fb3c8',30);pop(b.cx,b.cy-30,'Lucky neutron! '+EL[b.t][0]+' → '+EL[b.t+1][0],20,'#cfe0ff')}
   if(k==='gift'){const g=Math.random()<.5?'cat':'time';nextL={t:base,kind:g,label:'FREE'};pop(W/2,TOP+60,'Gift · '+SP[g].name,20,'#ffd36b')}
@@ -1301,7 +1305,8 @@ function endlessUpdate(dt){resTick(dt);if(!chaos){const lim=([10,14,20][chambers
   for(const m of mols){if(m.auto&&!m.bt&&time>m.auto){m.bt=time;const pts=m.r.atoms.length**2*15;score+=pts;let cx=0,cy=0;for(const e of m.mem){cx+=e.b.cx;cy+=e.b.cy}cx/=m.mem.length;cy/=m.mem.length;pop(cx,cy-20,'Bottled! +'+pts,18,'#ffd36b');burst(cx,cy,'#ffd36b',24);tone(880,.15,'triangle',.12)}}
   for(const m of mols.slice()){if(m.bt&&time-m.bt>.9){for(const e of m.mem){burst(e.b.cx,e.b.cy,CEL[e.b.t][2],6)}kill(...m.mem.map(e=>e.b));mols=mols.filter(x=>x!==m)}}
   const ns=STAGES.filter(s=>score>=s).length-1;if(ns>stage){stage=ns;const na=STAGE_ATOMS[stage].filter(a=>atomOK(CI[a]));if(na.length)toast('New atoms arriving: '+na.map(a=>CEL[CI[a]][1]).join(' and ')+'. New recipes unlocked.');renderBook()}
-  if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){const up=n>chambers.length;layout(n);if(up){toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}}
+  if(!chaos){if(!vs&&!chaosWarned&&score>=CHAOS-600){chaosWarned=true;toast('Chaos lab soon: the chambers will merge into one flask');pop(200,TOP+60,'Chaos lab in '+(CHAOS-score)+' points',20,'#ff5d8f');tone(300,.3,'sawtooth',.06)}
+    if(score>=CHAOS&&!vs){chaos=true;chaosCalm=time+6;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.');pop(200,TOP+90,'6 calm seconds to settle',18,'#7ff3ff')}else{const n=chamberWant();if(n!==chambers.length){const up=n>chambers.length;layout(n);if(up){toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}}
 // ---------- Resonance (Compound lab, solo only): a finished molecule bonds only when you hit its frequency ----------
 // Each molecule has a target pitch. Any octave counts, so low and high voices both work. The band is about ±5 semitones
 // for a normal molecule; see RES_VAR for the variants.
@@ -1518,7 +1523,7 @@ const SLEVELS = [
   { w: 3, goal: 21, t: 45, mix: { 0: .2, 1: .5, 5: .15, 7: .15 }, mech: [], deb: { photo: 13, ray: 16 }, seed: [[11, 90], [9, 310]] },
   { w: 3, goal: 23, t: 40, mix: { 0: .2, 1: .5, 7: .15, 9: .15 }, mech: [], deb: { photo: 12, swell: 1 }, seed: [[11, 90], [7, 310]] },
   { w: 3, goal: 25, t: 48, mix: { 0: .2, 1: .45, 7: .15, 9: .1, 11: .1 }, mech: ['iron'], deb: { photo: 12, ray: 15, swell: 1 }, seed: [[11, 90], [9, 310]] }
-].map((l, i) => Object.assign({ stellar: true, n: i, base: 0, name: EL[l.goal][1], need: [2, 4, 5, 6][l.w], time: Math.round(l.t * (1 + .85 * ([2, 4, 5, 6][l.w] - 1)) / 5) * 5, free: 0, pool: [], assist: .15, drop: .04, drops: ['time', 'bomb', 'neutron'] }, l));
+].map((l, i) => Object.assign({ stellar: true, n: i, base: 0, name: EL[l.goal][1], need: [2, 4, 5, 6][l.w], time: Math.round(l.t * (1 + .7 * ([2, 4, 5, 6][l.w] - 1)) / 5) * 5, free: 0, pool: [], assist: .15, drop: .04, drops: ['time', 'bomb', 'neutron'] }, l));
 const SMECH = {
   stellar: ['Stellar rules', 'Atomic numbers add, like real fusion. Atoms fuse only with H, with He, or with an identical atom: H + H = He, He + Li = B, O + O = S. Any other pair just bounces.', '#ffd36b', '+'],
   shaky:   ['The beryllium race', 'He + He makes beryllium-8, which splits back into two He in about 2 seconds. Catch it with H (makes B), He (makes C) or another Be (makes O) before it falls apart. Real stars do exactly this.', '#9be36a', 'Be'],
@@ -1641,7 +1646,7 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
 function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;showScreen('game');
-  blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
+  blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;chaosWarned=false;chaosCalm=0;streak=0;lastGoal=0;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load();res.q=[];res.hold=0;res.forkUntil=0;res.slider=0;if(prefs().mic&&!res.an)resMic(true)}
   else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc'||isVs);if(lv.test){RADIO.clear();RADIO.add(lv.radio);traitTick.g=8}timeLeft=lv.time;resize();
@@ -1656,7 +1661,7 @@ function win(){if(state!=='play')return;if(lv&&lv.vs){if(vs)vs.pend=1;return}sta
   setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?tr('complete',lv.n+1):(lv.test?'DECAY LAB · '+lv.name.toUpperCase():'LEVEL '+(cur+1))+' COMPLETE'}</div>${orb(el[2],el[0])}<h2>${tr('synth',elN(lv.goal))}</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${tr('left',Math.ceil(timeLeft),fusions)}</p>${side?`<p class="regen">${bonus?'✓':'✗'} Bonus · ${SIDES[side.k]}</p>`:''}<div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' '+tr('replay')}</div><div class="row">${adBtn('double','double coins')}</div>
     <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">${tr('next',elN(SLEVELS[lv.n+1].goal))}</button>`:'<button class="btn" data-a="retry">'+tr('play_again')+'</button>'):lv.test?(()=>{const n=DSTAGES[DSTAGES.findIndex(d=>d.id===lv.id)+1];return n?`<button class="btn" data-a="dstage:${n.id}">Next: ${n.name}</button>`:'<button class="btn" data-a="retry">Play again</button>'})():`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
 const ACC={shatter:['The flask shattered!','Thermal shock cracked the glass and everything spilled out.'],fire:['Accidental combustion!','The mixture ignited and the flask went up in flames.'],fume:['Toxic fumes!','A runaway reaction filled the lab with green gas.'],spill:['The flask boiled over!','The mixture foamed up and poured over the rim.'],quit:['Experiment abandoned','Walking away from a live reaction counts as an accident.']};
-function overLimit(){return mode!=='endless'?3:chaos?3:[5,4.5,4][chambers.length-1]}
+function overLimit(){return mode!=='endless'?3:chaos?(time<chaosCalm?99:3):[5,4.5,4][chambers.length-1]}
 let accWhy='';
 function accident(type,why){if(state!=='play')return;if(vs){vsFinish(false,type==='quit'?'quit':'overflow');return}accWhy=why||'';S.sinceAd++;passXP(mode==='endless'?Math.min(30,Math.floor(score/100)):5);if(type==='time')type=['shatter','fire','fume'][Math.floor(Math.random()*3)];state='accident';acc0={type,t0:time};tilt=null;$('tiltUI').classList.add('hidden');aim=false;
   vib(type==='fire'||type==='shatter'?[200,60,120,60,400]:[120,80,240]);shake=16;makeCracks();
@@ -1797,11 +1802,11 @@ const PVE_COIN = .5;                     // PvE pays half the coins of the other
 const VS_MOLS = 5;                      // molecules to win an Endless race (measured: about 20 s of steady play)
 const SUBS = {
   fusion:  { name: 'Stellar',   c: '#ffd36b', art: '☀', goal: 13, base: 0, stellar: true, open: () => true, need: '',
-             rule: 'Fuse the way stars do, stage after stage, from carbon up to iron. Then it starts again, harder. Every fusion that forms carbon or heavier drops a lithium or boron into a rival\'s flask, unable to fuse for 6 seconds.' },
+             rule: 'Fuse the way stars do, stage after stage, from carbon up to iron. Every fusion that forms carbon or heavier drops a lithium or boron into a rival\'s flask, unable to fuse for 6 seconds.' },
   decay:   { name: 'Decay Lab', c: '#c6ff3a', art: 'Tc', goal: 43, base: 36, open: k => k === 'pve' || BETA || cleared(16), need: 'Make argon in Stellar Voyage (level 11) to open.',
              rule: 'Climb the Decay lab chain, a new unstable element every stage, from technetium to oganesson. What you form lands in a rival\'s flask, inert for 6 seconds.' },
   endless: { name: 'Endless',   c: '#9be36a', art: 'H₂O', mols: VS_MOLS, open: k => k === 'pve' || BETA || cleared(6), need: 'Make oxygen in Stellar Voyage (level 6) to open.',
-             rule: 'Sing each molecule into place, as in the Compound lab. Every 4 molecules opens another chamber, up to 3. Then it starts again, harder. Every molecule you finish breaks a rival\'s half-built molecule back into atoms.' }
+             rule: 'Sing each molecule into place, as in the Compound lab. Every molecule you finish breaks a rival\'s half-built molecule back into atoms.' }
 };
 const vsSub = () => SUBS[(vs && vs.sub) || 'fusion'];
 const vsEndless = () => !!vs && vs.sub === 'endless';
@@ -1842,19 +1847,20 @@ const vsLevel = () => vsLevelAt(vs ? vs.stg || 0 : 0, vs ? vs.cyc || 0 : 0);
 const vsStageTxt = () => 'Stage ' + (vs.stg + 1) + (vs.cyc ? ' · Cycle ' + (vs.cyc + 1) : '');
 // the red line drops a little each cycle, and after 4 minutes it creeps down slowly, so every match ends
 const vsCreep = t => t < 180 ? 0 : t < 360 ? (t - 180) / 60 * 10 : 30 + (t - 360) / 60 * 25;   // from 3 minutes, faster after 6
-const vsDangerAt = (cyc, low) => Math.min(B - 70, DANGER0 + 20 * Math.min(3, cyc) + vsCreep(vs.t) + (low ? 40 : 0));
-const vsDanger = () => vsDangerAt(vs.cyc, vsFx('low'));
+const vsDangerAt = (cyc, low, shk) => Math.min(B - 70, DANGER0 + 20 * Math.min(3, cyc) + vsCreep(vs.t) + (low ? 40 : 0) + (shk || 0) * 12);
+const vsDanger = () => vsDangerAt(vs.cyc, vsFx('low'), time < (vs.shock || 0) ? vs.shockN : 0);
 function vsClear() {                       // I cleared a stage
   if (!vs || vs.done || state !== 'play') return;
   const n = vsLadder().length; vs.clears++; vs.stg++; let wrap = false;
   if (vs.stg >= n) { vs.stg = 0; vs.cyc++; wrap = true }
   tone(523, .15, 'triangle', .15); tone(784, .25, 'triangle', .15, .12); vib([20, 30, 40]);
-  const msg = wrap ? 'Cycle ' + (vs.cyc + 1) + ' · The red line drops' : 'Stage ' + (vs.stg + 1);
+  const msg = wrap ? 'Cycle ' + (vs.cyc + 1) : 'Stage ' + (vs.stg + 1);
   if (mode !== 'endless') {
     for (const b of blobs.slice()) if (!b.kind && !b.lbl && b.t >= lv.goal) { burst(b.cx, b.cy, EL[b.t][2], 40); kill(b); score += 50 }
     if (vs.sub === 'decay' || wrap) vsReseed(); else { lv.goal = VS_ST[vs.stg]; lv.name = 'Make ' + EL[lv.goal][1] }
   }
   pop(W / 2, TOP + 70, msg, 24, '#ffd36b'); rings.push({ x: W / 2, y: TOP + 70, l: 1 }); aiChat('mine');
+  vsStrike();
   vsBar();
 }
 function vsReseed() {                      // a fresh flask for the next Decay stage, or a new Stellar cycle
@@ -1868,6 +1874,30 @@ function vsReseed() {                      // a fresh flask for the next Decay s
   if (lv.test) pop(W / 2, TOP + 110, lv.name, 18, lv.glow || '#c6ff3a');
 }
 
+
+// ---- momentum: every stage clear strikes the rival; clears in a row (without being struck or debuffed) strike harder ----
+const VS_MOMMAX = 3;
+function vsStrike() {                    // I cleared a stage: strike the rival who is furthest ahead
+  vs.mom = Math.min(VS_MOMMAX, (vs.mom || 0) + 1); const n = vs.mom;
+  if (n > 1) pop(W / 2, TOP + 100, 'Momentum ×' + n, 20, '#ff9f6b');
+  if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiStrike(n); AIC = k }
+  else if (arena) { const to = vsTargets('lead')[0]; if (to) arenaSendDeb(arena.me, to, 'strike', n) }
+}
+function vsStruck(n) {                   // a rival's strike lands on me: clutter, the red line dips for 12 s, and my momentum is gone
+  if (!vs || vs.done || state !== 'play') return;
+  if (vs.shield) { vs.shield = false; pop(W / 2, TOP + 40, 'Blocked · Strike', 18, '#9aa0ab'); return }
+  const lost = (vs.mom || 0) > 1; vs.mom = 0; vs.inc = time;
+  vs.shock = time + 12; vs.shockN = n;
+  for (let i = 0; i < n + 1; i++) {
+    const x = L + 40 + Math.random() * (R - L - 80), t = mode === 'endless' ? 0 : lv.stellar ? 2 : base;
+    const b = mkBlob(t, x, LY + 10 - i * 10, (Math.random() - .5) * 160, 240, mode === 'endless' ? 1.2 : 1); b.lbl = '✦'; b.lc = '#b59cff'; b.inert = time + 15; b.junkT = time + 15; b.age = 0; b.ch = mode === 'endless' ? chAt(x) : 0; blobs.push(b);
+  }
+  shake = 6 + 3 * n; vib([40, 30, 60]); tone(140, .35, 'sawtooth', .09);
+  pop(W / 2, TOP + 40, 'Strike ×' + n + '!' + (lost ? ' · Momentum lost' : ''), 22, '#ff5d8f');
+}
+function aiStrike(n) {                   // a strike lands on an AI flask
+  const a = aiInit(AIC.a); for (let i = 0; i < 2 * n + 1; i++) a.junk.push(18); a.fx.shock = time + 12; a.shockN = n; a.mom = 0;   // an AI flask is abstract, so a strike weighs more on it
+}
 // ---- debuffs: thrown at a rival during PvP and PvE ----
 const DEB = {
   lead:   { name: 'Lead drop', g: 'Pb', c: '#9aa0ab', price: 35, desc: 'A big lead atom lands in a rival\'s flask. It can\'t fuse, and it dissolves after 25 seconds.' },
@@ -1920,7 +1950,7 @@ function vsHit(id) {             // a rival threw a debuff at me
   const d = DEB[id]; if (!vs || vs.done || state !== 'play' || !d) return;
   vs.inc = time;
   if (vs.shield) { vs.shield = false; pop(W / 2, TOP + 40, 'Blocked · ' + d.name, 18, '#9aa0ab'); tone(260, .2, 'triangle', .1); renderTray(); return }
-  pop(W / 2, TOP + 40, d.name + '!', 22, '#ff5d8f'); tone(170, .3, 'sawtooth', .08); vib([40, 30, 40]);
+  pop(W / 2, TOP + 40, d.name + '!', 22, '#ff5d8f'); tone(170, .3, 'sawtooth', .08); vib([40, 30, 40]); vs.mom = 0;
   if (d.dur) {
     vs.fx[id] = time + d.dur;
     if (id === 'half') for (const b of blobs) if (b.decayAt) b.decayAt = time + (b.decayAt - time) / 2;
@@ -1961,7 +1991,7 @@ function vsCounter(k) {
   S.inv[k]--; save(); pop(W / 2, TOP + 40, CTR[k].name + '!', 20, CTR[k].c); tone(660, .25, 'sine', .1); dsheet(false); renderTray();
 }
 function aiDebuff(id) {          // a debuff lands on an AI flask: the PvE rival, or a bot hosted on this phone
-  const a = aiInit(AIC.a), d = DEB[id];
+  const a = aiInit(AIC.a), d = DEB[id]; a.mom = 0;
   if (d.dur) { a.fx[id] = time + d.dur; if (AIC.o) AIC.o.tdeb = time + d.dur; return }
   if (id === 'lead') a.junk.push(25);
   if (id === 'flood') for (let i = 0; i < 5; i++) a.junk.push(10);
@@ -1980,7 +2010,7 @@ function vsDebTick(dt) {
   if (vsFx('gust')) { vs.gT -= dt; if (vs.gT <= 0) { vs.gT = 8 + Math.random() * 4; const dir = Math.random() < .5 ? -1 : 1; pop(200, TOP + 40, dir < 0 ? 'Strong gust ←' : 'Strong gust →', 20, '#9fd0ff'); setTimeout(() => { if (state !== 'play' || !vsFx('gust')) return; for (const b of blobs) for (const p of b.pts) { p.vx += dir * 300; p.vy -= 50 } shake = 6; vib([30, 30]) }, 1200) } }
   if (vsFx('static')) for (const b of blobs) if (!b.kind && !b.mol && Math.random() < dt * 1.5) { const kx = (Math.random() - .5) * 420, ky = -Math.random() * 220; for (const p of b.pts) { p.vx += kx; p.vy += ky } }
   // free debuffs drop now and then, sooner for whoever is behind
-  vs.dropT -= dt * (vsBehind() ? 1.6 : 1);
+  vs.dropT -= dt * (vsBehind() ? 1.25 : 1);
   if (vs.dropT <= 0) {
     vs.dropT = 50 + Math.random() * 30; const held = Object.values(vs.dFree).reduce((q, n) => q + n, 0);
     if (!vs.easy && held < 2) { const id = aiPickDeb(false); vs.dFree[id] = (vs.dFree[id] || 0) + 1; pop(W / 2, TOP + 90, 'Free debuff · ' + DEB[id].name, 18, DEB[id].c); tone(880, .15, 'sine', .08); renderTray() }
@@ -2009,6 +2039,7 @@ $('dsheet').addEventListener('click', e => {
 function vsFxDraw() {            // what is on me right now, under the HUD
   const items = Object.keys(vs.fx).filter(k => vs.fx[k] > time).map(k => [DEB[k].name + ' ' + Math.ceil(vs.fx[k] - time) + 's', DEB[k].c]);
   if (vs.shield) items.push(['Lead jacket on', '#9aa0ab']); if (vs.swap > 0) items.push(['Ammo swap ×' + vs.swap, '#ff9fc0']);
+  if ((vs.mom || 0) > 1) items.push(['Momentum ×' + vs.mom, '#ff9f6b']); if (time < (vs.shock || 0)) items.push(['Strike ' + Math.ceil(vs.shock - time) + 's', '#b59cff']);
   if (!items.length) return;
   ctx.save(); ctx.font = '700 12px Fredoka,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let x = W / 2, y = TOP - 14; const ws = items.map(([t]) => ctx.measureText(t).width + 18), tot = ws.reduce((q, w) => q + w + 6, -6); x = W / 2 - tot / 2;
@@ -2162,10 +2193,11 @@ function aiClear(a) {                    // the AI cleared a stage: the same lad
   if (vs.sub === 'decay' || (wrap && vs.sub === 'fusion')) { a.list = vsLevelAt(a.stg, a.cyc).seed.map(s => s[0]); a.inert = [] }
   AIC.o.stg = a.clears; AIC.o.cyc = a.cyc;
   if (vs.kind === 'pve' && a === vs.ai) aiChat('theirs');
+  a.mom = Math.min(VS_MOMMAX, (a.mom || 0) + 1); if (AIC.strike) AIC.strike(a.mom);
 }
 const aiFx = (a, k) => !!(a.fx && a.fx[k] > time);
 const aiSlow = a => ['dark', 'smoke', 'gust', 'static', 'shaky'].some(k => aiFx(a, k));
-const aiCap = a => Math.max(4, Math.round(a.P.cap * (B - vsDangerAt(a.cyc, aiFx(a, 'low'))) / (B - DANGER0)));   // the AI's flask shrinks with the same red line
+const aiCap = a => Math.max(4, Math.round(a.P.cap * (B - vsDangerAt(a.cyc, aiFx(a, 'low'), aiFx(a, 'shock') ? a.shockN : 0)) / (B - DANGER0)));   // the AI's flask shrinks with the same red line
 function aiDebTick(a, dt) { aiInit(a); a.junk = a.junk.map(t => t - dt).filter(t => t > 0) }
 const aiProg = (a, best, g) => a.clears + Math.max(0, Math.min(1, (best - g.base) / Math.max(1, g.goal - g.base)));
 function vsProgMe() {
@@ -2176,7 +2208,7 @@ function vsProgMe() {
 const flaskValue = tiers => tiers.reduce((a, t) => a + 2 ** (t - vsSub().base), 0);   // fusion progress, like a score
 // The AI's hooks: PvE uses the defaults below; PvP bots get their own context (see the Arena).
 let AIC = { a: null, o: {}, easy: false, neutral: false, win() {}, atk() {}, brk() {}, over() {} };
-const pveCtx = () => ({ a: vs.ai, o: vs.opp, easy: !!vs.easy, neutral: false, win: () => vsFinish(false, 'goal'), atk: t => vsIncoming(t), brk: () => vsBreak(), over: () => vsFinish(true, 'overflow'), deb: id => vsHit(id) });
+const pveCtx = () => ({ a: vs.ai, o: vs.opp, easy: !!vs.easy, neutral: false, win: () => vsFinish(false, 'goal'), atk: t => vsIncoming(t), brk: () => vsBreak(), over: () => vsFinish(true, 'overflow'), deb: id => vsHit(id), strike: n => { if (!vs.easy) vsStruck(n) } });
 function aiPace(a, lead) {                                             // keep the race close, within limits
   if (AIC.neutral) return 1;
   const want = AIC.easy ? (lead > .85 ? 1.6 : 1.1) : lead > 1.4 ? 1.15 : lead > 1.15 ? 1.06 : lead < .65 ? .9 : lead < .85 ? .96 : 1;   // a nudge, not a leash
@@ -2364,7 +2396,7 @@ function vsChallenge(opts) {
 }
 function vsStart(kind, opts) {
   vs = Object.assign({ kind, sub: 'fusion', opp: { name: '', best: 0, fill: 0 }, done: false, t: 0, sendT: 1, sent: 0, mols: 0, stg: 0, cyc: 0, clears: 0, pend: 0, fx: {}, shield: false, swap: 0, dUsed: 0, dFree: {}, dCd: 0, dropT: 45 + Math.random() * 20, gT: 4 }, opts);
-  vs.opp.stg = 0; vs.opp.cyc = 0; S.deb = S.deb || {}; S.inv.clear = S.inv.clear || 0;
+  vs.opp.stg = 0; vs.opp.cyc = 0; vs.mom = 0; vs.shock = 0; S.deb = S.deb || {}; S.inv.clear = S.inv.clear || 0;
   vs.opp.best = vsEndless() ? 0 : vsSub().base;
   if (kind === 'pve') { vs.r = pveRating(); vs.ai = aiNew(); AIC = pveCtx(); vs.opp.name = vs.easy ? 'Sar' : 'Kiev'; vs.opp.rank = vs.easy ? 'Easy mode' : rivalName(vs.r) }
   start('vs');
@@ -2378,8 +2410,8 @@ function vsFinish(won, why, remote) {
   vs.done = true; state = won ? 'won' : 'vsover'; aim = false;
   const r = vs.kind === 'pve' ? (won ? Math.ceil((vs.easy ? VSREWARD.easy : pveReward(vs.r)) * PVE_COIN) : 0) : (won ? VSREWARD.pvp.win : VSREWARD.pvp.loss);
   let rn = '';
-  if (vs.kind === 'pve' && vs.easy) rn = won ? 'Easy mode win. Kiev\'s level is unchanged.' : 'Even Sar gets lucky sometimes!';
-  else if (vs.kind === 'pve') { const before = rivalName(S.pve.r); S.pve.r = Math.max(PVE_MIN, S.pve.r + (won ? PVE_WIN : -PVE_LOSS)); S.pve.n++; const after = rivalName(S.pve.r); rn = after !== before ? (won ? `Kiev is now a <b>${after}</b>. You're moving up!` : `Kiev is now a <b>${after}</b>.`) : (won ? 'Kiev will be a little sharper next time.' : 'Kiev will go a little easier next time.') }
+  if (vs.kind === 'pve' && vs.easy) rn = won ? 'Easy mode win!' : 'Even Sar gets lucky sometimes!';
+  else if (vs.kind === 'pve') { const before = rivalName(S.pve.r); S.pve.r = Math.max(PVE_MIN, S.pve.r + (won ? PVE_WIN : -PVE_LOSS)); S.pve.n++; const after = rivalName(S.pve.r); rn = after !== before ? (won ? `Kiev is now a <b>${after}</b>. You're moving up!` : `Kiev is now a <b>${after}</b>.`) : (won ? 'Nice win!' : 'Better luck next time.') }
   S.coins += r; S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
   if (vs.net) vs.net.leave();
   if (won) { tone(523, .2, 'triangle', .2); tone(659, .2, 'triangle', .2, .15); tone(784, .4, 'triangle', .2, .3); burst(200, 250, '#ffd36b', 80); vib([30, 40, 30, 40, 80]) }
@@ -2403,21 +2435,21 @@ const smRow = k => { const m = SMECH[k]; return nwRow(m[2], m[3], tr('sm_' + k +
 const mRow = k => { const m = MECH[k]; return nwRow(m[2], m[3], m[0], m[1]) };
 const puRow = k => { const p = SP[k]; return nwRow(p.c, p.g, p.name, p.desc) };
 const GUIDE = {
-  basics: ['Basics', () => ['how', 'danger', 'lives', 'coins', 'free', 'combo'].map(mRow).join('') + nwRow('#ffd36b', '×3', 'Make it again', 'Stellar and Decay stages ask for their goal several times. Each finished goal atom bursts out of the flask, and you build the next one from what is left.') + nwRow('#ffd36b', '★', 'Stars', 'One star for finishing, one for finishing with a quarter of the time left, and one for the bonus goal shown before the stage. The bonus goal changes every run.') + nwRow('#9fb3c8', '?', 'Surprises', 'About every half minute something happens: a lucky neutron, a gift, extra time, or a tremor, a gust, or clutter falling in.')],
+  basics: ['Basics', () => ['how', 'danger', 'lives', 'coins', 'free', 'combo'].map(mRow).join('') + nwRow('#ffd36b', '★', 'Stars', 'Stars come from finishing, from finishing quickly, and from the bonus goal shown before the stage.')],
   stellar: ['Stellar', () => ['stellar', 'shaky', 'iron'].map(smRow).join('') + SWORLDS.map((w, i) => nwRow(w.c, w.art, tr('w' + i), tr('wb' + i))).join('')],
   hazards: ['Debuffs & drops', () => ['flare', 'ray', 'swell', 'photo', 'neutron'].map(smRow).join('') + ['time', 'bomb', 'cat', 'tilt'].map(puRow).join('')],
   compound: ['Compound lab', () => ['bond', 'res', 'chambers', 'overflow', 'pile'].map(mRow).join('') + RECIPES.map(r => nwRow('#7ff3ff', '♪', r.f, '⚡ ' + (RES_E[r.id] || '?') + ' kJ/mol · hold ' + resHold(r) + ' s')).join('') + ['spark', 'fork'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
   decay: ['Decay lab', () => ['decay', 'dark', 'alpha', 'float', 'fizz', 'fission', 'neutrons', 'gust', 'heat', 'smoke', 'fleeting', 'calm', 'scarce', 'boom'].map(mRow).join('') + [42, 60, 83, 117].map(t => nwRow(EL[t][2], EL[t][0], EL[t][1], EL[t][3])).join('') + ['stab', 'jacket'].map(puRow).join('')],
   versus: ['PvP & PvE', () => Object.entries(SUBS).map(([k, s]) => nwRow(s.c, s.art, s.name, s.rule)).join('')
-    + nwRow('#ffd36b', '∞', 'Last team standing', 'Reach a goal and the next stage starts at once. After the last stage it cycles back, and the red line sits lower every cycle. After 3 minutes it also creeps down, faster after 6.')
+    + nwRow('#ffd36b', '∞', 'Last team standing', 'Reach a goal and the next stage starts at once. The last team with a flask under the red line wins.')
     + nwRow('#7d93ff', '2v2', 'Teams', 'A player whose flask overflows is out. A team loses when all of its players are out. In 1v1, the first overflow ends the match.')
     + nwRow('#4fd6a8', 'AI', 'PvE', 'Powerups work in PvE. No HP is used.') + nwRow('#ffd36b', '½', 'Coins', 'PvE pays half coins.')
     + nwRow('#ff5d8f', '⚔', 'PvP', 'No powerups, but debuffs work. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
-  debuffs: ['Debuffs', () => nwRow('#ff5d8f', '☄', 'Throwing', 'Tap Debuffs during a PvP or PvE match. Use up to 3 of your own per match, then wait 20 s between throws. A rival can be under only one timed debuff at a time. Free ones also drop during matches. Not in Easy mode.')
+  debuffs: ['Debuffs', () => nwRow('#ff5d8f', '☄', 'Throwing', 'Tap Debuffs during a PvP or PvE match. Use up to 3 of your own per match, then wait 20 s between throws. A rival can be under only one timed debuff at a time. Not in Easy mode.')
     + Object.keys(DEB).map(k => nwRow(DEB[k].c, DEB[k].g, DEB[k].name + (DEB[k].dur ? ' · ' + DEB[k].dur + ' s' : ''), DEB[k].desc)).join('')
     + Object.keys(CTR).map(k => nwRow(CTR[k].c, CTR[k].g, CTR[k].name, CTR[k].desc)).join('')],
   rating: ['Rating', () => nwRow('#7d93ff', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
-    + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 1:30 without a full match, lab bots fill the empty seats. Matches with bots count half.')
+    + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 45 s without a full match, lab bots fill the empty seats. Matches with bots count half.')
     + RIVALS.map(([r, n], i) => nwRow(['#9aa0ab', '#4fd6a8', '#7d93ff', '#e982ff', '#ffd36b'][i % 5], '★', n, r ? r + '+' : '')).join('')]
 };
 const gNew = sec => !(S.gseen || []).includes(sec);
@@ -2443,7 +2475,7 @@ const STAR_CLASSES = [[0, 'M', '#ff6b4a', '3,200'], [900, 'K', '#ffa552', '4,500
 const starClass = r => STAR_CLASSES.filter(c => r >= c[0]).pop();
 const sunBadge = (r, size) => { const c = starClass(r); return `<span class="sun ${size || ''}" style="--s:${c[2]}" aria-label="Rating ${r}"><b>${r}</b></span>` };
 GUIDE.rating[1] = () => nwRow('#ffd36b', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
-  + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 1:30 without a full match, lab bots fill the empty seats. Matches with bots count half.')
+  + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 45 s without a full match, lab bots fill the empty seats. Matches with bots count half.')
   + nwRow('#ff8f6b', '☀', 'Your star', 'Your rating glows like a star: the higher it is, the hotter the star. Real stars run from cool red M-type to blazing blue O-type.')
   + STAR_CLASSES.map(c => `<div class="nw"><span class="sun xs" style="--s:${c[2]}"><b>${c[1]}</b></span><div><b>${c[1]}-type · ${c[0] ? c[0] + '+' : 'start'}</b><small>${c[3]} K</small></div></div>`).join('');
 
@@ -2467,7 +2499,7 @@ GUIDE.rating[1] = () => nwRow('#ffd36b', '★', 'Your rating', 'Everyone starts 
 // not full after 15 s (25 s for Solo), lab bots take the empty seats at the humans' average rating, so a
 // match always starts. Bots run on the room host's phone.
 const FMTS = { 1: 'Solo', 2: '2v2', 3: '3v3' };
-const MMC = { win0: 100, grow: 5, winMax: 250, xWin: 5000, expandAt: 30, botsAt: 90, stale: 150, lobby: 12 };   // seconds; ratings
+const MMC = { win0: 100, grow: 5, winMax: 250, xWin: 5000, expandAt: 30, botsAt: 45, stale: 150, lobby: 12 };   // seconds; ratings
 const BOT_NAMES = ['Bot Nova', 'Bot Pip', 'Bot Argo', 'Bot Volt', 'Bot Quill', 'Bot Mira'];
 const mmrOf = sub => { S.pvp = S.pvp || {}; return S.pvp[sub] = Object.assign({ r: 1000, rd: 350, n: 0, w: 0, l: 0, at: 0 }, S.pvp[sub] || {}) };
 const rdNow = m => Math.min(350, Math.hypot(m.rd, m.at ? 25 * Math.sqrt(Math.max(0, (Date.now() - m.at) / 864e5)) : 0));
@@ -2576,7 +2608,7 @@ async function arenaHostTick() {
     // a player who expanded the search accepts any rating gap; otherwise the gap must fit both players' ranges
     const near = list.filter(x => x.u !== me && Math.abs(x.r - mine.r) <= Math.max(win(mine), win(x)))
       .sort((x, y) => Math.abs(x.r - mine.r) - Math.abs(y.r - mine.r));
-    if (near.length < need && waited < MMC.botsAt) return;           // after 1:30, lab bots take the empty seats
+    if (near.length < need && waited < MMC.botsAt) return;           // after 45 s, lab bots take the empty seats
     await arenaBuild([mine, ...near.slice(0, need)]);
   } catch (e) { } finally { a.busy = false }
 }
@@ -2650,7 +2682,7 @@ function arenaStart() {
   vsStart('pvp', { net, sub, n: a.n, team: mine, opp: { name: '', best: 0, fill: 0 } });
   for (const p of Object.values(a.mem)) if (p.bot) {
     const P = aiParams(p.r), b = { u: p.u, team: p.team, o: a.state[p.u], ai: vsEndless() ? { P, prog: 0, need: P.mol, parts: [], pace: 1 } : { P, list: vsLevel().seed.map(x => x[0]), inert: [], tShot: 1.6, pace: 1 } };
-    b.ctx = { a: b.ai, o: b.o, easy: false, neutral: true, win: () => arenaClaim(b.team, 'goal', b.u), atk: t => { const to = arenaTarget(b.team); if (to) arenaSendAtk(b.u, to, t) }, brk: () => { const to = arenaTarget(b.team); if (to) arenaSendBrk(b.u, to) }, over: () => arenaOut(b.u, 'overflow') };
+    b.ctx = { a: b.ai, o: b.o, easy: false, neutral: true, strike: n => { const tg = arenaAlive(b.team).sort((x, y) => (a.state[y.u].stg || 0) - (a.state[x.u].stg || 0))[0]; if (tg) arenaSendDeb(b.u, tg.u, 'strike', n) }, win: () => arenaClaim(b.team, 'goal', b.u), atk: t => { const to = arenaTarget(b.team); if (to) arenaSendAtk(b.u, to, t) }, brk: () => { const to = arenaTarget(b.team); if (to) arenaSendBrk(b.u, to) }, over: () => arenaOut(b.u, 'overflow') };
     a.bots.push(b);
   }
   a.offs.push(st.onAdd(`${R}/ev`, (k, e) => arenaEvent(e)));
@@ -2669,9 +2701,11 @@ function arenaSendAtk(from, to, t) { const a = arena; a.st.push(`rooms2/${a.room
 function arenaSendBrk(from, to) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, { u: from, k: 'brk', to }); arenaApplyBrk(to); if (from === a.me) vs.sent++ }
 function arenaApplyAtk(to, t) { if (to === arena.me) { vsIncoming(t); return } const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiReceive(t); AIC = k } }
 function arenaApplyBrk(to) { if (to === arena.me) { vsBreak(); return } const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiBreak(); AIC = k } }
-function arenaSendDeb(from, to, id) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, { u: from, k: 'deb', to, id }); arenaApplyDeb(to, id) }
-function arenaApplyDeb(to, id) {
-  const a = arena; if (!a || !DEB[id]) return;
+function arenaSendDeb(from, to, id, n) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, Object.assign({ u: from, k: 'deb', to, id }, n ? { n } : {})); arenaApplyDeb(to, id, n) }
+function arenaApplyDeb(to, id, n) {
+  const a = arena; if (!a) return;
+  if (id === 'strike') { if (to === a.me) { vsStruck(n || 1); return } const b = a.bots.find(x => x.u === to); if (b && a.isHost()) { const k = AIC; AIC = b.ctx; aiStrike(n || 1); AIC = k } return }
+  if (!DEB[id]) return;
   if (DEB[id].dur && a.state[to]) a.state[to].tdeb = time + DEB[id].dur;
   if (to === a.me) { vsHit(id); return }
   const b = a.bots.find(x => x.u === to); if (b && a.isHost()) { const k = AIC; AIC = b.ctx; aiDebuff(id); AIC = k }
@@ -2682,7 +2716,7 @@ function arenaEvent(e) {
   if (e.k === 'prog') { const s = a.state[e.u]; if (s) { s.best = e.best; s.fill = e.fill; s.stg = e.stg || 0; s.cyc = e.cyc || 0 } }
   else if (e.k === 'atk') { if (e.to === a.me) vsIncoming(e.t); else arenaApplyAtk(e.to, e.t) }
   else if (e.k === 'brk') { if (e.to === a.me) vsBreak(); else arenaApplyBrk(e.to) }
-  else if (e.k === 'deb') { arenaApplyDeb(e.to, e.id) }
+  else if (e.k === 'deb') { arenaApplyDeb(e.to, e.id, e.n) }
   else if (e.k === 'chat') { chatEvent(e) }
   else if (e.k === 'out') { arenaMarkOut(e.u) }
   arenaFocus();
