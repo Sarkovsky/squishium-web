@@ -221,6 +221,30 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chip b{color:var(--ink);font-weight:600}.chip.lockc{opacity:.35}.chip.got{background:#9be36a26;border-color:#9be36a88;color:var(--ink)}.chip.made{animation:made .7s}
 .fig{position:relative;flex:1;min-height:0;margin-top:4px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.chatbtn{position:absolute;right:16px;top:calc(var(--chatTop,150px));z-index:25;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#1d1030e6;font-size:18px}
+.chatbtn.hidden{display:none}
+.chatfeed{position:absolute;left:14px;right:64px;top:calc(var(--feedTop,150px));transform:translateY(-100%);justify-content:flex-end;z-index:24;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.chatfeed div{align-self:flex-start;max-width:100%;background:#1d1030e6;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:4px 9px;font:500 12px Fredoka,system-ui;color:#f6ecff;animation:cIn .2s;transition:opacity .6s}
+.chatfeed div b{font-weight:700;margin-right:5px}.chatfeed div i{font-style:normal;font-size:10px;margin-right:4px;opacity:.8}
+.chatfeed div.team{border-color:#9be36a88}.chatfeed div.me{border-color:#ff5d8f88}
+@keyframes cIn{from{transform:translateY(-6px);opacity:0}}
+.chatp .cq{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.chatp .cq button{border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:#f6ecff;font:500 12px Fredoka,system-ui;padding:7px 6px;text-align:left}
+.chatp .cq.spicy button{border-color:#ff5d8f55}
+.chatp form{display:flex;gap:6px;margin:0 0 6px}.chatp input{flex:1;min-width:0;border-radius:12px;border:1px solid var(--line);background:#0e0718;color:#f6ecff;padding:8px 10px;font:500 13px Fredoka,system-ui}
+.chatp form button{border:0;border-radius:12px;background:#ff5d8f;color:#fff;font:600 13px Fredoka,system-ui;padding:0 12px}
+.chatp .ctog{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.chatp .ctog button{border:0;background:transparent;color:var(--mute);font:600 11px Fredoka,system-ui;padding:3px 9px}.chatp .ctog button.on{background:#9be36a;color:#18240b}
+.dsheet{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;background:#1d1030f5;border:1px solid #ff5d8f66;border-radius:18px;padding:8px 10px 4px;box-shadow:0 10px 40px #000a}
+.dsheet.hidden{display:none}
+.dsheet h4{margin:2px 2px 6px;font:600 13px Fredoka,system-ui;color:#f6ecff;display:flex;align-items:center;gap:8px}
+.dsheet h4 span{flex:1;color:var(--mute);font-weight:500;font-size:12px}
+.dsheet .dx{border:0;background:#ffffff14;color:#f6ecff;border-radius:50%;width:28px;height:28px;font-size:14px}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.dgrid button{position:relative;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:#f6ecff;padding:6px 2px 4px;font:600 10px Fredoka,system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.dgrid button i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;color:#2a1235;background:var(--c)}
+.dgrid button small{color:var(--mute);font-size:9px}
+.dgrid button em{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;background:#ff5d8f;color:#fff;border-radius:8px;padding:0 5px}
+.dgrid button:disabled{opacity:.4}
 .tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
 .pu{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px}
 .pu i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Fredoka;font-style:normal;color:#2a1235}
@@ -242,6 +266,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     <div class="tilt hidden" id="tiltUI"><button id="tL" aria-label="Tilt left">◀</button><p>Tilt your phone<br>or tap a side</p><button id="tR" aria-label="Tilt right">▶</button></div></div>
   <div class="res hidden" id="res"></div>
   <div class="tray" id="tray"></div>
+  <div class="dsheet hidden" id="dsheet"></div>
+  <button class="chatbtn hidden" id="chatBtn" aria-label="Chat">💬</button>
+  <div class="chatfeed" id="chatFeed"></div>
+  <div class="dsheet chatp hidden" id="chatP"></div>
 </section>
 
 <style>
@@ -263,7 +291,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .item i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 13px Fredoka;font-style:normal;color:#2a1235}
 .item b{display:block}.item small{color:var(--mute);font-size:12px}
 .item .btn{padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
-.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}.tab{flex:none;padding:8px 11px;font-size:12px!important;border-radius:12px;border:1px solid var(--line);background:#ffffff08;font-size:13px;color:var(--mute);min-height:40px;white-space:nowrap}.tab.on{background:var(--gold);color:#3a2504;font-weight:700;border-color:transparent}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}.tab{flex:none;padding:8px 9px;font-size:12px!important;border-radius:12px;border:1px solid var(--line);background:#ffffff08;font-size:13px;color:var(--mute);min-height:40px;white-space:nowrap}.tab.on{background:var(--gold);color:#3a2504;font-weight:700;border-color:transparent}
 .sect{font-size:12px;color:var(--mute);margin:10px 2px 0;text-align:left}
 </style>
 <style>
@@ -392,7 +420,7 @@ DCHAIN.forEach(([Z,traits,glow,last],n)=>{const r=Z-1,calm=traits.includes('calm
     dark:traits.includes('dark')||traits.includes('smoke'),alpha:traits.includes('alpha'),life:(traits.includes('fleeting')?.55:1)*(traits.includes('calm')?1.8:1)*(Z>103?.85:1),seed:tcSeed.map(([t,x])=>[t+o,x])};
   if(last)DLV[id].dk={ec:.72,beta:.05};DIDS.push(id)});   // the final stage: no easy lucky beta decay into oganesson
 PMLV.traits=['dark'];PMLV.glow='#ff9fc0';ALV.traits=['alpha'];TESTLV.traits=[];
-const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the radioactive atom closest to decaying. It has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every radioactive atom in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
+const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the radioactive atom closest to decaying. It has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every radioactive atom in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},dbf:{name:'Debuffs',c:'#ff5d8f',g:'☄',r:0,desc:''},clear:{name:'Clear air',c:'#e6f7ff',g:'✧',r:0,desc:'Ends a Blackout or Smoke bomb at once.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
 const LVNAMES=['','Noble start','First metal','Stiff stuff','Boron bonfire','Carbon rush','Nitrogen knot','Oxygen challenge','Fluorine fury','Neon nights','Salt starter','Magnesium flare','Can do','Silicon valley','Phosphor glow','Sulfur springs','Pool party','Argon finale'];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LEVELS=[];for(let g=1;g<=17;g++){const base=Math.max(0,g-7),r=rng(g*7+3),n=Math.min(14,4+g),seed=[];
@@ -443,10 +471,10 @@ const CHC=['#7ff3ff','#ffd36b','#ff9fc0'],CH2=600,CH3=2000,CHAOS=6000;
 const STAGES=[0,250,700,1400,2400],STAGE_ATOMS=[['H','O'],['C'],['N'],['Na','Cl'],[]];
 
 // ---------- save ----------
-const blank=()=>({v:2,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0,fork:1},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:['classic','jelly'],flask:'classic',atom:'jelly'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
+const blank=()=>({v:2,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0,fork:1,clear:0},deb:{},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:['classic','jelly'],flask:'classic',atom:'jelly'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
 let S=blank(),dbDoc=null,saving=false,pend=false,devOffset=0;
 const now=()=>Date.now()+devOffset;
-try{const raw=localStorage.getItem('squishium-modes');if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+try{const raw=localStorage.getItem('squishium-modes');if(raw){S=Object.assign(blank(),JSON.parse(raw));S.inv=Object.assign(blank().inv,S.inv)}}catch(e){}
 S.inv=Object.assign(blank().inv,S.inv);S.pass=Object.assign(blank().pass,S.pass);S.cos=Object.assign(blank().cos,S.cos);S.ads=Object.assign(blank().ads,S.ads);applyTheme();
 // ---------- monitoring: error reports and coin-fraud checks (sent to Firebase: logs/err and logs/flag) ----------
 // Runs silently. Reports carry the anonymous player id, build version, platform and technical details only.
@@ -784,7 +812,7 @@ function detectLang() {
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) {}
   return LREG[LTZ[tz]] || 'en';
 }
-const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true, anyOct: false, vrange: 'low' }, S.set || {}));
+const prefs = () => (S.set = Object.assign({ lang: 'auto', vol: .8, sfx: true, vib: true, shake: true, anyOct: false, vrange: 'low', chat: 'on' }, S.set || {}));
 let LANG = 'en';
 function setLang() { const p = prefs(); LANG = p.lang !== 'auto' && LANGS[p.lang] ? p.lang : detectLang(); document.documentElement.lang = LANG; applyI18n(); if (typeof trAll === 'function') trAll() }
 const D = {
@@ -899,7 +927,7 @@ function openSettings() {
       </div>
     <div class="sset">${row(tr('s_music'), sw('music', musicOn))}
       ${row(tr('s_vol'), `<input type="range" min="0" max="100" value="${Math.round(p.vol * 100)}" data-vol="1" aria-label="${tr('s_vol')}">`)}
-      ${row(tr('s_sfx'), sw('sfx', p.sfx))}${row(tr('s_vib'), sw('vib', p.vib))}${row(tr('s_shake'), sw('shake', p.shake))}<div class="srow"><b>Voice range</b><span class="langs"><button class="lng${(p.vrange || 'low') === 'low' ? ' on' : ''}" data-set="vr:low">75–1,100 Hz</button><button class="lng${p.vrange === 'high' ? ' on' : ''}" data-set="vr:high">200–1,500 Hz</button></span></div>${row('Any octave counts', sw('anyOct', p.anyOct))}</div>
+      ${row(tr('s_sfx'), sw('sfx', p.sfx))}${row(tr('s_vib'), sw('vib', p.vib))}${row(tr('s_shake'), sw('shake', p.shake))}<div class="srow"><b>Match chat</b><span class="langs">${[['on','On'],['quick','Quick chat only'],['off','Off']].map(([k,n])=>`<button class="lng${(p.chat||'on')===k?' on':''}" data-set="ch:${k}">${n}</button>`).join('')}</span></div><div class="srow"><b>Voice range</b><span class="langs"><button class="lng${(p.vrange || 'low') === 'low' ? ' on' : ''}" data-set="vr:low">75–1,100 Hz</button><button class="lng${p.vrange === 'high' ? ' on' : ''}" data-set="vr:high">200–1,500 Hz</button></span></div>${row('Any octave counts', sw('anyOct', p.anyOct))}</div>
     <div class="sset">${row(tr('s_account'), `<button class="btn ghost" data-set="acct" style="padding:6px 14px">${acct.kind === 'guest' ? 'Guest' : (acct.user && acct.user.email) || acct.kind}</button>`)}</div>
     <p class="regen">${tr('s_version', appVer())}</p>
     <div class="row"><button class="btn" data-a="close">${tr('s_done')}</button></div>`);
@@ -908,6 +936,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]'); if (!b) return; const k = b.dataset.set, p = prefs();
   if (k.startsWith('lang:')) { p.lang = k.slice(5); setLang(); renderHome(); }
   else if (k.startsWith('vr:')) { p.vrange = k.slice(3) }
+  else if (k.startsWith('ch:')) { p.chat = k.slice(3) }
   else if (k === 'music') { musicToggle() }
   else if (k === 'acct') { closeModal(); acctModal(); return }
   else p[k] = !p[k];
@@ -1022,7 +1051,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='endpass'){S.pass.active=false;applyTheme();S.lives=Math.min(S.lives,MAXL);save();openShop('pass');return}
   if(a==='close')closeModal();else if(a==='map'){closeModal();toMap()}else if(a==='retry'){closeModal();brief(mode==='endless'?'endless':cur)}else if(a==='next'){closeModal();cur+1<LEVELS.length?brief(cur+1):toMap()}
   else if(a==='go'){const i=b.dataset.i;closeModal();start(i==='endless'||DLV[i]?i:+i)}
-  else if(a==='shop')openShop();else if(a.startsWith('buy:'))buy(a.slice(4));else if(a.startsWith('tab:'))openShop(a.slice(4));else if(a==='quit'){$('ov').classList.remove('on');modalDone=null;paused=false;accident('quit')}
+  else if(a==='shop')openShop();else if(a.startsWith('buy:'))buy(a.slice(4));else if(a.startsWith('buyd:'))buyD(a.slice(5));else if(a.startsWith('tab:'))openShop(a.slice(4));else if(a==='quit'){$('ov').classList.remove('on');modalDone=null;paused=false;accident('quit')}
   else if(a==='hour'){devOffset+=HOUR;regen();save();openShop()}else if(a==='reset'){S=blank();save();openShop()}else if(a==='unlock'){for(let i=0;i<LEVELS.length;i++)S.stars[i]=S.stars[i]||1;save();closeModal();renderMap()}});
 const orb=(c,g,cls='big')=>`<div class="${cls}" style="background:${c}">${g}</div>`;
 // pre-level briefing: everything new in this level is introduced here, before play starts
@@ -1124,7 +1153,7 @@ let shopTab='offers';
 const TABMAP={fusion:'packs',voyage:'packs',compound:'packs',decay:'packs',style:'pass'};
 function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen==='game')shopTab='packs';
   const wasPaused=paused;if(screen==='game')paused=true;
-  const tabs=[['offers','Offers'],['lives','HP'],['packs','Packs'],['coins','Coins'],['pass','Pass']];
+  const tabs=[['offers','Offers'],['lives','HP'],['packs','Packs'],['debuffs','Debuffs'],['coins','Coins'],['pass','Pass']];S.deb=S.deb||{};S.inv.clear=S.inv.clear||0;
   let body='';
   if(shopTab==='offers'){body=`<div class="sect">Special offers</div>`+(!S.starter&&offerLeft()>0?`<div class="item"><i style="background:var(--gold);color:#3a2504">★</i><div><b>Starter pack</b><small>${RM.starter.desc} Ends in ${fmtL(offerLeft())}.</small></div>${money('starter')}</div>`:'<p>The starter pack has been claimed or has expired.</p>')
     +`<div class="item"><i style="background:#9be36a">P</i><div><b>Monthly Pass</b><small>${RM.pass.desc}</small></div>${S.pass.active?'<span class="pill">Active</span>':money('pass')}</div>`}
@@ -1138,6 +1167,8 @@ function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen===
     +`<div class="sect">You have</div><p style="text-align:left">${ALLPU.map(k=>`${SP[k].name} ${S.inv[k]}`).join(' · ')}</p>`}
   if(shopTab==='coins'){body=`<div class="sect">Gold coins</div>`+['coins_100','coins_550','coins_1200','coins_2600'].map(k=>`<div class="item"><i style="background:#ffc93b;color:#3a2504">$</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
     +`<div class="sect">Free bonus</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Clear levels</b><small>12 to 20 coins for a first clear, 3 to 5 on replays.${ADS_ON?' Watch an ad after a win to double them.':''}</small></div><span></span></div>`}
+  if(shopTab==='debuffs'){const it=(k,d,n)=>`<div class="item"><i style="background:${d.c};color:#2a1235">${d.g}</i><div><b>${d.name}${d.dur?` <small>· ${d.dur} s</small>`:''}${n?` <small>· ×${n}</small>`:''}</b><small>${d.desc}</small></div><button class="btn gold" data-a="buyd:${k}" ${S.coins<d.price?'disabled':''}><span class="coin"></span> ${d.price}</button></div>`;
+    body=`<div class="sect">Thrown at rivals in PvP and PvE · up to 3 per match</div>`+Object.keys(DEB).map(k=>it(k,DEB[k],S.deb[k]||0)).join('')+`<div class="sect">Defence</div>`+Object.keys(CTR).map(k=>it(k,CTR[k],S.inv[k]||0)).join('')}
   if(shopTab==='pass')body=passHTML();
   modal(`<div class="kick">LAB SUPPLY SHOP</div><h2>Shop</h2><div class="bar" style="justify-content:center"><div class="pill"><div class="lives">${lifeHTML(S.lives)}</div></div><div class="pill"><span class="coin"></span>${S.coins}</div></div>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab${shopTab===k?' on':''}" data-a="tab:${k}">${n}</button>`).join('')}</div>
@@ -1145,6 +1176,7 @@ function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen===
   <div class="sect">Prototype test tools</div><div class="row" style="margin-top:4px"><button class="btn ghost" data-a="hour">Skip 1 hour</button><button class="btn ghost" data-a="unlock">Unlock all levels</button><button class="btn ghost" data-a="reset">Reset save</button></div></div>
   <div class="row"><button class="btn" data-a="close">Done</button></div>`,()=>{if(screen==='map')renderMap();if(screen==='home')renderHome();renderTray();paused=wasPaused&&screen==='game'?false:false})}
 const PUMODE={time:'fusion',cat:'fusion',core:'fusion',spark:'compound',stab:'decay',jacket:'decay',bomb:'all',tilt:'all'};
+function buyD(k){const d=DEB[k]||CTR[k];if(!d||S.coins<d.price)return;S.coins-=d.price;if(DEB[k])S.deb[k]=(S.deb[k]||0)+1;else S.inv[k]=(S.inv[k]||0)+1;save();toastAny(d.name+' added');openShop('debuffs')}
 function buy(k){const pk=PACKS.find(p=>p.id===k),price=k==='life'?30:k==='refill'?100:pk?pk.price:Infinity;if(S.coins<price)return;S.coins-=price;
   if(k==='life')S.lives=Math.min(maxL(),S.lives+1);else if(k==='refill')S.lives=maxL();else{for(const [pu,n] of Object.entries(pk.give)){S.inv[pu]+=n;if(!S.seen.includes('pu:'+pu))S.seen.push('pu:'+pu)}toastAny(pk.name+' added')}if(S.lives>=maxL())S.lifeAt=now();save();openShop();tickRegen()}
 
@@ -1230,15 +1262,15 @@ function pickTarget(ch,avoid){const pool=RECIPES.filter(r=>r.st<=stage&&recOK(r)
   let best=null,bs=-1e9;for(const r of pool){let sc2=Math.random()*1.6;for(const k in r.cnt)sc2+=Math.min(loose[k]||0,r.cnt[k]);if(r.id===avoid)sc2-=1.2;if(others.includes(r.id))sc2-=2;if(sc2>bs){bs=sc2;best=r}}return best}
 function layout(n){const old=chambers,w=(R-L)/n;chambers=[];for(let i=0;i<n;i++)chambers.push({x0:L+i*w,x1:L+(i+1)*w,target:null});for(const b of blobs){b.ch=Math.max(0,Math.min(n-1,Math.floor((b.cx-L)/w)))}
   bonds=bonds.filter(d=>d.a.ch===d.b.ch);for(let i=0;i<n;i++){chambers[i].target=(old[i]&&old[i].target)||pickTarget(i);relax(i)}renderBook()}
-function chamberWant(){return vs?1:score>=CH3?3:score>=CH2?2:1}
+function chamberWant(){return vs?[1,2,3][vs.stg]||1:score>=CH3?3:score>=CH2?2:1}
 function bottle(a,b){a.bt=b.bt=time;const r=a.r,pts=r.atoms.length**2*20;score+=pts;let cx=0,cy=0;for(const e of a.mem.concat(b.mem)){cx+=e.b.cx;cy+=e.b.cy}cx/=a.mem.length+b.mem.length;cy/=a.mem.length+b.mem.length;
   burst(cx,cy,'#ffd36b',50);rings.push({x:cx,y:cy,l:1,big:1});pop(cx,cy-30,'2 × '+r.f+' bottled!',22,'#ffd36b');pop(cx,cy-4,'+'+pts,18,'#ffd36b');tone(780,.2,'triangle',.18);tone(1170,.3,'sine',.14,.1);vib([30,30,60]);shake=6;heat+=pts}
-function endlessUpdate(dt){resTick(dt);if(!chaos){const lim=[10,14,20][chambers.length-1];for(const b of blobs){if(b.kind||b.mol||b.cl||b.fade){b.loose=0;continue}b.loose=(b.loose||0)+dt;if(b.loose>lim){b.fade=time}}
+function endlessUpdate(dt){resTick(dt);if(!chaos){const lim=([10,14,20][chambers.length-1]*(vs?Math.max(.6,1-.15*vs.cyc):1));for(const b of blobs){if(b.kind||b.mol||b.cl||b.fade){b.loose=0;continue}b.loose=(b.loose||0)+dt;if(b.loose>lim){b.fade=time}}
   for(const b of blobs.filter(b=>b.fade&&time-b.fade>.6)){burst(b.cx,b.cy,CEL[b.t][2],8);kill(b)}}
   for(const m of mols){if(m.auto&&!m.bt&&time>m.auto){m.bt=time;const pts=m.r.atoms.length**2*15;score+=pts;let cx=0,cy=0;for(const e of m.mem){cx+=e.b.cx;cy+=e.b.cy}cx/=m.mem.length;cy/=m.mem.length;pop(cx,cy-20,'Bottled! +'+pts,18,'#ffd36b');burst(cx,cy,'#ffd36b',24);tone(880,.15,'triangle',.12)}}
   for(const m of mols.slice()){if(m.bt&&time-m.bt>.9){for(const e of m.mem){burst(e.b.cx,e.b.cy,CEL[e.b.t][2],6)}kill(...m.mem.map(e=>e.b));mols=mols.filter(x=>x!==m)}}
   const ns=STAGES.filter(s=>score>=s).length-1;if(ns>stage){stage=ns;const na=STAGE_ATOMS[stage].filter(a=>atomOK(CI[a]));if(na.length)toast('New atoms arriving: '+na.map(a=>CEL[CI[a]][1]).join(' and ')+'. New recipes unlocked.');renderBook()}
-  if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){layout(n);toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}
+  if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){const up=n>chambers.length;layout(n);if(up){toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}}
 // ---------- Resonance (Compound lab, solo only): a finished molecule bonds only when you hit its frequency ----------
 // Each molecule has a target pitch. Any octave counts, so low and high voices both work. The band is ±10%
 // (about ±1.7 semitones), and the pitch must stay in it for half a second in total.
@@ -1335,12 +1367,13 @@ let darkC=null;
 function darkDecor(){                  // Promethium glow: the flask is dark except near glowing promethium and the launcher
   const cv=ctx.canvas;if(!darkC)darkC=document.createElement('canvas');if(darkC.width!==cv.width||darkC.height!==cv.height){darkC.width=cv.width;darkC.height=cv.height}
   const d=darkC.getContext('2d');d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,darkC.width,darkC.height);d.setTransform(ctx.getTransform());
-  const sm=hasT('smoke')&&!hasT('dark');d.globalCompositeOperation='source-over';d.fillStyle=sm?'rgba(70,66,80,.86)':'rgba(6,3,14,.92)';d.fillRect(L-6,TOP-14,R-L+12,B-TOP+22);d.globalCompositeOperation='destination-out';
+  const dk=vsFx('dark')||(lv&&lv.dark&&mode==='levels'&&!(hasT('smoke')&&!hasT('dark'))),sm=!dk;d.globalCompositeOperation='source-over';d.fillStyle=sm?'rgba(70,66,80,.86)':'rgba(6,3,14,.92)';d.fillRect(L-6,TOP-14,R-L+12,B-TOP+22);d.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=d.createRadialGradient(x,y,r*.25,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.beginPath();d.arc(x,y,r,0,6.283);d.fill()};
   for(const b of blobs)if(RADIO.has(b.t)&&!b.kind)hole(b.cx,b.cy,(sm?75:95)+12*Math.sin(time*3+b.cx));
+  if(vsFx('dark')||vsFx('smoke'))for(const b of blobs)if(b.kind||!RADIO.has(b.t))hole(b.cx,b.cy,b.r*b.s*(dk?.8:1.1)+6);
   hole(lx,TOP+30,85);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(darkC,0,0);ctx.restore();
-  if(!sm)for(const b of blobs)if(RADIO.has(b.t)&&!b.kind){const gc=lv.glow||'#ff9fc0';ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4);ctx.fillStyle=gc;ctx.shadowColor=gc;ctx.shadowBlur=30;ctx.beginPath();ctx.arc(b.cx,b.cy,b.r*b.s*.9,0,6.283);ctx.fill();ctx.restore()}
+  if(!sm)for(const b of blobs)if(RADIO.has(b.t)&&!b.kind){const gc=(lv&&lv.glow)||'#ff9fc0';ctx.save();ctx.globalAlpha=.35+.2*Math.sin(time*4);ctx.fillStyle=gc;ctx.shadowColor=gc;ctx.shadowBlur=30;ctx.beginPath();ctx.arc(b.cx,b.cy,b.r*b.s*.9,0,6.283);ctx.fill();ctx.restore()}
 }
 function trigger(S2,O){
   if((S2.kind==='cat'||S2.kind==='core'||S2.kind==='neutron')&&O&&mode==='levels'){const up=SP[S2.kind].up;let t=Math.min(EL.length-1,O.t+up);if(O.t<lv.goal)t=Math.min(t,lv.goal);kill(S2,O);ptFlash(O.t,'used');for(let k=O.t+1;k<t;k++)setTimeout(()=>ptFlash(k,'made'),(k-O.t)*140);
@@ -1355,7 +1388,7 @@ function trigger(S2,O){
     pop(S2.cx,S2.cy,'BOOM! '+n+' cleared',26,'#e2ccff');if(O)O.m=false;return}
   if(S2.kind==='time'){kill(S2);addTime(S2.cx,S2.cy);if(O)O.m=false;return}
   kill(S2);if(O)O.m=false}
-function setDecay(b){b.d0=time;b.decayAt=time+(9+Math.random()*5)*((lv&&lv.life)||1)}
+function setDecay(b){b.d0=time;b.decayAt=time+(9+Math.random()*5)*((lv&&lv.life)||1)*(vsFx('half')?.5:1)}
 const hasT=k=>!!(lv&&lv.traits&&lv.traits.includes(k));
 function traitTick(dt){
   for(const b of blobs){if(b.kind||!RADIO.has(b.t)){b.float=false;continue}
@@ -1504,7 +1537,7 @@ function stBrief(i) {
     <div class="row">${S.lives > 0 ? `<button class="btn" data-a="stgo:${i}">${tr('start')}</button>` : `<button class="btn gold" data-a="shop">${tr('out_lives')}</button>`}<button class="btn ghost" data-a="stmap">${tr('levels')}</button></div>`);
 }
 
-function deal(){shotN++;if(stellarOn())return stDeal();
+function deal(){shotN++;if(vs&&vs.swap>0&&state==='play'){vs.swap--;return vsJunkShot()}if(stellarOn())return stDeal();
   if(mode==='endless'&&!chaos){const avail=STAGE_ATOMS.slice(0,stage+1).flat().map(a=>CI[a]).filter(atomOK);if(Math.random()<[.78,.68,.58][chambers.length-1]){const ch=Math.floor(Math.random()*chambers.length),tg=chambers[ch].target;let best={};
       for(const id of new Set(blobs.filter(b=>b.ch===ch&&b.cl&&!b.mol).map(b=>b.cl))){const c=compOf(id);if(Object.values(c).reduce((a,b)=>a+b,0)>Object.values(best).reduce((a,b)=>a+b,0))best=c}
       const need=Object.keys(tg.cnt).flatMap(k=>Array(Math.max(0,tg.cnt[k]-(best[k]||0))).fill(+k));if(need.length)return {t:need[Math.floor(Math.random()*need.length)]}}
@@ -1518,12 +1551,13 @@ function deal(){shotN++;if(stellarOn())return stDeal();
 function load(){loaded=nextL;nextL=deal()}
 function power(){const ph=(hold*.85)%2;return ph<1?ph:2-ph}
 const chAt=x=>chaos||!chambers.length?0:Math.max(0,Math.min(chambers.length-1,Math.floor((x-L)/((R-L)/chambers.length))));
-function fire(){if(!loaded||state!=='play'||paused)return;const pw=power();let x=lx;const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
+function fire(){if(!loaded||state!=='play'||paused)return;const shk=vsFx('shaky'),pw=shk?Math.min(power(),.6):power();let x=lx+(shk?(Math.random()-.5)*56:0);const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
 
 // ---------- powerup tray ----------
-const trayKeys=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
-function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;const k=b.dataset.k;if(!S.inv[k]){openShop();return}usePU(k)});
+const trayKeys=()=>{const k=trayKeys0();return vs?[...k.filter(x=>x!=='time'),'dbf']:k};
+const trayKeys0=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
+function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=k==='dbf'?vsDTotal():S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',dbf:'Debuffs'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;const k=b.dataset.k;if(k==='dbf'){dsheet($('dsheet').classList.contains('hidden'));return}if(!S.inv[k]){openShop();return}usePU(k)});
 function usePU(k){if(k==='tilt'&&tilt)return;
   if(k==='fork'){if(time<res.forkUntil){toast('The tuning fork is already ringing');return}S.inv.fork--;if(!S.seen.includes('pu:fork'))S.seen.push('pu:fork');save();renderTray();res.forkUntil=time+90;pop(200,TOP+70,'Tuning fork: 90 s in tune',20,'#c9d3ff');tone(440,.6,'sine',.12);tone(880,.6,'sine',.06,.05);vib(20);resUI(true);return}if(k==='stab'||k==='jacket'){const tc=blobs.filter(b=>RADIO.has(b.t)&&!b.kind&&b.decayAt);if(!tc.length){toast('No radioactive atom in the flask yet. Save it for when one forms.');return}
     S.inv[k]--;if(!S.seen.includes('pu:'+k))S.seen.push('pu:'+k);save();renderTray();
@@ -1542,16 +1576,16 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
 function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
-  $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display=isVs&&vs.kind==='pvp'?'none':'';
+  $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load()}
-  else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc');if(lv.test){RADIO.clear();RADIO.add(lv.radio);traitTick.g=8}timeLeft=lv.time;resize();
+  else{cur=i;lv=DLV[i]?DLV[i]:isVs?vsLevel():isSt?SLEVELS[+i.slice(1)]:LEVELS[i];base=lv.base;DANGER=DANGER0;$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):DLV[i]?'Decay lab · '+lv.name:isSt?'Stellar '+(lv.n+1)+' · '+lv.name:(i+1)+'. '+lv.name;$('pt').classList.toggle('hidden',!!lv.test||isVs||!!(lv.stellar&&lv.goal>17));$('pt5').classList.toggle('hidden',!lv.test||lv.id!=='tc'||isVs);if(lv.test){RADIO.clear();RADIO.add(lv.radio);traitTick.g=8}timeLeft=lv.time;resize();
     lv.seed.forEach(([t,x],k)=>blobs.push(mkBlob(t,W/2+(x-W/2)*(R-L)/(R_WIDE-L_WIDE),385-Math.floor(k/6)*48,0,0,1)));state='settle';for(let k=0;k<480;k++)step(HSTEP);for(const b of blobs){b.age=1;b.pre=true}
     sparks=[];pops=[];rings=[];heat=0;fusions=0;recent=[];score=0;shake=0;state='play';res.q=[];res.hold=0;res.forkUntil=0;if(mode==='endless'&&!vs&&prefs().mic&&!res.an)resMic(true);if(lv.stellar)stReset();
     cells.forEach((c,k)=>{c.classList.toggle('goal',k===lv.goal);c.classList.toggle('far',k<base||k>lv.goal)});cells5.forEach((c,k)=>c.classList.toggle('goal',k+36===lv.goal));ptUpdate(true);
     nextL=lv.stellar?{t:0}:{t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
   renderTray();tickRegen()}
-function toMap(){state='idle';paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();resStop();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
-function win(){if(state!=='play')return;if(lv&&lv.vs){vsFinish(true,'goal');return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!dStars(lv.id):!S.stars[cur],coins=first?8+4*st:2+st;
+function toMap(){state='idle';dsheet(false);setTimeout(chatUI,0);paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();resStop();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
+function win(){if(state!=='play')return;if(lv&&lv.vs){if(vs)vs.pend=1;return}state='won';const st=timeLeft>lv.time*.45?3:timeLeft>lv.time*.2?2:1,first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!dStars(lv.id):!S.stars[cur],coins=first?8+4*st:2+st;
   if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test){S.dstars=S.dstars||{};S.dstars[lv.id]=Math.max(dStars(lv.id),st);if(lv.id==='tc')S.tstars=Math.max(S.tstars||0,st)}else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
   setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?tr('complete',lv.n+1):(lv.test?'DECAY LAB · '+lv.name.toUpperCase():'LEVEL '+(cur+1))+' COMPLETE'}</div>${orb(el[2],el[0])}<h2>${tr('synth',elN(lv.goal))}</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${tr('left',Math.ceil(timeLeft),fusions)}</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' '+tr('replay')}</div><div class="row">${adBtn('double','double coins')}</div>
     <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">${tr('next',elN(SLEVELS[lv.n+1].goal))}</button>`:'<button class="btn" data-a="retry">'+tr('play_again')+'</button>'):lv.test?(()=>{const n=DSTAGES[DSTAGES.findIndex(d=>d.id===lv.id)+1];return n?`<button class="btn" data-a="dstage:${n.id}">Next: ${n.name}</button>`:'<button class="btn" data-a="retry">Play again</button>'})():`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
@@ -1600,8 +1634,8 @@ function decor(t,kind,cx,cy,r,spin){ctx.fillStyle='rgba(255,255,255,.55)';ctx.be
   const Z=Math.min(t+1,12),orr=r*.74;ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<Z;i++){const a=time*(1.6-t*.05)+spin+i*6.283/Z;ctx.beginPath();ctx.arc(cx+Math.cos(a)*orr,cy+Math.sin(a)*orr*.82,Math.max(1.6,r*.05),0,6.28);ctx.fill()}
   ctx.fillStyle=S.cos.atom==='neon'?'#fff':'#2a1235';ctx.font=`700 ${Math.max(10,r*.62)}px Fredoka,system-ui`;ctx.fillText(EL[t][0],cx,cy+r*.03)}
 function drawBlob(b){const P=b.pts,n=P.length;ctx.beginPath();ctx.moveTo((P[n-1].x+P[0].x)/2,(P[n-1].y+P[0].y)/2);for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];ctx.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2)}ctx.closePath();
-  let a=b.mol&&b.mol.bt?Math.max(0,1-(time-b.mol.bt-.3)/.6):1;if(b.fade)a=Math.max(0,1-(time-b.fade)/.6);else if(mode==='endless'&&!chaos&&b.loose>([10,14,20][chambers.length-1]-3))a=.45+.4*Math.abs(Math.sin(time*6));ctx.globalAlpha=a;
-  if(b.kind){ctx.save();ctx.shadowColor=SP[b.kind].c;ctx.shadowBlur=14;fillGrad(col(b.t,b.kind),b.cx,b.cy,b.r*b.s);ctx.restore()}else fillGrad(col(b.t,b.kind),b.cx,b.cy,b.r*b.s);
+  let a=b.mol&&b.mol.bt?Math.max(0,1-(time-b.mol.bt-.3)/.6):1;if(b.fade)a=Math.max(0,1-(time-b.fade)/.6);else if(mode==='endless'&&!chaos&&b.loose>(([10,14,20][chambers.length-1]*(vs?Math.max(.6,1-.15*vs.cyc):1))-3))a=.45+.4*Math.abs(Math.sin(time*6));ctx.globalAlpha=a;
+  if(b.kind){ctx.save();ctx.shadowColor=SP[b.kind].c;ctx.shadowBlur=14;fillGrad(b.lc||col(b.t,b.kind),b.cx,b.cy,b.r*b.s);ctx.restore()}else fillGrad(b.lc||col(b.t,b.kind),b.cx,b.cy,b.r*b.s);
   if(state==='accident'&&acc0.type==='fire'){ctx.fillStyle=`rgba(20,8,6,${Math.min(.6,(time-acc0.t0)*.4)})`;ctx.fill()}
   if(mode==='levels'&&RADIO.has(b.t)&&!b.kind&&b.decayAt){const frac=Math.max(0,Math.min(1,(b.decayAt-time)/(b.decayAt-b.d0))),rr=b.r*b.s,pl=.5+.5*Math.sin(time*(6+(1-frac)*20));
     ctx.save();ctx.globalAlpha=a*(.25+pl*.35);ctx.fillStyle='#c6ff3a';ctx.beginPath();ctx.arc(b.cx,b.cy,rr*1.25,0,6.28);ctx.fill();ctx.restore();
@@ -1609,7 +1643,7 @@ function drawBlob(b){const P=b.pts,n=P.length;ctx.beginPath();ctx.moveTo((P[n-1]
     ctx.fillStyle='#eaffb0';ctx.font='700 12px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.ceil(b.decayAt-time)+'s',b.cx,b.cy+rr+16);
     if(b.jUntil>time){ctx.strokeStyle='#9aa0ab';ctx.lineWidth=6;ctx.setLineDash([10,5]);ctx.beginPath();ctx.arc(b.cx,b.cy,rr+13,0,6.28);ctx.stroke();ctx.setLineDash([])}
     if(time-(b.stabT||-9)<1.5){ctx.strokeStyle='#8ff7d1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.cx,b.cy,rr+18+(time-b.stabT)*20,0,6.28);ctx.stroke()}}
-  decor(b.t,b.kind,b.cx,b.cy,b.r*b.s,b.spin);
+  if(b.lbl){ctx.fillStyle='#2a1235';ctx.font=`700 ${Math.round(b.r*b.s*.7)}px Fredoka,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.lbl,b.cx,b.cy+1)}else decor(b.t,b.kind,b.cx,b.cy,b.r*b.s,b.spin);
   if(b.inert>time){const rr=b.r*b.s,f=(b.inert-time)/VS_INERT;ctx.globalAlpha=.85;ctx.strokeStyle='#ff5d8f';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(b.cx,b.cy,rr+5,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke();ctx.setLineDash([])}
   ctx.globalAlpha=1}
 function icon(t,k,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,6.28);fillGrad(col(t,k),x,y,r);decor(t,k,x,y,r,0)}
@@ -1637,7 +1671,7 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
   for(const g of rings){ctx.strokeStyle=`rgba(255,240,200,${g.l})`;ctx.lineWidth=4*g.l;ctx.beginPath();ctx.arc(g.x,g.y,(1-g.l)*(g.big?150:90)+10,0,6.28);ctx.stroke()}
   for(const m of mols){const a=m.bt?Math.max(0,1-(time-m.bt-.3)/.6):1;for(const [i,j] of m.r.bonds){const A=m.mem[i],Bb=m.mem[j];if(A&&Bb)stick(A.b,Bb.b,a)}}
   for(const bd of bonds)spring(bd.a,bd.b);
-  for(const b of blobs){drawBlob(b);if(lv&&lv.stellar)stDecor(b)}if(mode==='endless')resDecor();if(lv&&lv.dark&&mode==='levels')darkDecor();
+  for(const b of blobs){drawBlob(b);if(lv&&lv.stellar)stDecor(b)}if(mode==='endless')resDecor();if((lv&&lv.dark&&mode==='levels')||vsFx('dark')||vsFx('smoke'))darkDecor();if(vs&&!vs.done)vsFxDraw();
   for(const s of shards){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillStyle='rgba(220,235,255,.55)';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-s.s);ctx.lineTo(s.s*s.d,s.s*.6);ctx.lineTo(-s.s*.7,s.s*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
   ctx.restore();
   if(ac&&ac.type==='fire'){for(let i=0;i<70;i++){const k=(i*37%70)/70,ph=(time*1.6+k)%1,x=L+k*(R-L)+Math.sin(time*7+i)*10,y=B-ph*(B-TOP+160)*Math.min(1,ae*1.5),s=(1-ph)*30*Math.min(1,ae*2);ctx.fillStyle=`rgba(255,${120+ph*120|0},40,${(1-ph)*.8})`;ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.quadraticCurveTo(x,y-s*2,x+s*.5,y);ctx.fill()}
@@ -1654,11 +1688,11 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
   if(ac&&ae<.25){ctx.fillStyle=`rgba(255,${ac.type==='fume'?255:220},${ac.type==='fume'?150:180},${.7*(1-ae/.25)})`;ctx.fillRect(-50,-50,W+100,H+100)}
   // HUD, laid out on the wide frame so it keeps its place when the flask is narrow
   {const L=L_WIDE,R=R_WIDE;ctx.beginPath();ctx.roundRect(L-8,4,140,40,14);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.textAlign='left';
-  if(mode==='endless'){ctx.fillStyle='#f6ecff';ctx.font='700 20px JetBrains Mono,monospace';ctx.fillText(score,L+4,20);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(molN+' molecules · best '+Math.max(S.best,score),L+4,36);
+  if(mode==='endless'){ctx.fillStyle='#f6ecff';ctx.font='700 20px JetBrains Mono,monospace';ctx.fillText(score,L+4,20);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(vs?vsStageTxt()+' · '+(vs.mols%VS_PER)+'/'+VS_PER:molN+' molecules · best '+Math.max(S.best,score),L+4,36);
     const nxt=STAGES[stage+1];ctx.textAlign='center';ctx.font='600 12px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText(nxt?'new atoms at '+nxt:'all atoms in play',236,18);ctx.beginPath();ctx.roundRect(180,30,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();if(nxt){ctx.beginPath();ctx.roundRect(180,30,112*Math.min(1,(score-STAGES[stage])/(nxt-STAGES[stage])),5,3);ctx.fillStyle='#9be36a';ctx.fill()}}
-  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';const gl=lv.vs?tr('race',elN(lv.goal)):tr('make',elN(lv.goal)),gw=ctx.measureText(gl).width;if(gw>96)ctx.font=`700 ${Math.max(9,Math.floor(15*96/gw))}px Fredoka,system-ui`;ctx.fillText(gl,L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText('score '+score,L+34,34);
+  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';const gl=tr('make',elN(lv.goal)),gw=ctx.measureText(gl).width;if(gw>96)ctx.font=`700 ${Math.max(9,Math.floor(15*96/gw))}px Fredoka,system-ui`;ctx.fillText(gl,L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(lv.vs&&vs?vsStageTxt():'score '+score,L+34,34);
     const tl=lv.vs?(vs?vs.t:0):Math.max(0,timeLeft),low=!lv.vs&&tl<10,fl=time-tFlash<1.2;ctx.textAlign='center';ctx.font=`700 ${fl?30:26}px JetBrains Mono,monospace`;ctx.fillStyle=fl?'#7ff3ff':low?'#ff5d8f':'#f6ecff';if(fl){ctx.font='700 16px Fredoka,system-ui';ctx.fillText('+8',300,22-(time-tFlash)*14);ctx.font='700 30px JetBrains Mono,monospace'}ctx.fillText(Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),236,22);
-    if(!lv.vs){ctx.beginPath();ctx.roundRect(180,40,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(180,40,112*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('race time',236,40)}}
+    if(!lv.vs){ctx.beginPath();ctx.roundRect(180,40,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(180,40,112*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('match time',236,40)}}
   ctx.textAlign='right';ctx.fillStyle='#b9a3cf';ctx.font='500 12px Fredoka,system-ui';ctx.fillText('next',R-30,24);if(nextL)icon(nextL.t,nextL.kind,R-12,24,nextL.kind?12:Math.min(14,rad(nextL.t)*.6))}}
 function update(dt){time+=dt;if(state==='vsout')vsTick(dt);shake*=.88;if(S.set&&S.set.shake===false)shake=0;if(shake<.2)shake=0;if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
   if(state==='play'){vsTick(dt);stTick(dt);if(mode==='levels'&&!(lv&&lv.vs)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!revived&&adsLeft()>0){revived=true;reviveOffer()}else accident('time')}}cool-=dt;if(!loaded&&cool<=0)load();if(aim)hold+=dt;
@@ -1689,16 +1723,19 @@ document.addEventListener('click',()=>{try{actx=actx||new (window.AudioContext||
 //  - Decay Lab: the same race to ruthenium through unstable technetium, with atoms decaying on both sides.
 //  - Endless: first to finish 5 molecules. Each molecule you finish breaks the rival's half-built molecule apart.
 // Overflowing your flask, or leaving, loses the match. Versus matches never cost HP.
-const VS_INERT = 6;                     // seconds an incoming atom stays inert
+const VS_INERT = 6, VS_ATK_CD = 5;   // seconds between one player's attacks
+const aiAtk = t => { const a = AIC.a; if (time < (a.atkCd || 0)) return; a.atkCd = time + VS_ATK_CD; AIC.atk(t) };
+const aiOver = (a, bad, dt) => { a.overT = bad ? (a.overT || 0) + dt : 0; if (a.overT > 4) AIC.over() };   // the same 4 s grace a player gets
+//                     // seconds an incoming atom stays inert
 const PVE_COIN = .5;                     // PvE pays half the coins of the other modes
 const VS_MOLS = 5;                      // molecules to win an Endless race (measured: about 20 s of steady play)
 const SUBS = {
   fusion:  { name: 'Stellar',   c: '#ffd36b', art: '☀', goal: 13, base: 0, stellar: true, open: () => true, need: '',
-             rule: 'First to make silicon wins, fusing the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Every fusion that forms carbon or heavier drops a lithium or boron into your rival\'s flask, unable to fuse for 6 seconds.' },
+             rule: 'Fuse the way stars do, stage after stage, from carbon up to iron. Then it starts again, harder. Every fusion that forms carbon or heavier drops a lithium or boron into a rival\'s flask, unable to fuse for 6 seconds.' },
   decay:   { name: 'Decay Lab', c: '#c6ff3a', art: 'Tc', goal: 43, base: 36, open: k => k === 'pve' || BETA || cleared(16), need: 'Make argon in Stellar Voyage (level 11) to open.',
-             rule: 'First to make ruthenium wins, by fusing through unstable technetium while atoms decay on both sides. What you form lands in your rival\'s flask, inert for 6 seconds.' },
+             rule: 'Climb the Decay lab chain, a new unstable element every stage, from technetium to oganesson. What you form lands in a rival\'s flask, inert for 6 seconds.' },
   endless: { name: 'Endless',   c: '#9be36a', art: 'H₂O', mols: VS_MOLS, open: k => k === 'pve' || BETA || cleared(6), need: 'Make oxygen in Stellar Voyage (level 6) to open.',
-             rule: 'First to finish 5 molecules wins. Every molecule you finish breaks your rival\'s half-built molecule back into atoms.' }
+             rule: 'Every 4 molecules opens another chamber, up to 3. Then it starts again, harder. Every molecule you finish breaks a rival\'s half-built molecule back into atoms.' }
 };
 const vsSub = () => SUBS[(vs && vs.sub) || 'fusion'];
 const vsEndless = () => !!vs && vs.sub === 'endless';
@@ -1713,26 +1750,276 @@ const rivalName = r => RIVALS.filter(x => r >= x[0]).pop()[1];
 const pveRating = () => { S.pve = S.pve || { r: PVE_START, n: 0 }; return S.pve.r };
 const pveReward = r => Math.max(6, Math.min(20, 8 + Math.round((r - 850) / 50)));
 const rivalK = r => Math.max(0, Math.min(1, (r - 600) / 1000));  // 0 at 600, 1 at 1600
-function aiParams(r) { const k = rivalK(r); return { shot: 2.3 - 1.2 * k, skill: .5 + .4 * k, cap: 19, mol: 5.4 - 2.4 * k } }   // a human shoots roughly every 1 to 2 seconds
+function aiParams(r) { const k = rivalK(r); return { shot: 2.3 - 1.2 * k, skill: .5 + .4 * k, cap: 24, mol: 5.4 - 2.4 * k } }   // a human shoots roughly every 1 to 2 seconds
 const VSREWARD = { pvp: { win: 15, loss: 3 }, easy: 4 };
 // Easy mode: Sar, a relaxed rival for when you just want a win. Slow, clumsy, never races ahead, and it doesn't change Kiev's level.
-const EASY_AI = { shot: 2.5, skill: .45, cap: 17, mol: 8 };
+const EASY_AI = { shot: 2.5, skill: .45, cap: 22, mol: 8 };
 let vs = null;   // { kind:'pve'|'pvp', sub, easy, opp:{name,rank,best,fill,snap}, net, done, t, sendT, sent, mols, ai }
 
-function vsLevel() {
+// Survival: reaching a goal starts the next stage at once; after the last stage the ladder cycles back, harder.
+// The match ends only when a whole team has overflowed (in 1v1, when one player does).
+const VS_ST = [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25];   // Stellar goals: carbon, oxygen ... iron
+const VS_PER = 4;                                          // Compound: molecules per stage
+const vsLadder = () => vs.sub === 'decay' ? DIDS : vs.sub === 'endless' ? [1, 2, 3] : VS_ST;
+function vsLevelAt(stg, cyc) {
   if (vs && vs.sub === 'decay') {
-    // the technetium test level (goal: ruthenium, through unstable technetium), from a lighter flask (nothing heavier than strontium) so the race lasts
-    return Object.assign({}, TESTLV, { test: false, name: 'Race to Technetium', time: Infinity, free: 4, pool: vs.kind === 'pve' ? ['cat', 'stab'] : [], vs: true, seed: TESTLV.seed.map(([t, x]) => [Math.min(t, 38), x]) });
+    // a Decay lab stage, from a lighter flask (nothing more than two steps above base) so the stage lasts
+    const l = DLV[DIDS[stg]];
+    return Object.assign({}, l, { test: true, time: Infinity, free: l.free === 0 ? 0 : 4, pool: vs.kind === 'pve' ? ['cat', 'stab'] : [], vs: true, life: (l.life || 1) * Math.max(.6, 1 - .12 * cyc), seed: l.seed.map(([t, x]) => [Math.min(t, l.base + 2), x]) });
   }
-  // Stellar race: same rules as the Stellar Voyage, dealt from the Sun's mix (H and He), no debuffs
-  return Object.assign({}, SLEVELS[4], { name: 'Race to ' + EL[SUBS.fusion.goal][1], goal: SUBS.fusion.goal, n: -1, time: Infinity, mech: [], deb: {}, vs: true, mix: { 0: .45, 1: .55 }, drop: .04, drops: ['neutron', 'bomb'], assist: .15, seed: [[0, 110], [1, 290]] });
+  // Stellar: same rules as the Stellar Voyage, dealt from the Sun's mix (H and He), no debuffs
+  const g = VS_ST[stg], deb = {}, hz = [['flare', 14], ['ray', 15], ['photo', 15]].sort(() => Math.random() - .5).slice(0, Math.min(3, cyc));
+  for (const [k, v] of hz) deb[k] = v - Math.min(3, cyc);
+  return Object.assign({}, SLEVELS[4], { name: 'Make ' + EL[g][1], goal: g, n: -1, time: Infinity, mech: [], deb, vs: true, mix: { 0: .45, 1: .55 }, drop: .04, drops: ['neutron', 'bomb'], assist: .15, seed: [[0, 110], [1, 290]] });
 }
+const vsLevel = () => vsLevelAt(vs ? vs.stg || 0 : 0, vs ? vs.cyc || 0 : 0);
+const vsStageTxt = () => 'Stage ' + (vs.stg + 1) + (vs.cyc ? ' · Cycle ' + (vs.cyc + 1) : '');
+// the red line drops a little each cycle, and after 4 minutes it creeps down slowly, so every match ends
+const vsCreep = t => t < 180 ? 0 : t < 360 ? (t - 180) / 60 * 10 : 30 + (t - 360) / 60 * 25;   // from 3 minutes, faster after 6
+const vsDangerAt = (cyc, low) => Math.min(B - 70, DANGER0 + 20 * Math.min(3, cyc) + vsCreep(vs.t) + (low ? 40 : 0));
+const vsDanger = () => vsDangerAt(vs.cyc, vsFx('low'));
+function vsClear() {                       // I cleared a stage
+  if (!vs || vs.done || state !== 'play') return;
+  const n = vsLadder().length; vs.clears++; vs.stg++; let wrap = false;
+  if (vs.stg >= n) { vs.stg = 0; vs.cyc++; wrap = true }
+  tone(523, .15, 'triangle', .15); tone(784, .25, 'triangle', .15, .12); vib([20, 30, 40]);
+  const msg = wrap ? 'Cycle ' + (vs.cyc + 1) + ' · The red line drops' : 'Stage ' + (vs.stg + 1);
+  if (mode !== 'endless') {
+    for (const b of blobs.slice()) if (!b.kind && !b.lbl && b.t >= lv.goal) { burst(b.cx, b.cy, EL[b.t][2], 40); kill(b); score += 50 }
+    if (vs.sub === 'decay' || wrap) vsReseed(); else { lv.goal = VS_ST[vs.stg]; lv.name = 'Make ' + EL[lv.goal][1] }
+  }
+  pop(W / 2, TOP + 70, msg, 24, '#ffd36b'); rings.push({ x: W / 2, y: TOP + 70, l: 1 });
+  vsBar();
+}
+function vsReseed() {                      // a fresh flask for the next Decay stage, or a new Stellar cycle
+  for (const b of blobs) if (!b.kind) burst(b.cx, b.cy, col(b.t), 5);
+  blobs = []; bonds = []; merges = []; fx = [];
+  lv = vsLevel(); base = lv.base; if (lv.test) { RADIO.clear(); RADIO.add(lv.radio); traitTick.g = 8 }
+  if (lv.stellar) stReset();
+  lv.seed.forEach(([t, x], k) => blobs.push(mkBlob(t, W / 2 + (x - W / 2) * (R - L) / (R_WIDE - L_WIDE), 385 - Math.floor(k / 6) * 48, 0, 0, 1)));
+  state = 'settle'; for (let k = 0; k < 480; k++) step(HSTEP); for (const b of blobs) { b.age = 1; b.pre = true } state = 'play';
+  nextL = lv.stellar ? { t: 0 } : { t: exposed().filter(b => b.t < lv.goal - 1).sort((a, b) => b.t - a.t)[0]?.t ?? base }; loaded = null; load();
+  if (lv.test) pop(W / 2, TOP + 110, lv.name, 18, lv.glow || '#c6ff3a');
+}
+
+// ---- debuffs: thrown at a rival during PvP and PvE ----
+const DEB = {
+  lead:   { name: 'Lead drop', g: 'Pb', c: '#9aa0ab', price: 35, desc: 'A big lead atom lands in a rival\'s flask. It can\'t fuse, and it dissolves after 25 seconds.' },
+  flood:  { name: 'Helium flood', g: 'He', c: '#ffd1a6', price: 35, desc: '5 helium bubbles pour into a rival\'s flask and crowd it for 10 seconds.' },
+  quake:  { name: 'Quake', g: '≋', c: '#c9a6ff', price: 45, desc: 'One hard shake scatters a rival\'s flask and breaks their biggest half-built molecule.' },
+  pulse:  { name: 'Decay pulse', g: '↓', c: '#c6ff3a', price: 50, desc: 'Knocks a rival back: their 3 heaviest atoms drop one element, or every half-built molecule falls apart.' },
+  swap:   { name: 'Ammo swap', g: '?', c: '#ff9fc0', price: 40, desc: 'A rival\'s next 3 shots become random, mostly useless atoms.' },
+  dark:   { name: 'Blackout', g: '●', c: '#8d7bb0', price: 70, dur: 60, desc: 'A rival\'s lab goes dark. Only their atoms\' faint glow and their aim give light.' },
+  smoke:  { name: 'Smoke bomb', g: '☁', c: '#b9b4c4', price: 60, dur: 60, desc: 'Grey haze hides most of a rival\'s flask.' },
+  gust:   { name: 'Wind tunnel', g: '⇶', c: '#9fd0ff', price: 75, dur: 90, desc: 'Gusts shove a rival\'s flask sideways every 10 seconds or so.' },
+  static: { name: 'Static', g: 'ϟ', c: '#fff36b', price: 65, dur: 60, desc: 'A rival\'s atoms jitter and hop, so they are hard to hit.' },
+  shaky:  { name: 'Shaky hands', g: '〰', c: '#ffb36b', price: 70, dur: 90, desc: 'A rival\'s aim wobbles and their shot power is capped.' },
+  half:   { name: 'Half-life', g: '½', c: '#8ff7d1', price: 80, dur: 90, only: 'decay', desc: 'Decay only. A rival\'s unstable atoms decay twice as fast.' },
+  low:    { name: 'Low ceiling', g: '▼', c: '#ff5d5d', price: 100, dur: 60, desc: 'A rival\'s red danger line drops lower.' }
+};
+const CTR = {
+  jacket: { name: 'Lead jacket', g: 'Pb', c: '#9aa0ab', price: 40, desc: 'In a match, it blocks the next debuff thrown at you.' },
+  stab:   { name: 'Isotope stabilizer', g: 'S', c: '#8ff7d1', price: 40, desc: 'In a match, it ends the timed debuff on you.' },
+  clear:  { name: 'Clear air', g: '✧', c: '#e6f7ff', price: 30, desc: 'Ends a Blackout or Smoke bomb at once.' }
+};
+const VS_DMAX = 3, VS_DCD = 20;
+const vsFx = k => !!(vs && !vs.done && vs.fx && vs.fx[k] > time);
+const debOK = id => !DEB[id].only || (vs && DEB[id].only === vs.sub);
+const vsTimedOn = () => Object.keys(vs.fx).some(k => vs.fx[k] > time);
+const vsDCount = id => (vs.dFree[id] || 0) + (vs.dUsed < VS_DMAX ? (S.deb[id] || 0) : 0);
+const vsDTotal = () => vs ? Object.keys(DEB).filter(debOK).reduce((q, id) => q + vsDCount(id), 0) : 0;
+const vsBehind = () => ((vs.opp && vs.opp.stg) || 0) > vs.clears;
+function vsTargets(id) {        // rivals that can take this debuff, the one furthest ahead first
+  if (vs.kind === 'pve') return DEB[id].dur && Object.keys(vs.ai.fx || {}).some(k => vs.ai.fx[k] > time) ? [] : ['ai'];
+  const a = arena; if (!a) return [];
+  return arenaAlive(vs.team).filter(p => !DEB[id].dur || !(a.state[p.u].tdeb > time)).sort((x, y) => ((a.state[y.u].stg || 0) - (a.state[x.u].stg || 0)) || (a.state[y.u].best - a.state[x.u].best)).map(p => p.u);
+}
+function vsThrow(id) {
+  const d = DEB[id]; if (!vs || vs.done || state !== 'play' || !debOK(id)) return;
+  if (vs.easy) { toast('No debuffs in Easy mode'); return }
+  if (time < vs.dCd) { toast('Next debuff in ' + Math.ceil(vs.dCd - time) + ' s'); return }
+  const free = (vs.dFree[id] || 0) > 0;
+  if (!free && !(S.deb[id] > 0)) { vsShopHint(); return }
+  if (!free && vs.dUsed >= VS_DMAX) { toast('You have used 3 debuffs this match'); return }
+  const to = vsTargets(id)[0];
+  if (!to) { toast(d.dur ? 'Every rival is already under a timed debuff' : 'No rival to hit'); return }
+  if (free) vs.dFree[id]--; else { S.deb[id]--; vs.dUsed++; save() }
+  vs.dCd = time + VS_DCD; vs.sent++;
+  if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiDebuff(id); AIC = k } else arenaSendDeb(arena.me, to, id);
+  pop(W / 2, TOP + 40, 'Sent · ' + d.name, 20, d.c); tone(300, .2, 'square', .08); tone(600, .2, 'square', .06, .1); vib(30);
+  dsheet(false); renderTray();
+}
+function vsShopHint() { if (vs.kind === 'pvp') { toast('Buy debuffs in the shop between matches') } else { dsheet(false); openShop('debuffs') } }
+function vsHit(id) {             // a rival threw a debuff at me
+  const d = DEB[id]; if (!vs || vs.done || state !== 'play' || !d) return;
+  vs.inc = time;
+  if (vs.shield) { vs.shield = false; pop(W / 2, TOP + 40, 'Blocked · ' + d.name, 18, '#9aa0ab'); tone(260, .2, 'triangle', .1); renderTray(); return }
+  pop(W / 2, TOP + 40, d.name + '!', 22, '#ff5d8f'); tone(170, .3, 'sawtooth', .08); vib([40, 30, 40]);
+  if (d.dur) {
+    vs.fx[id] = time + d.dur;
+    if (id === 'half') for (const b of blobs) if (b.decayAt) b.decayAt = time + (b.decayAt - time) / 2;
+    if (id === 'gust') vs.gT = 3;
+    return;
+  }
+  const junk = (n, life, lbl, lc, big) => {
+    for (let i = 0; i < n; i++) {
+      const x = L + 40 + Math.random() * (R - L - 80), t = mode === 'endless' ? 0 : lv.stellar ? (big ? 12 : 1) : (big ? base + 2 : base);
+      const b = mkBlob(t, x, LY + 10 - i * 10, (Math.random() - .5) * 160, 220, big ? (mode === 'endless' ? 1.8 : lv.stellar ? 1.3 : 1.4) : 1);
+      b.lbl = lbl; b.lc = lc; b.inert = time + life; b.junkT = time + life; b.age = 0; b.ch = mode === 'endless' ? chAt(x) : 0; blobs.push(b);
+    }
+  };
+  if (id === 'lead') junk(1, 25, 'Pb', '#9aa0ab', true);
+  if (id === 'flood') junk(5, 10, 'He', '#ffd1a6', false);
+  if (id === 'quake') { shake = 16; vib([60, 40, 60]); for (const b of blobs) { const kx = (Math.random() - .5) * 700, ky = -200 - Math.random() * 400; for (const p of b.pts) { p.vx += kx; p.vy += ky } } if (mode === 'endless') vsBreak() }
+  if (id === 'pulse') {
+    if (mode === 'endless') {
+      const set = new Set(blobs.filter(b => b.cl && !b.mol && !b.kind));
+      for (const b of set) { b.cl = 0; b.inert = time + 2.5; burst(b.cx, b.cy, '#c6ff3a', 6) }
+      bonds = bonds.filter(q => !set.has(q.a) && !set.has(q.b));
+    } else {
+      const hv = blobs.filter(b => !b.kind && !b.lbl && !b.mol && !b.m && b.t > (lv.stellar ? 1 : base)).sort((p, q) => q.t - p.t).slice(0, 3);
+      for (const b of hv) { const nb = mkBlob(b.t - 1, b.cx, b.cy, 0, 0, 1); nb.age = 1; kill(b); blobs.push(nb); burst(b.cx, b.cy, '#c6ff3a', 16) }
+    }
+  }
+  if (id === 'swap') vs.swap = 3;
+}
+function vsCounter(k) {
+  if (!vs || vs.done || state !== 'play') return;
+  if (!(S.inv[k] > 0)) { vsShopHint(); return }
+  if (k === 'jacket') { if (vs.shield) { toast('Your lead jacket is already on'); return } vs.shield = true }
+  else {
+    const on = Object.keys(vs.fx).filter(x => vs.fx[x] > time && (k === 'stab' || x === 'dark' || x === 'smoke'));
+    if (!on.length) { toast(k === 'clear' ? 'No blackout or smoke on you' : 'No timed debuff on you'); return }
+    for (const x of on) delete vs.fx[x];
+  }
+  S.inv[k]--; save(); pop(W / 2, TOP + 40, CTR[k].name + '!', 20, CTR[k].c); tone(660, .25, 'sine', .1); dsheet(false); renderTray();
+}
+function aiDebuff(id) {          // a debuff lands on an AI flask: the PvE rival, or a bot hosted on this phone
+  const a = aiInit(AIC.a), d = DEB[id];
+  if (d.dur) { a.fx[id] = time + d.dur; if (AIC.o) AIC.o.tdeb = time + d.dur; return }
+  if (id === 'lead') a.junk.push(25);
+  if (id === 'flood') for (let i = 0; i < 5; i++) a.junk.push(10);
+  if (id === 'quake') { if (vsEndless()) aiBreak(); else a.tShot += 2.5 }
+  if (id === 'pulse') { if (vsEndless()) { aiBreak(); a.prog = 0 } else { const b0 = aiStage(a).base; a.list.sort((x, y) => y - x); for (let i = 0; i < Math.min(3, a.list.length); i++) a.list[i] = Math.max(b0, a.list[i] - 1) } }
+  if (id === 'swap') { if (vsEndless()) a.prog = Math.max(0, a.prog - .4); else a.swap = 3 }
+}
+function aiPickDeb(busy) { const ids = Object.keys(DEB).filter(k => debOK(k) && !(busy && DEB[k].dur)); return ids[Math.floor(Math.random() * ids.length)] }
+function vsJunkShot() {          // Ammo swap: a shot that is no use
+  if (mode === 'endless') { const need = new Set(chambers.flatMap(c => c.target ? Object.keys(c.target.cnt).map(Number) : [])); const o = CEL.map((_, i) => i).filter(i => i < 8 && !need.has(i) && atomOK(i)); return { t: o.length ? o[Math.floor(Math.random() * o.length)] : 0 } }
+  if (lv.stellar) return { t: Math.random() < .5 ? 2 : 4 };
+  return { t: Math.max(0, base - 1 - Math.floor(Math.random() * 3)) };
+}
+function vsDebTick(dt) {
+  for (const b of blobs.slice()) if (b.junkT && time > b.junkT) { burst(b.cx, b.cy, b.lc || '#fff', 12); pop(b.cx, b.cy - 14, b.lbl === 'Pb' ? 'Lead dissolves' : 'He bubbles away', 13, b.lc || '#fff'); kill(b) }
+  if (vsFx('gust')) { vs.gT -= dt; if (vs.gT <= 0) { vs.gT = 8 + Math.random() * 4; const dir = Math.random() < .5 ? -1 : 1; pop(200, TOP + 40, dir < 0 ? 'Strong gust ←' : 'Strong gust →', 20, '#9fd0ff'); setTimeout(() => { if (state !== 'play' || !vsFx('gust')) return; for (const b of blobs) for (const p of b.pts) { p.vx += dir * 300; p.vy -= 50 } shake = 6; vib([30, 30]) }, 1200) } }
+  if (vsFx('static')) for (const b of blobs) if (!b.kind && !b.mol && Math.random() < dt * 1.5) { const kx = (Math.random() - .5) * 420, ky = -Math.random() * 220; for (const p of b.pts) { p.vx += kx; p.vy += ky } }
+  // free debuffs drop now and then, sooner for whoever is behind
+  vs.dropT -= dt * (vsBehind() ? 1.6 : 1);
+  if (vs.dropT <= 0) {
+    vs.dropT = 50 + Math.random() * 30; const held = Object.values(vs.dFree).reduce((q, n) => q + n, 0);
+    if (!vs.easy && held < 2) { const id = aiPickDeb(false); vs.dFree[id] = (vs.dFree[id] || 0) + 1; pop(W / 2, TOP + 90, 'Free debuff · ' + DEB[id].name, 18, DEB[id].c); tone(880, .15, 'sine', .08); renderTray() }
+  }
+  // Kiev throws a few too (more as it gets stronger)
+  if (vs.kind === 'pve' && !vs.easy) {
+    const a = vs.ai; if (a.dLeft == null) { a.dLeft = vs.r < 925 ? 1 : vs.r < 1250 ? 2 : 3; a.dT = 40 + Math.random() * 30 }
+    a.dT -= dt; if (a.dT <= 0) { a.dT = 40 + Math.random() * 35; if (a.dLeft > 0) { const id = aiPickDeb(vsTimedOn()); if (id) { a.dLeft--; vsHit(id); if (Math.random() < .5) chatShow(vs.opp.name, { q: ['t5', 't4', 't7'][Math.floor(Math.random() * 3)] }, 'all') } } }
+  }
+  vs.shT = (vs.shT || 0) - dt; if (vs.shT <= 0) { vs.shT = .5; if (!$('dsheet').classList.contains('hidden')) dsheet(true) }
+}
+function dsheet(open) {          // the debuff sheet above the tray: throw, or defend
+  const el = $('dsheet'); if (!open || !vs || vs.done) { el.classList.add('hidden'); return }
+  const cd = Math.max(0, Math.ceil(vs.dCd - time)), left = VS_DMAX - vs.dUsed;
+  const tile = (k, o, n, dis, act, sub) => `<button data-d="${act}:${k}" style="--c:${o.c}" ${dis ? 'disabled' : ''}><i>${o.g}</i><span>${o.name}</span>${sub ? `<small>${sub}</small>` : ''}${n ? `<em>${n}</em>` : ''}</button>`;
+  el.innerHTML = `<h4><b>Throw</b><span>${vs.easy ? 'Not in Easy mode' : cd ? 'Ready in ' + cd + ' s' : left + ' of ' + VS_DMAX + ' left'}</span><button class="dx" data-d="x:x" aria-label="Close">✕</button></h4>
+    <div class="dgrid">${Object.keys(DEB).filter(debOK).map(k => { const n = vsDCount(k); return tile(k, DEB[k], n, n > 0 && (vs.easy || cd > 0), n ? 'throw' : 'shop', DEB[k].dur ? DEB[k].dur + ' s' : '') }).join('')}</div>
+    <h4><b>Defend</b><span>${vs.shield ? 'Lead jacket on' : ''}</span></h4>
+    <div class="dgrid">${Object.keys(CTR).map(k => tile(k, CTR[k], S.inv[k] || 0, false, (S.inv[k] || 0) ? 'ctr' : 'shop', '')).join('')}</div>`;
+  el.classList.remove('hidden');
+}
+$('dsheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return; const [act, k] = b.dataset.d.split(':');
+  if (act === 'x') dsheet(false); else if (act === 'throw') vsThrow(k); else if (act === 'ctr') vsCounter(k); else vsShopHint();
+});
+function vsFxDraw() {            // what is on me right now, under the HUD
+  const items = Object.keys(vs.fx).filter(k => vs.fx[k] > time).map(k => [DEB[k].name + ' ' + Math.ceil(vs.fx[k] - time) + 's', DEB[k].c]);
+  if (vs.shield) items.push(['Lead jacket on', '#9aa0ab']); if (vs.swap > 0) items.push(['Ammo swap ×' + vs.swap, '#ff9fc0']);
+  if (!items.length) return;
+  ctx.save(); ctx.font = '700 12px Fredoka,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let x = W / 2, y = TOP - 14; const ws = items.map(([t]) => ctx.measureText(t).width + 18), tot = ws.reduce((q, w) => q + w + 6, -6); x = W / 2 - tot / 2;
+  items.forEach(([t, c], i) => { const w = ws[i]; ctx.fillStyle = 'rgba(20,8,30,.88)'; ctx.beginPath(); ctx.roundRect(x, y - 10, w, 20, 10); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = c; ctx.fillText(t, x + w / 2, y + 1); x += w + 6 });
+  ctx.restore();
+}
+
+// ---- match chat: quick chat bubbles and short typed messages, to your team or to everyone ----
+// Quick chat is sent as an id, so every player reads it in their own language. Typed messages are short and filtered.
+const QCHAT = {
+  nice: [['g1', 'Nice fusion!'], ['g2', 'Great job, team!'], ['g3', 'We got this!'], ['g4', 'Hold the line!'], ['g5', 'Help, my flask is full!'], ['g6', 'Thanks!'], ['g7', 'Good luck, have fun!'], ['g8', 'Well played!']],
+  spicy: [['t1', 'Is that all you\'ve got?'], ['t2', 'Too slow!'], ['t3', 'My flask is spotless 😎'], ['t4', 'Enjoy the lead!'], ['t5', 'Catch this!'], ['t6', 'Your atoms look lonely'], ['t7', 'Unstable, just like your aim'], ['t8', 'Calculated.']]
+};
+const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy]);
+const CHAT_BAD = /\b(f+u+c+k+\w*|sh[i1]t+\w*|b[i1]tch\w*|a+s+s+h+o+l+e+\w*|d[i1]ck\w*|c+u+n+t+\w*|n[i1]gg\w*|f[a4]gg?\w*|r[e3]tard\w*|wh[o0]re\w*|sl[uv]t\w*|putang\w*|puta\w*|gago\w*|tanga\w*|bobo\w*|tangina\w*|kupal\w*|pendej\w*|cabr[oó]n\w*|mierda\w*|kys|kill\s*yourself)\b/gi;
+const chatClean = t => String(t || '').replace(/[<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '***').replace(CHAT_BAD, m => '*'.repeat(m.length)).slice(0, 60).trim();
+let chatTo = 'all', chatLast = 0, chatLog = [];
+const chatTeamOK = () => vs && vs.kind === 'pvp' && (vs.n || 1) > 1;
+function chatUI() {                       // show the chat button only in matches, and place the feed under the rival bar
+  const on = !!vs && !vs.done && screen === 'game' && prefs().chat !== 'off';
+  $('chatBtn').classList.toggle('hidden', !on); if (!on) { $('chatP').classList.add('hidden'); $('chatFeed').innerHTML = '' }
+  const f = $('fig'), g = document.querySelector('#game'); if (f) { g.style.setProperty('--chatTop', (f.offsetTop + 62) + 'px'); g.style.setProperty('--feedTop', (f.offsetTop - 4) + 'px') }
+}
+function chatPanel(open) {
+  const el = $('chatP'); if (!open || !vs || vs.done) { el.classList.add('hidden'); return }
+  if (!chatTeamOK()) chatTo = 'all';
+  const qb = l => l.map(([id, t]) => `<button data-c="q:${id}">${t}</button>`).join('');
+  el.innerHTML = `<h4><b>Chat</b><span>${chatTeamOK() ? `<span class="ctog"><button class="${chatTo === 'team' ? 'on' : ''}" data-c="to:team">Team</button><button class="${chatTo === 'all' ? 'on' : ''}" data-c="to:all">All</button></span>` : 'Everyone in the match sees it'}</span><button class="dx" data-c="x:x" aria-label="Close">✕</button></h4>
+    <div class="cq">${qb(QCHAT.nice)}</div><div class="cq spicy">${qb(QCHAT.spicy)}</div>
+    ${prefs().chat === 'on' ? `<form data-c="f:f"><input id="chatIn" maxlength="60" placeholder="Type a message" autocomplete="off" enterkeyhint="send"><button>Send</button></form>` : '<p class="regen">Typed messages are off in Settings.</p>'}`;
+  el.classList.remove('hidden');
+}
+function chatSend(m) {                    // m: a quick chat id, or { t: text }
+  if (!vs || vs.done) return;
+  if (Date.now() - chatLast < 2000) { toast('Wait a moment before the next message'); return }
+  const t = typeof m === 'string' ? null : chatClean(m.t); if (t === '') return;
+  chatLast = Date.now(); chatPanel(false);
+  const msg = typeof m === 'string' ? { q: m } : { t };
+  const to = chatTeamOK() ? chatTo : 'all';
+  chatShow(playerName(), msg, to, true);
+  if (vs.kind === 'pvp' && arena) arena.st.push(`rooms2/${arena.room}/ev`, Object.assign({ u: arena.me, k: 'chat', to, team: arena.mem[arena.me].team }, msg));
+  else if (vs.kind === 'pve' && Math.random() < .6) setTimeout(() => { if (vs && !vs.done) chatShow(vs.opp.name, { q: chatReply(msg) }, 'all') }, 1200 + Math.random() * 1800);
+}
+function chatReply(msg) { const nice = msg.q && msg.q[0] === 'g'; const l = nice ? ['g6', 'g7', 'g8', 't8'] : ['t1', 't2', 't6', 't8', 'g7']; return l[Math.floor(Math.random() * l.length)] }
+function chatShow(name, msg, to, me) {    // a bubble in the feed; it fades after 6 s
+  const pr = prefs().chat; if (pr === 'off' || (!me && msg.t && pr !== 'on')) return;
+  const txt = msg.q ? QTXT[msg.q] : msg.t; if (!txt) return;
+  const d = document.createElement('div'); d.className = (to === 'team' ? 'team' : '') + (me ? ' me' : '');
+  d.innerHTML = `<i>${to === 'team' ? 'Team' : 'All'}</i><b data-notr>${String(name).replace(/[<>&]/g, '').slice(0, 14)}</b><span ${msg.t ? 'data-notr' : ''}></span>`;
+  d.querySelector('span').textContent = txt;
+  const f = $('chatFeed'); f.appendChild(d); while (f.children.length > 3) f.firstChild.remove();
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700) }, 6000);
+  if (!me) tone(990, .06, 'sine', .04);
+}
+function chatEvent(e) {                   // a chat message from another player (or a bot hosted elsewhere)
+  const a = arena; if (!a || !a.mem[e.u]) return;
+  if (e.to === 'team' && e.team !== a.mem[a.me].team) return;   // team chat stays with the team
+  chatShow(a.mem[e.u].name, e.q ? { q: e.q } : { t: chatClean(e.t) }, e.to === 'team' ? 'team' : 'all');
+}
+function botChat(u, q, to) {              // bots chat now and then
+  const a = arena; if (!a || !a.mem[u] || Math.random() > .35) return;
+  const team = a.mem[u].team; a.st.push(`rooms2/${a.room}/ev`, { u, k: 'chat', to, team, q });
+  if (to === 'all' || team === a.mem[a.me].team) chatShow(a.mem[u].name, { q }, to);
+}
+$('chatBtn').addEventListener('click', () => chatPanel($('chatP').classList.contains('hidden')));
+$('chatP').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b || b.tagName === 'FORM') return; const [act, k] = b.dataset.c.split(':');
+  if (act === 'x') chatPanel(false); else if (act === 'to') { chatTo = k; chatPanel(true) } else if (act === 'q') chatSend(k);
+});
+$('chatP').addEventListener('submit', e => { e.preventDefault(); const i = $('chatIn'); if (i && i.value.trim()) chatSend({ t: i.value }) });
 
 // ---- game hooks (called from the engine) ----
 function vsAttack(t) {           // I formed element t (Classic and Decay Lab)
   const s = vsSub();
-  if (!vs || vs.done || vsEndless() || t < (s.stellar ? 5 : s.base + 2) || state !== 'play') return;
-  const send = s.stellar ? (t >= 8 ? 4 : 2) : Math.min(t, s.goal - 3);   // Stellar: lithium or boron, fragile clutter
+  if (!vs || vs.done || vsEndless() || t < (s.stellar ? 5 : base + 2) || state !== 'play') return;
+  if (time < (vs.atkCd || 0)) return; vs.atkCd = time + VS_ATK_CD;           // attacks are paced, so matches last
+  const send = s.stellar ? (t >= 8 ? 4 : 2) : Math.min(t, lv.goal - 3) - base;   // Stellar: lithium or boron, fragile clutter; Decay: steps above base
   if (vs.kind === 'pve') { AIC = pveCtx(); aiReceive(send) }
   else if (vs.net) vs.net.attack(send);
   vs.sent++;
@@ -1740,11 +2027,12 @@ function vsAttack(t) {           // I formed element t (Classic and Decay Lab)
 function vsMol() {               // I finished a molecule (Endless)
   if (!vs || vs.done || !vsEndless() || state !== 'play') return;
   vs.mols++; vs.sent++;
-  if (vs.mols >= VS_MOLS) { vsFinish(true, 'goal'); return }
+  if (vs.mols % VS_PER === 0) vs.pend = 1;
   if (vs.kind === 'pve') { AIC = pveCtx(); aiBreak() } else if (vs.net) vs.net.brk();
 }
 function vsIncoming(t) {         // the opponent formed something: it lands in my flask, inert
   if (!vs || vs.done || state !== 'play') return;
+  t = stellarOn() ? t : Math.max(base, Math.min(lv.goal - 2, base + t));   // Decay: rivals may be on another stage
   const x = L + 40 + Math.random() * (R - L - 80);
   const b = mkBlob(t, x, LY + 10, 0, 220, 1);
   b.inert = time + VS_INERT; b.age = 0;
@@ -1773,6 +2061,7 @@ function vsMyBest() { if (vsEndless()) return vs.mols; let m = 0; for (const b o
 function vsTick(dt) {
   if (!vs || vs.done || (state !== 'play' && !(state === 'vsout' && vs.kind === 'pvp'))) return;
   vs.t += dt;
+  if (state === 'play') { if (vs.pend) { vs.pend = 0; vsClear() } DANGER = vsDanger(); vsDebTick(dt) }
   if (vs.kind === 'pve') { AIC = pveCtx(); aiStepFor()(dt) }
   else if (vs.net) vs.net.tick(dt);
   vs.barT = (vs.barT || 0) - dt; if (vs.barT <= 0) { vs.barT = .2; vsBar() }
@@ -1782,95 +2071,116 @@ function vsTick(dt) {
 const aiStepFor = () => vsEndless() ? aiStepEndless : vsSub().stellar ? aiStepStellar : aiStep;
 function aiNew() {
   const P = vs.easy ? EASY_AI : aiParams(pveRating());
-  if (vsEndless()) return { P, prog: 0, need: P.mol, parts: [], pace: 1 };
-  return { P, list: vsLevel().seed.map(s => s[0]), inert: [], tShot: 1.6, pace: 1 };
+  if (vsEndless()) return aiInit({ P, prog: 0, need: P.mol, parts: [], pace: 1 });
+  return aiInit({ P, list: vsLevel().seed.map(s => s[0]), inert: [], tShot: 1.6, pace: 1 });
+}
+function aiInit(a) { if (a.stg == null) { a.stg = 0; a.cyc = 0; a.clears = 0; a.junk = []; a.fx = {}; a.clut = 0; a.swap = 0 } return a }
+function aiStage(a) { aiInit(a); if (vs.sub === 'decay') { const l = DLV[DIDS[a.stg]]; return { base: l.base, goal: l.goal } } return { base: 0, goal: VS_ST[a.stg] } }
+function aiClear(a) {                    // the AI cleared a stage: the same ladder as the player
+  const n = vsLadder().length; a.clears++; a.stg++; let wrap = false;
+  if (a.stg >= n) { a.stg = 0; a.cyc++; wrap = true }
+  if (vs.sub === 'decay' || (wrap && vs.sub === 'fusion')) { a.list = vsLevelAt(a.stg, a.cyc).seed.map(s => s[0]); a.inert = [] }
+  AIC.o.stg = a.clears; AIC.o.cyc = a.cyc;
+}
+const aiFx = (a, k) => !!(a.fx && a.fx[k] > time);
+const aiSlow = a => ['dark', 'smoke', 'gust', 'static', 'shaky'].some(k => aiFx(a, k));
+const aiCap = a => Math.max(4, Math.round(a.P.cap * (B - vsDangerAt(a.cyc, aiFx(a, 'low'))) / (B - DANGER0)));   // the AI's flask shrinks with the same red line
+function aiDebTick(a, dt) { aiInit(a); a.junk = a.junk.map(t => t - dt).filter(t => t > 0) }
+const aiProg = (a, best, g) => a.clears + Math.max(0, Math.min(1, (best - g.base) / Math.max(1, g.goal - g.base)));
+function vsProgMe() {
+  if (vsEndless()) return vs.mols / VS_PER;
+  let m = base; for (const b of blobs) if (!b.kind && !b.lbl) m = Math.max(m, b.t);
+  return vs.clears + Math.max(0, Math.min(1, (m - base) / Math.max(1, lv.goal - base)));
 }
 const flaskValue = tiers => tiers.reduce((a, t) => a + 2 ** (t - vsSub().base), 0);   // fusion progress, like a score
 // The AI's hooks: PvE uses the defaults below; PvP bots get their own context (see the Arena).
 let AIC = { a: null, o: {}, easy: false, neutral: false, win() {}, atk() {}, brk() {}, over() {} };
-const pveCtx = () => ({ a: vs.ai, o: vs.opp, easy: !!vs.easy, neutral: false, win: () => vsFinish(false, 'goal'), atk: t => vsIncoming(t), brk: () => vsBreak(), over: () => vsFinish(true, 'overflow') });
+const pveCtx = () => ({ a: vs.ai, o: vs.opp, easy: !!vs.easy, neutral: false, win: () => vsFinish(false, 'goal'), atk: t => vsIncoming(t), brk: () => vsBreak(), over: () => vsFinish(true, 'overflow'), deb: id => vsHit(id) });
 function aiPace(a, lead) {                                             // keep the race close, within limits
   if (AIC.neutral) return 1;
   const want = AIC.easy ? (lead > .85 ? 1.6 : 1.1) : lead > 1.4 ? 1.15 : lead > 1.15 ? 1.06 : lead < .65 ? .9 : lead < .85 ? .96 : 1;   // a nudge, not a leash
   a.pace += (want - a.pace) * .25;
   return a.pace;
 }
-function aiReceive(t) { AIC.a.inert.push({ v: t, t: VS_INERT }) }
+function aiReceive(t) { const a = aiInit(AIC.a); a.inert.push({ v: (vs.sub === 'decay' ? aiStage(a).base : 0) + t, t: VS_INERT }) }
 function aiStep(dt) {
-  const a = AIC.a, s = vsSub(), b0 = s.base;
+  const a = AIC.a, g = aiStage(a), b0 = g.base; aiDebTick(a, dt);
   for (const x of a.inert) x.t -= dt;
   a.list.push(...a.inert.filter(x => x.t <= 0).map(x => x.v));
   a.inert = a.inert.filter(x => x.t > 0);
-  if (vs.sub === 'decay') for (let i = 0; i < a.list.length; i++) if (a.list[i] >= b0 + 3 && Math.random() < dt * .03) a.list[i]--;   // unstable atoms decay
+  if (vs.sub === 'decay') for (let i = 0; i < a.list.length; i++) if (a.list[i] >= b0 + 3 && Math.random() < dt * .03 * (aiFx(a, 'half') ? 2 : 1)) a.list[i]--;   // unstable atoms decay
   a.tShot -= dt;
   if (a.tShot <= 0) {
-    const mine = flaskValue(blobs.filter(b => !b.kind).map(b => b.t)) + 1, its = flaskValue(a.list) + 1;
-    a.tShot = a.P.shot * aiPace(a, its / mine) * (.75 + Math.random() * .5);
+    const sk = a.P.skill * (aiSlow(a) ? .85 : 1);
+    a.tShot = a.P.shot * (aiSlow(a) ? 1.3 : 1) * aiPace(a, (aiProg(a, Math.max(b0, ...a.list), g) + .5) / (vsProgMe() + .5)) * (.75 + Math.random() * .5);
     let sh = b0 + Math.floor(Math.random() * 3);
-    if (Math.random() < a.P.skill) {                // a skilled shot completes a pair
+    if (a.swap > 0) { a.swap--; a.junk.push(8); sh = -1 }
+    else if (Math.random() < sk) {                // a skilled shot completes a pair
       const c = {}; for (const v of a.list) c[v] = (c[v] || 0) + 1;
       const odd = Object.keys(c).filter(k => c[k] % 2 === 1 && +k <= b0 + 2);
       if (odd.length) sh = +odd[Math.floor(Math.random() * odd.length)];
     }
-    a.list.push(sh);
-    let merged = true;
+    if (sh >= 0) a.list.push(sh);
+    let merged = sh >= 0;
     while (merged && !vs.done) {
       merged = false; a.list.sort((x, y) => x - y);
       for (let i = 0; i < a.list.length - 1; i++) {
-        if (a.list[i] === a.list[i + 1] && Math.random() < a.P.skill) {
+        if (a.list[i] === a.list[i + 1] && Math.random() < sk) {
           const t = a.list[i] + 1; a.list.splice(i, 2, t); merged = true;
-          if (t >= s.goal) { AIC.win(); return }
-          if (t >= b0 + 2) AIC.atk(Math.min(t, s.goal - 3));
+          if (t >= g.goal) { a.list.splice(i, 1); aiClear(a); merged = false; break }
+          if (t >= b0 + 2) aiAtk(Math.min(t, g.goal - 3) - b0);
           break;
         }
       }
     }
   }
-  const n = a.list.length + a.inert.length;
+  const n = a.list.length + a.inert.length + a.junk.length, cap = aiCap(a);
   AIC.o.best = Math.max(b0, ...a.list, ...a.inert.map(x => x.v));
-  AIC.o.fill = Math.min(1, n / a.P.cap);
-  if (n > a.P.cap) AIC.over();
+  AIC.o.fill = Math.min(1, n / cap);
+  aiOver(a, n > cap, dt);
 }
 function aiStepStellar(dt) {   // the AI's flask under stellar rules: a list of element indexes
-  const a = AIC.a, s = vsSub();
+  const a = AIC.a, g = aiStage(a); aiDebTick(a, dt);
   for (const x of a.inert) x.t -= dt;
   a.list.push(...a.inert.filter(x => x.t <= 0).map(x => x.v));
   a.inert = a.inert.filter(x => x.t > 0);
   for (let i = 0; i < a.list.length; i++) if (a.list[i] === 3 && Math.random() < dt * .45) a.list.splice(i, 1, 1, 1);   // its beryllium-8 falls apart too
   a.tShot -= dt;
   if (a.tShot <= 0) {
-    const val = ts => ts.reduce((q, t) => q + (t + 1) ** 2, 0) + 1;
-    a.tShot = a.P.shot * 1.3 * aiPace(a, val(a.list) / val(blobs.filter(b => !b.kind).map(b => b.t))) * (.75 + Math.random() * .5);
-    a.list.push(Math.random() < .45 ? 0 : 1);
+    const sk = a.P.skill * (aiSlow(a) ? .85 : 1);
+    a.tShot = a.P.shot * 1.3 * (aiSlow(a) ? 1.3 : 1) * aiPace(a, (aiProg(a, Math.max(0, ...a.list), g) + .5) / (vsProgMe() + .5)) * (.75 + Math.random() * .5);
     let merged = true;
+    if (a.swap > 0) { a.swap--; a.junk.push(8); merged = false } else a.list.push(Math.random() < .45 ? 0 : 1);
     while (merged && !vs.done) {
       merged = false; a.list.sort((x, y) => y - x);
       outer: for (let i = 0; i < a.list.length; i++) for (let j = i + 1; j < a.list.length; j++) {
-        if (!sFuse(a.list[i], a.list[j]) || Math.random() > a.P.skill) continue;
+        if (!sFuse(a.list[i], a.list[j]) || Math.random() > sk) continue;
         const t = a.list[i] + a.list[j] + 1; a.list.splice(j, 1); a.list.splice(i, 1, t); merged = true;
-        if (t >= s.goal) { AIC.win(); return }
-        if (t >= 5) AIC.atk(t >= 8 ? 4 : 2);
+        if (t >= g.goal) { a.list.splice(i, 1); aiClear(a); merged = false; break outer }
+        if (t >= 5) aiAtk(t >= 8 ? 4 : 2);
         break outer;
       }
     }
   }
-  const n = a.list.length + a.inert.length;
+  const n = a.list.length + a.inert.length + a.junk.length, cap = aiCap(a);
   AIC.o.best = Math.max(0, ...a.list, ...a.inert.map(x => x.v));
-  AIC.o.fill = Math.min(1, n / a.P.cap);
-  if (n > a.P.cap) AIC.over();
+  AIC.o.fill = Math.min(1, n / cap);
+  aiOver(a, n > cap, dt);
 }
-function aiBreak() { const a = AIC.a; a.prog *= .35; a.parts = a.parts.slice(0, Math.floor(a.parts.length * .35)) }
+function aiBreak() { const a = aiInit(AIC.a); a.prog *= .35; a.parts = a.parts.slice(0, Math.floor(a.parts.length * .35)); a.clut += .025 }
 function aiStepEndless(dt) {
-  const a = AIC.a, myPart = blobs.some(b => b.cl && !b.mol) ? .4 : 0;
-  a.prog += dt / (a.need * aiPace(a, (AIC.o.best + a.prog + .01) / (vs.mols + myPart + .01)));
+  const a = aiInit(AIC.a), myPart = blobs.some(b => b.cl && !b.mol) ? .4 : 0; aiDebTick(a, dt);
+  a.prog += dt / (a.need * (aiSlow(a) ? 1.3 : 1) * aiPace(a, (AIC.o.best + a.prog + .01) / (vs.mols + myPart + .01)));
+  a.clut += dt * (.0015 + .0015 * Math.min(3, a.cyc) + vsCreep(vs.t) / 290 * .02);   // stray atoms pile up
   const want = Math.floor(a.prog * 5);
   while (a.parts.length < want) a.parts.push([0, 0, 1, 2][Math.floor(Math.random() * 4)]);   // H, H, O, C
   if (a.prog >= 1) {
-    AIC.o.best++; a.prog = 0; a.parts = []; a.need = a.P.mol * (.8 + Math.random() * .45);
-    if (AIC.o.best >= VS_MOLS) { AIC.win(); return }
+    AIC.o.best++; a.prog = 0; a.parts = []; a.need = a.P.mol * (.8 + Math.random() * .45); a.clut = Math.max(0, a.clut - .04);
+    if (AIC.o.best % VS_PER === 0) aiClear(a);
     AIC.brk();
   }
-  AIC.o.fill = Math.min(1, .15 + a.parts.length * .06);
+  AIC.o.fill = Math.min(1, .1 + a.parts.length * .05 + a.junk.length * .05 + a.clut + (aiFx(a, 'low') ? .12 : 0));
+  aiOver(a, AIC.o.fill >= 1, dt);
 }
 
 // ---- opponent bar above the flask ----
@@ -1878,19 +2188,20 @@ const vsCol = t => vsEndless() ? CEL[t][2] : EL[t][2], vsSym = t => vsEndless() 
 function vsRoster() {           // team matches: every other player at a glance
   if (!vs || vs.kind !== 'pvp' || !arena || !arena.mem || (vs.n || 1) < 2) return '';
   const mine = arena.mem[arena.me].team;
-  const chip = p => { const st = arena.state[p.u] || {}, b = Math.max(0, st.best || 0); return `<span class="rs${p.team === mine ? ' ally' : ''}${st.out ? ' out' : ''}"><b data-notr>${p.bot ? '🤖' : ''}${p.name.slice(0, 9)}</b><i style="--a:${vsEndless() ? '#9be36a' : EL[b][2]}">${vsEndless() ? b : EL[b][0]}</i></span>` };
+  const chip = p => { const st = arena.state[p.u] || {}, b = Math.max(0, st.best || 0); return `<span class="rs${p.team === mine ? ' ally' : ''}${st.out ? ' out' : ''}"><b data-notr>${p.bot ? '🤖' : ''}${p.name.slice(0, 9)}</b><i style="--a:#ffd36b">${((st.stg || 0) % vsLadder().length) + 1}</i></span>` };
   const ps = Object.values(arena.mem).filter(p => p.u !== arena.me);
   return `<div class="vsroster"><small>Team</small>${ps.filter(p => p.team === mine).map(chip).join('')}<small>Rivals</small>${ps.filter(p => p.team !== mine).map(chip).join('')}</div>`;
 }
 function vsBar() {
   if (!vs) return;
   const o = vs.opp, s = vsSub(), chips = [];
-  if (vsEndless()) for (let i = 0; i < VS_MOLS; i++) chips.push(`<i class="${i < o.best ? 'on' : ''}" style="--a:#9be36a">${i < o.best ? '✓' : 'mol'}</i>`);
-  else for (let t = s.base; t <= s.goal; t++) chips.push(`<i class="${t <= o.best ? 'on' : ''}${t === s.goal ? ' goal' : ''}" style="--a:${EL[t][2]}">${EL[t][0]}</i>`);
+  const len = vsLadder().length, idx = (o.stg || 0) % len, cyc = o.cyc || 0, stx = 'Stage ' + (idx + 1) + (cyc ? ' · Cycle ' + (cyc + 1) : '');
+  if (vsEndless()) for (let i = 0; i < VS_PER; i++) chips.push(`<i class="${i < (o.best || 0) % VS_PER ? 'on' : ''}" style="--a:#9be36a">${i < (o.best || 0) % VS_PER ? '✓' : 'mol'}</i>`);
+  else { const s0 = Math.max(0, Math.min(len - 6, idx - 2)); for (let i = s0; i < Math.min(len, s0 + 6); i++) { const g = vs.sub === 'decay' ? DLV[DIDS[i]].goal : VS_ST[i]; chips.push(`<i class="${i < idx ? 'on' : ''}${i === idx ? ' goal' : ''}" style="--a:${EL[g][2]}">${EL[g][0]}</i>`) } }
   const hot = vs.inc && time - vs.inc < 1.2;
   $('vsbar').innerHTML = `<div class="vsinfo"><div class="vsop"><span class="vsav" style="background:${vs.kind === 'pve' ? (vs.easy ? '#ffd36b' : '#4fd6a8') : '#7d93ff'}">${(o.name || '?').slice(0, 2)}</span><b>${o.name}</b><small>${vs.kind === 'pve' ? o.rank : o.out ? 'Out' : o.bot ? 'Lab bot' : 'Online'}</small><span class="vsclock">${fmtClock(vs.t)}</span></div>
     <div class="vschips" style="grid-template-columns:repeat(${chips.length},minmax(0,1fr))">${chips.join('')}</div>
-    <div class="vsfill"><small>${vsEndless() ? `You ${vs.mols}/${VS_MOLS}` : 'Their flask'}</small><span><i style="width:${Math.round(o.fill * 100)}%;background:${o.fill > .8 ? '#ff5d8f' : o.fill > .55 ? '#ffd36b' : '#9be36a'}"></i></span>${hot ? `<em>${vsEndless() ? 'Molecule broken!' : 'Attack incoming!'}</em>` : `<small>${vs.sent || 0} sent</small>`}</div></div>${vsRoster()}<canvas id="vsmini" width="240" height="212" aria-label="${o.name}'s flask"></canvas>`;
+    <div class="vsfill"><small>${stx}</small><span><i style="width:${Math.round(o.fill * 100)}%;background:${o.fill > .8 ? '#ff5d8f' : o.fill > .55 ? '#ffd36b' : '#9be36a'}"></i></span>${hot ? `<em>${vsEndless() ? 'Molecule broken!' : 'Attack incoming!'}</em>` : `<small>${vs.sent || 0} sent</small>`}</div></div>${vsRoster()}<canvas id="vsmini" width="240" height="212" aria-label="${o.name}'s flask"></canvas>`;
   vsMini();
 }
 // the opponent's flask, drawn small beside yours
@@ -1925,7 +2236,7 @@ function vsMini() {
   }
 }
 const fmtClock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const vsGoalText = sub => sub === 'endless' ? `First to finish ${VS_MOLS} molecules wins` : `First to make ${EL[SUBS[sub].goal][1].toLowerCase()} wins`;
+const vsGoalText = sub => 'Last team standing wins';
 
 // ---- lobby: pick a sub-mode, see who you're up against, get ready ----
 // Voice chat is for teammates. 1v1 has no teammates, so the mic slot stays off until team modes arrive.
@@ -1971,7 +2282,8 @@ function vsChallenge(opts) {
   modal(`<div class="kick">PVE · ${s.name.toUpperCase()} · ${rank.toUpperCase()}</div><div class="vsintro">${orb('#ff5d8f', 'You')}<b>VS</b>${orb(easy ? '#ffd36b' : '#4fd6a8', name.slice(0, 2))}</div><h2>You challenged ${name} to a Battle</h2><p>${easy ? 'Sar is taking it easy today.' : `Kiev · ${rank}`}</p><p class="regen">${vsGoalText(opts.sub || 'fusion')}</p><div class="row"><button class="btn" data-a="close">Battle!</button></div>`, () => vsStart('pve', opts));
 }
 function vsStart(kind, opts) {
-  vs = Object.assign({ kind, sub: 'fusion', opp: { name: '', best: 0, fill: 0 }, done: false, t: 0, sendT: 1, sent: 0, mols: 0 }, opts);
+  vs = Object.assign({ kind, sub: 'fusion', opp: { name: '', best: 0, fill: 0 }, done: false, t: 0, sendT: 1, sent: 0, mols: 0, stg: 0, cyc: 0, clears: 0, pend: 0, fx: {}, shield: false, swap: 0, dUsed: 0, dFree: {}, dCd: 0, dropT: 45 + Math.random() * 20, gT: 4 }, opts);
+  vs.opp.stg = 0; vs.opp.cyc = 0; S.deb = S.deb || {}; S.inv.clear = S.inv.clear || 0;
   vs.opp.best = vsEndless() ? 0 : vsSub().base;
   if (kind === 'pve') { vs.r = pveRating(); vs.ai = aiNew(); AIC = pveCtx(); vs.opp.name = vs.easy ? 'Sar' : 'Kiev'; vs.opp.rank = vs.easy ? 'Easy mode' : rivalName(vs.r) }
   start('vs');
@@ -1979,6 +2291,7 @@ function vsStart(kind, opts) {
 }
 function vsFinish(won, why, remote) {
   if (!vs || vs.done) return;
+  setTimeout(chatUI, 0);
   if (vs.kind === 'pvp') { if (!remote) vs.net.claimMine(won, why); else arenaFinish(won, why, remote); return }   // the room's winner field decides
   vs.done = true; state = won ? 'won' : 'vsover'; aim = false;
   const r = vs.kind === 'pve' ? (won ? Math.ceil((vs.easy ? VSREWARD.easy : pveReward(vs.r)) * PVE_COIN) : 0) : (won ? VSREWARD.pvp.win : VSREWARD.pvp.loss);
@@ -1996,7 +2309,7 @@ function vsFinish(won, why, remote) {
     quit: won ? `${opp} left the match.` : 'You left the match.',
     left: won ? `${opp} disconnected.` : 'You were disconnected.'
   }[why] || '';
-  const stat = end ? `${vs.mols} molecules · ${vs.sent} broken for ${opp}` : `${fusions} fusions · ${vs.sent} attacks sent`;
+  const stat = 'Reached · ' + vsStageTxt() + ` · ${vs.sent} sent`;
   setTimeout(() => modal(`<div class="kick">${vs.kind === 'pve' ? 'PVE · ' + s.name.toUpperCase() + ' · ' + vs.opp.name.toUpperCase() : 'PVP · ' + s.name.toUpperCase() + ' · 1V1'}</div>${orb(won ? (end ? '#9be36a' : el[2]) : '#3a2754', won ? (end ? 'H₂O' : el[0]) : '✕')}<h2>${won ? 'You win!' : 'You lost'}</h2><p>${why2}</p>
     <div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${r}</div>${rn ? '<p class="regen">' + rn + '</p>' : ''}
     <div class="row"><button class="btn" data-a="vsagain">${vs.kind === 'pve' ? 'Play again' : 'Find another match'}</button><button class="btn ghost" data-a="vslobby">Lobby</button></div>`), won ? 900 : 1300);
@@ -2014,9 +2327,13 @@ const GUIDE = {
   compound: ['Compound lab', () => ['bond', 'res', 'chambers', 'overflow', 'pile'].map(mRow).join('') + RECIPES.map(r => nwRow('#7ff3ff', '♪', r.f, '⚡ ' + (RES_E[r.id] || '?') + ' kJ/mol · hold ' + resHold(r) + ' s')).join('') + ['spark', 'fork'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
   decay: ['Decay lab', () => ['decay', 'dark', 'alpha', 'float', 'fizz', 'fission', 'neutrons', 'gust', 'heat', 'smoke', 'fleeting', 'calm', 'scarce', 'boom'].map(mRow).join('') + [42, 60, 83, 117].map(t => nwRow(EL[t][2], EL[t][0], EL[t][1], EL[t][3])).join('') + ['stab', 'jacket'].map(puRow).join('')],
   versus: ['PvP & PvE', () => Object.entries(SUBS).map(([k, s]) => nwRow(s.c, s.art, s.name, s.rule)).join('')
-    + nwRow('#7d93ff', '2v2', 'Teams', 'The first player to reach the goal wins it for the whole team. A player whose flask overflows is out; a team loses when all of its players are out.')
+    + nwRow('#ffd36b', '∞', 'Last team standing', 'Reach a goal and the next stage starts at once. After the last stage it cycles back, and the red line sits lower every cycle. After 3 minutes it also creeps down, faster after 6.')
+    + nwRow('#7d93ff', '2v2', 'Teams', 'A player whose flask overflows is out. A team loses when all of its players are out. In 1v1, the first overflow ends the match.')
     + nwRow('#4fd6a8', 'AI', 'PvE', 'Powerups work in PvE. No HP is used.') + nwRow('#ffd36b', '½', 'Coins', 'PvE pays half coins.')
-    + nwRow('#ff5d8f', '⚔', 'PvP', 'No powerups: only skill counts. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
+    + nwRow('#ff5d8f', '⚔', 'PvP', 'No powerups, but debuffs work. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
+  debuffs: ['Debuffs', () => nwRow('#ff5d8f', '☄', 'Throwing', 'Tap Debuffs during a PvP or PvE match. Use up to 3 of your own per match, then wait 20 s between throws. A rival can be under only one timed debuff at a time. Free ones also drop during matches. Not in Easy mode.')
+    + Object.keys(DEB).map(k => nwRow(DEB[k].c, DEB[k].g, DEB[k].name + (DEB[k].dur ? ' · ' + DEB[k].dur + ' s' : ''), DEB[k].desc)).join('')
+    + Object.keys(CTR).map(k => nwRow(CTR[k].c, CTR[k].g, CTR[k].name, CTR[k].desc)).join('')],
   rating: ['Rating', () => nwRow('#7d93ff', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
     + nwRow('#4fd6a8', '⇄', 'Matchmaking', 'Klyde first looks for players near your rating. After 30 s a glowing atom appears in the corner: tap it to expand the search to all ratings. After 1:30 without a full match, lab bots fill the empty seats. Matches with bots count half.')
     + RIVALS.map(([r, n], i) => nwRow(['#9aa0ab', '#4fd6a8', '#7d93ff', '#e982ff', '#ffd36b'][i % 5], '★', n, r ? r + '+' : '')).join('')]
@@ -2263,19 +2580,28 @@ function arenaStart() {
 const arenaAlive = team => Object.values(arena.mem).filter(p => p.team !== team && !arena.state[p.u].out);
 function arenaTarget(team) {                     // attacks go to the rival who is furthest ahead
   const al = arenaAlive(team); if (!al.length) return null;
-  al.sort((x, y) => arena.state[y.u].best - arena.state[x.u].best || Math.random() - .5);
+  al.sort((x, y) => ((arena.state[y.u].stg || 0) - (arena.state[x.u].stg || 0)) || arena.state[y.u].best - arena.state[x.u].best || Math.random() - .5);
   return Math.random() < .7 ? al[0].u : al[Math.floor(Math.random() * al.length)].u;
 }
 function arenaSendAtk(from, to, t) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, { u: from, k: 'atk', to, t }); arenaApplyAtk(to, t); if (from === a.me) vs.sent++ }
 function arenaSendBrk(from, to) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, { u: from, k: 'brk', to }); arenaApplyBrk(to); if (from === a.me) vs.sent++ }
-function arenaApplyAtk(to, t) { const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiReceive(t); AIC = k } }
-function arenaApplyBrk(to) { const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiBreak(); AIC = k } }
+function arenaApplyAtk(to, t) { if (to === arena.me) { vsIncoming(t); return } const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiReceive(t); AIC = k } }
+function arenaApplyBrk(to) { if (to === arena.me) { vsBreak(); return } const b = arena.bots.find(x => x.u === to); if (b && arena.isHost()) { const k = AIC; AIC = b.ctx; aiBreak(); AIC = k } }
+function arenaSendDeb(from, to, id) { const a = arena; a.st.push(`rooms2/${a.room}/ev`, { u: from, k: 'deb', to, id }); arenaApplyDeb(to, id) }
+function arenaApplyDeb(to, id) {
+  const a = arena; if (!a || !DEB[id]) return;
+  if (DEB[id].dur && a.state[to]) a.state[to].tdeb = time + DEB[id].dur;
+  if (to === a.me) { vsHit(id); return }
+  const b = a.bots.find(x => x.u === to); if (b && a.isHost()) { const k = AIC; AIC = b.ctx; aiDebuff(id); AIC = k }
+}
 function arenaEvent(e) {
   const a = arena; if (!a || !e || !vs || vs.done) return;
   if (e.u === a.me || (a.isHost() && a.bots.some(b => b.u === e.u))) return;    // my own events
-  if (e.k === 'prog') { const s = a.state[e.u]; if (s) { s.best = e.best; s.fill = e.fill } }
+  if (e.k === 'prog') { const s = a.state[e.u]; if (s) { s.best = e.best; s.fill = e.fill; s.stg = e.stg || 0; s.cyc = e.cyc || 0 } }
   else if (e.k === 'atk') { if (e.to === a.me) vsIncoming(e.t); else arenaApplyAtk(e.to, e.t) }
   else if (e.k === 'brk') { if (e.to === a.me) vsBreak(); else arenaApplyBrk(e.to) }
+  else if (e.k === 'deb') { arenaApplyDeb(e.to, e.id) }
+  else if (e.k === 'chat') { chatEvent(e) }
   else if (e.k === 'out') { arenaMarkOut(e.u) }
   arenaFocus();
 }
@@ -2297,9 +2623,9 @@ function arenaLeftCheck() {
 function arenaClaim(team, why, who) { const a = arena; a.st.tx(`rooms2/${a.room}/winner`, c => c ? undefined : { team, why, who: who || '', by: a.me }) }
 function arenaFocus() {                         // the rival shown in the side panel: the one furthest ahead
   const a = arena; if (!a || !vs) return; const mine = a.mem[a.me].team;
-  const rv = Object.values(a.mem).filter(p => p.team !== mine).sort((x, y) => (a.state[x.u].out - a.state[y.u].out) || a.state[y.u].best - a.state[x.u].best)[0];
+  const rv = Object.values(a.mem).filter(p => p.team !== mine).sort((x, y) => (a.state[x.u].out - a.state[y.u].out) || ((a.state[y.u].stg || 0) - (a.state[x.u].stg || 0)) || a.state[y.u].best - a.state[x.u].best)[0];
   if (!rv) return; const s = a.state[rv.u];
-  vs.opp.name = rv.name; vs.opp.best = s.best; vs.opp.fill = s.fill; vs.opp.snap = (a.snaps || {})[rv.u] ? a.snaps[rv.u].s : ''; vs.opp.bot = !!rv.bot; vs.opp.out = s.out;
+  vs.opp.name = rv.name; vs.opp.best = s.best; vs.opp.fill = s.fill; vs.opp.snap = (a.snaps || {})[rv.u] ? a.snaps[rv.u].s : ''; vs.opp.bot = !!rv.bot; vs.opp.out = s.out; vs.opp.stg = s.stg || 0; vs.opp.cyc = s.cyc || 0;
 }
 function arenaBotSnap(b) {                      // a bot's flask, packed from the bottom, for the other players' side panels
   const items = vsEndless() ? b.ai.parts.map(t => ({ t })) : [...b.ai.list.map(t => ({ t })), ...b.ai.inert.map(x => ({ t: x.v, inert: 1 }))];
@@ -2310,19 +2636,26 @@ function arenaBotSnap(b) {                      // a bot's flask, packed from th
 function arenaTick(dt) {
   const a = arena; if (!a || a.phase !== 'match' || !vs || vs.done) return;
   const R = `rooms2/${a.room}`;
-  a.sendT -= dt; if (a.sendT <= 0) { a.sendT = 1; if (!a.state[a.me].out) a.st.push(`${R}/ev`, { u: a.me, k: 'prog', best: vsMyBest(), fill: +vsMyFill().toFixed(2) }) }
+  a.sendT -= dt; if (a.sendT <= 0) { a.sendT = 1; if (!a.state[a.me].out) a.st.push(`${R}/ev`, { u: a.me, k: 'prog', best: vsMyBest(), fill: +vsMyFill().toFixed(2), stg: vs.clears, cyc: vs.cyc }) }
   a.snapT -= dt; if (a.snapT <= 0) { a.snapT = .8; if (!a.state[a.me].out) a.st.set(`${R}/snap/${a.me}`, { s: blobs.filter(b => !b.kind).map(b => [b.t, Math.round(b.cx), Math.round(b.cy), b.inert > time ? 1 : 0].join(',')).join(';').slice(0, 1990) }) }
   if (a.isHost()) {
     const k = AIC;
     for (const b of a.bots) { if (a.state[b.u].out || vs.done) continue; AIC = b.ctx; aiStepFor()(dt) }
     AIC = k;
-    a.botT -= dt; if (a.botT <= 0) { a.botT = 1; for (const b of a.bots) if (!a.state[b.u].out) { a.st.push(`${R}/ev`, { u: b.u, k: 'prog', best: b.o.best || 0, fill: +(b.o.fill || 0).toFixed(2) }); a.st.set(`${R}/snap/${b.u}`, { s: arenaBotSnap(b).slice(0, 1990) }) } }
+    for (const b of a.bots) {              // bots throw a few debuffs too
+      if (a.state[b.u].out || vs.done) continue;
+      if (b.dLeft == null) { b.dLeft = 3; b.dT = 30 + Math.random() * 40 }
+      b.dT -= dt; if (b.dT > 0 || b.dLeft <= 0) continue; b.dT = 35 + Math.random() * 35;
+      const id = aiPickDeb(false), tg = arenaAlive(b.team).filter(p => !DEB[id].dur || !(a.state[p.u].tdeb > time)).sort((x, y) => (a.state[y.u].stg || 0) - (a.state[x.u].stg || 0))[0];
+      if (tg) { b.dLeft--; arenaSendDeb(b.u, tg.u, id); botChat(b.u, ['t5', 't4', 't1'][Math.floor(Math.random() * 3)], 'all') }
+    }
+    a.botT -= dt; if (a.botT <= 0) { a.botT = 1; for (const b of a.bots) if (!a.state[b.u].out) { a.st.push(`${R}/ev`, { u: b.u, k: 'prog', best: b.o.best || 0, fill: +(b.o.fill || 0).toFixed(2), stg: b.o.stg || 0, cyc: b.o.cyc || 0 }); a.st.set(`${R}/snap/${b.u}`, { s: arenaBotSnap(b).slice(0, 1990) }) } }
   }
   arenaFocus();
 }
 function arenaFinish(won, why, w) {
   const a = arena; if (!a) return;
-  a.phase = 'done'; vs.done = true; state = won ? 'won' : 'vsover'; aim = false;
+  a.phase = 'done'; vs.done = true; setTimeout(chatUI, 0); state = won ? 'won' : 'vsover'; aim = false;
   const mine = a.mem[a.me].team, avg = t => { const ps = Object.values(a.mem).filter(p => p.team === t); return ps.reduce((q, p) => q + p.r, 0) / ps.length };
   const rt = rateMatch(a.sub, avg(mine), avg(1 - mine), won, Object.values(a.mem).some(p => p.bot));
   const coins = won ? VSREWARD.pvp.win : VSREWARD.pvp.loss; S.coins += coins; S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
@@ -2333,7 +2666,7 @@ function arenaFinish(won, why, w) {
   arenaCancel(); arena = null;
   if (won) { tone(523, .2, 'triangle', .2); tone(659, .2, 'triangle', .2, .15); tone(784, .4, 'triangle', .2, .3); burst(200, 250, '#ffd36b', 80); vib([30, 40, 30, 40, 80]) }
   else { noise(.5, .25); tone(150, .5, 'sawtooth', .12); vib([120, 80, 240]); shake = 10 }
-  setTimeout(() => modal(`<div class="kick">PVP · ${s.name.toUpperCase()} · ${FMTS[a.n].toUpperCase()}</div>${orb(won ? (end ? '#9be36a' : el[2]) : '#3a2754', won ? (end ? 'H₂O' : el[0]) : '✕')}<h2>${won ? (a.n > 1 ? 'Your team wins!' : 'You win!') : (a.n > 1 ? 'Your team lost' : 'You lost')}</h2><p>${why2}</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}</div>
+  setTimeout(() => modal(`<div class="kick">PVP · ${s.name.toUpperCase()} · ${FMTS[a.n].toUpperCase()}</div>${orb(won ? (end ? '#9be36a' : el[2]) : '#3a2754', won ? (end ? 'H₂O' : el[0]) : '✕')}<h2>${won ? (a.n > 1 ? 'Your team wins!' : 'You win!') : (a.n > 1 ? 'Your team lost' : 'You lost')}</h2><p>${why2}</p><p class="regen">Reached · ${vsStageTxt()}</p><div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}</div>
     <div class="rchange">${sunBadge(rt.before, 'sm')}<b>→</b>${sunBadge(rt.after, 'big')}<span class="${rt.d >= 0 ? 'up' : 'down'}">${rt.d >= 0 ? '+' : ''}${rt.d}</span></div><p class="regen">${rivalName(rt.after)}</p>
     <div class="row"><button class="btn" data-a="vsagain">Find another match</button><button class="btn ghost" data-a="vslobby">Lobby</button></div>`), won ? 900 : 1300);
 }
