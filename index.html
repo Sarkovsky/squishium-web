@@ -967,7 +967,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='theme'){S.pass.theme=!S.pass.theme;applyTheme();save();openShop('pass');return}if(a==='daily'){if(S.pass.active&&S.lastDaily!==today()){S.lastDaily=today();S.coins+=20;save()}openShop('pass');return}
   if(a==='endpass'){S.pass.active=false;applyTheme();S.lives=Math.min(S.lives,MAXL);save();openShop('pass');return}
   if(a==='close')closeModal();else if(a==='map'){closeModal();toMap()}else if(a==='retry'){closeModal();brief(mode==='endless'?'endless':cur)}else if(a==='next'){closeModal();cur+1<LEVELS.length?brief(cur+1):toMap()}
-  else if(a==='go'){const i=b.dataset.i;closeModal();start(i==='endless'||i==='tc'?i:+i)}
+  else if(a==='go'){const i=b.dataset.i;closeModal();start(i==='endless'||DLV[i]?i:+i)}
   else if(a==='shop')openShop();else if(a.startsWith('buy:'))buy(a.slice(4));else if(a.startsWith('tab:'))openShop(a.slice(4));else if(a==='quit'){$('ov').classList.remove('on');modalDone=null;paused=false;accident('quit')}
   else if(a==='hour'){devOffset+=HOUR;regen();save();openShop()}else if(a==='reset'){S=blank();save();openShop()}else if(a==='unlock'){for(let i=0;i<LEVELS.length;i++)S.stars[i]=S.stars[i]||1;save();closeModal();renderMap()}});
 const orb=(c,g,cls='big')=>`<div class="${cls}" style="background:${c}">${g}</div>`;
