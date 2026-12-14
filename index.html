@@ -1819,7 +1819,7 @@ function vsClear() {                       // I cleared a stage
     for (const b of blobs.slice()) if (!b.kind && !b.lbl && b.t >= lv.goal) { burst(b.cx, b.cy, EL[b.t][2], 40); kill(b); score += 50 }
     if (vs.sub === 'decay' || wrap) vsReseed(); else { lv.goal = VS_ST[vs.stg]; lv.name = 'Make ' + EL[lv.goal][1] }
   }
-  pop(W / 2, TOP + 70, msg, 24, '#ffd36b'); rings.push({ x: W / 2, y: TOP + 70, l: 1 });
+  pop(W / 2, TOP + 70, msg, 24, '#ffd36b'); rings.push({ x: W / 2, y: TOP + 70, l: 1 }); aiChat('mine');
   vsBar();
 }
 function vsReseed() {                      // a fresh flask for the next Decay stage, or a new Stellar cycle
@@ -1876,7 +1876,7 @@ function vsThrow(id) {
   if (!to) { toast(d.dur ? 'Every rival is already under a timed debuff' : 'No rival to hit'); return }
   if (free) vs.dFree[id]--; else { S.deb[id]--; vs.dUsed++; save() }
   vs.dCd = time + VS_DCD; vs.sent++;
-  if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiDebuff(id); AIC = k } else arenaSendDeb(arena.me, to, id);
+  if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiDebuff(id); AIC = k; aiChat('hit') } else arenaSendDeb(arena.me, to, id);
   pop(W / 2, TOP + 40, 'Sent · ' + d.name, 20, d.c); tone(300, .2, 'square', .08); tone(600, .2, 'square', .06, .1); vib(30);
   dsheet(false); renderTray();
 }
@@ -2017,6 +2017,14 @@ function chatSend(m) {                    // m: a quick chat id, or { t: text }
   if (vs.kind === 'pvp' && arena) arena.st.push(`rooms2/${arena.room}/ev`, Object.assign({ u: arena.me, k: 'chat', to, team: arena.mem[arena.me].team }, msg));
   else if (vs.kind === 'pve' && Math.random() < .6) setTimeout(() => { if (vs && !vs.done) chatShow(vs.opp.name, { q: chatReply(msg) }, 'all') }, 1200 + Math.random() * 1800);
 }
+function aiChat(ev) {                   // PvE: Kiev (cheeky) or Sar (friendly) reacts to the match
+  if (!vs || vs.kind !== 'pve' || vs.done || prefs().chat === 'off' || time < (vs.aiChatT || 0)) return;
+  const L = vs.easy ? { start: ['g7'], mine: ['g1', 'g8'], theirs: ['g6', 'g4'], full: ['g4', 'g3'], hit: ['g6'], end: ['g8'] }
+    : { start: ['g7', 't8'], mine: ['g1', 't1', 't8'], theirs: ['t2', 't3', 't8'], full: ['t6', 't2', 't1'], hit: ['t1', 't3'], end: ['g8'] };
+  const chance = { start: .9, mine: .3, theirs: .35, full: .4, hit: .5, end: .9 }[ev] || 0;
+  if (Math.random() > chance) return; const l = L[ev]; vs.aiChatT = time + 12;
+  setTimeout(() => { if (vs && (ev === 'end' || !vs.done)) chatShow(vs.opp.name, { q: l[Math.floor(Math.random() * l.length)] }, 'all') }, 700 + Math.random() * 1200);
+}
 function chatReply(msg) { const nice = msg.q && msg.q[0] === 'g'; const l = nice ? ['g6', 'g7', 'g8', 't8'] : ['t1', 't2', 't6', 't8', 'g7']; return l[Math.floor(Math.random() * l.length)] }
 function chatShow(name, msg, to, me) {    // a bubble in the feed; it fades after 6 s
   const pr = prefs().chat; if (pr === 'off' || (!me && msg.t && pr !== 'on')) return;
@@ -2092,7 +2100,7 @@ function vsMyBest() { if (vsEndless()) return vs.mols; let m = 0; for (const b o
 function vsTick(dt) {
   if (!vs || vs.done || (state !== 'play' && !(state === 'vsout' && vs.kind === 'pvp'))) return;
   vs.t += dt;
-  if (state === 'play') { if (vs.pend) { vs.pend = 0; vsClear() } DANGER = vsDanger(); vsDebTick(dt) }
+  if (state === 'play') { if (vs.pend) { vs.pend = 0; vsClear() } DANGER = vsDanger(); vsDebTick(dt); if (vs.kind === 'pve' && vsMyFill() > .85) aiChat('full') }
   if (vs.kind === 'pve') { AIC = pveCtx(); aiStepFor()(dt) }
   else if (vs.net) vs.net.tick(dt);
   vs.barT = (vs.barT || 0) - dt; if (vs.barT <= 0) { vs.barT = .2; vsBar() }
@@ -2112,6 +2120,7 @@ function aiClear(a) {                    // the AI cleared a stage: the same lad
   if (a.stg >= n) { a.stg = 0; a.cyc++; wrap = true }
   if (vs.sub === 'decay' || (wrap && vs.sub === 'fusion')) { a.list = vsLevelAt(a.stg, a.cyc).seed.map(s => s[0]); a.inert = [] }
   AIC.o.stg = a.clears; AIC.o.cyc = a.cyc;
+  if (vs.kind === 'pve' && a === vs.ai) aiChat('theirs');
 }
 const aiFx = (a, k) => !!(a.fx && a.fx[k] > time);
 const aiSlow = a => ['dark', 'smoke', 'gust', 'static', 'shaky'].some(k => aiFx(a, k));
@@ -2318,11 +2327,12 @@ function vsStart(kind, opts) {
   vs.opp.best = vsEndless() ? 0 : vsSub().base;
   if (kind === 'pve') { vs.r = pveRating(); vs.ai = aiNew(); AIC = pveCtx(); vs.opp.name = vs.easy ? 'Sar' : 'Kiev'; vs.opp.rank = vs.easy ? 'Easy mode' : rivalName(vs.r) }
   start('vs');
-  vsBar();
+  vsBar(); setTimeout(() => aiChat('start'), 2500);
 }
 function vsFinish(won, why, remote) {
   if (!vs || vs.done) return;
-  setTimeout(chatUI, 0);
+  if (vs.kind === 'pve') { vs.aiChatT = 0; aiChat('end') }
+  setTimeout(chatUI, 8000);
   if (vs.kind === 'pvp') { if (!remote) vs.net.claimMine(won, why); else arenaFinish(won, why, remote); return }   // the room's winner field decides
   vs.done = true; state = won ? 'won' : 'vsover'; aim = false;
   const r = vs.kind === 'pve' ? (won ? Math.ceil((vs.easy ? VSREWARD.easy : pveReward(vs.r)) * PVE_COIN) : 0) : (won ? VSREWARD.pvp.win : VSREWARD.pvp.loss);
