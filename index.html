@@ -895,7 +895,7 @@ function closeModal(){$('ov').classList.remove('on');const f=modalDone;modalDone
 let skipInter=false;
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a.startsWith('st:')){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0;showScreen('voyage')}stBrief(+a.slice(3));return}if(a.startsWith('stgo:')){closeModal();start('s'+a.slice(5));return}if(a==='stmap'){closeModal();if(screen==='game'){state='idle';paused=false;DANGER=DANGER0}showScreen('voyage');return}
-  if(a.startsWith('ad:')){const w=a.slice(3);if(w!=='double'&&w!=='coins')closeModal();rewardAd(w);return}
+  if(a.startsWith('ad:')){if(!ADS_ON)return;const w=a.slice(3);if(w!=='double'&&w!=='coins')closeModal();rewardAd(w);return}
   if(a==='giveup'){closeModal();paused=false;accident('time');return}
   if(a.startsWith('rm:')){rmBuy(a.slice(3));return}if(a.startsWith('rmok:')){rmGrant(a.slice(5));return}
   if(a==='sg'){signInGoogle();return}if(a==='sf'){signInFacebook();return}if(a==='se'){emailForm('create');return}if(a.startsWith('emform:')){emailForm(a.slice(7));return}
@@ -938,8 +938,9 @@ function brief(i){if(typeof i==='string'&&i[0]==='s')return stBrief(+i.slice(1))
 // ---------- shop ----------
 // ================= monetization (prototype mockups) =================
 const today=()=>new Date(now()).toDateString();
+const ADS_ON=false;   // ads are switched off for now: no reward ads, no ad buttons, no 'watch an ad' revive
 const ADCAP=6;
-function adsLeft(){if(S.ads.day!==today())return ADCAP;return Math.max(0,ADCAP-S.ads.n)}
+function adsLeft(){if(!ADS_ON)return 0;if(S.ads.day!==today())return ADCAP;return Math.max(0,ADCAP-S.ads.n)}
 let adTimer=null;
 /** Shows a placeholder ad. kind 'reward' must play 5 s to pay out; 'inter' can be skipped after 3 s. */
 function showAd(kind,onReward,onCancel){const ov=$('adov'),T=kind==='reward'?5:3;let left=T;const wasPaused=paused;paused=true;
@@ -951,7 +952,7 @@ function showAd(kind,onReward,onCancel){const ov=$('adov'),T=kind==='reward'?5:3
     if(left<=0){clearInterval(adTimer);if(kind==='reward'){$('adDone').classList.remove('hidden');$('adSkip').classList.add('hidden')}else{$('adSkip').disabled=false;$('adSkip').textContent='Close'}}
     else if(kind==='inter')$('adSkip').textContent='Skip in '+Math.ceil(left)},100);
   if(kind==='reward')$('adSkip').classList.remove('hidden')}
-const adBtn=(a,label)=>adsLeft()>0?`<button class="btn" style="background:#7ff3ff;color:#06303a" data-a="ad:${a}">▶ Watch ad · ${label}</button>`:`<button class="btn ghost" disabled>No more ads today</button>`;
+const adBtn=(a,label)=>!ADS_ON?'':adsLeft()>0?`<button class="btn" style="background:#7ff3ff;color:#06303a" data-a="ad:${a}">▶ Watch ad · ${label}</button>`:`<button class="btn ghost" disabled>No more ads today</button>`;
 function rewardAd(what){showAd('reward',()=>{
   if(what==='life'){S.lives=Math.min(maxL(),S.lives+1);if(S.lives>=maxL())S.lifeAt=now();save();tickRegen();toastAny('+1 life');if(screen==='game'&&state!=='play')toMap();else if(screen==='map')renderMap();else if(screen==='home')renderHome()}
   else if(what==='coins'){S.coins+=5;save();openShop('coins');toastAny('+5 coins')}
@@ -996,7 +997,7 @@ function passXP(){}
 function offerLeft(){if(!S.offerT0)S.offerT0=now();return S.offerT0+48*HOUR-now()}
 function fmtL(ms){const s2=Math.max(0,Math.floor(ms/1000));return Math.floor(s2/3600)+'h '+String(Math.floor(s2%3600/60)).padStart(2,'0')+'m'}
 const money=k=>`<button class="btn gold" data-a="rm:${k}">${RM[k].price}</button>`;
-const adRow=(what,title)=>`<div class="item"><i style="background:#7ff3ff">▶</i><div><b>${title}</b><small>${adsLeft()} of ${ADCAP} reward ads left today</small></div>${adsLeft()?`<button class="btn" style="background:#7ff3ff;color:#06303a" data-a="ad:${what}">Watch</button>`:'<span></span>'}</div>`;
+const adRow=(what,title)=>!ADS_ON?'':`<div class="item"><i style="background:#7ff3ff">▶</i><div><b>${title}</b><small>${adsLeft()} of ${ADCAP} reward ads left today</small></div>${adsLeft()?`<button class="btn" style="background:#7ff3ff;color:#06303a" data-a="ad:${what}">Watch</button>`:'<span></span>'}</div>`;
 function passHTML(){const dl=S.pass.active&&S.lastDaily!==today();
   return `<div class="item" style="grid-template-columns:1fr auto"><div><b>${S.pass.active?'Monthly Pass active ✓':'Monthly Pass · '+RM.pass.price}</b><small>Renews monthly · cancel any time</small></div>${S.pass.active?'<span class="pill">Active</span>':money('pass')}</div>
   <div class="sect">What you get</div>
@@ -1021,7 +1022,7 @@ function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen===
     +`<div class="sect">In-game packs · real money</div>`+['kit','crate'].map(k=>`<div class="item"><i style="background:${k==='kit'?'#7ff3ff':'#ff5d8f'}">${k==='kit'?'K':'M'}</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
     +`<div class="sect">You have</div><p style="text-align:left">${ALLPU.map(k=>`${SP[k].name} ${S.inv[k]}`).join(' · ')}</p>`}
   if(shopTab==='coins'){body=`<div class="sect">Gold coins</div>`+['coins_100','coins_550','coins_1200','coins_2600'].map(k=>`<div class="item"><i style="background:#ffc93b;color:#3a2504">$</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
-    +`<div class="sect">Free bonus</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Clear levels</b><small>12 to 20 coins for a first clear, 3 to 5 on replays. Watch an ad after a win to double them.</small></div><span></span></div>`}
+    +`<div class="sect">Free bonus</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Clear levels</b><small>12 to 20 coins for a first clear, 3 to 5 on replays.${ADS_ON?' Watch an ad after a win to double them.':''}</small></div><span></span></div>`}
   if(shopTab==='pass')body=passHTML();
   modal(`<div class="kick">LAB SUPPLY SHOP</div><h2>Shop</h2><div class="bar" style="justify-content:center"><div class="pill"><div class="lives">${lifeHTML(S.lives)}</div></div><div class="pill"><span class="coin"></span>${S.coins}</div></div>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab${shopTab===k?' on':''}" data-a="tab:${k}">${n}</button>`).join('')}</div>
