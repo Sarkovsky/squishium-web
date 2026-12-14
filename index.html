@@ -1303,7 +1303,7 @@ function endlessUpdate(dt){resTick(dt);if(!chaos){const lim=([10,14,20][chambers
   const ns=STAGES.filter(s=>score>=s).length-1;if(ns>stage){stage=ns;const na=STAGE_ATOMS[stage].filter(a=>atomOK(CI[a]));if(na.length)toast('New atoms arriving: '+na.map(a=>CEL[CI[a]][1]).join(' and ')+'. New recipes unlocked.');renderBook()}
   if(!chaos){if(score>=CHAOS&&!vs){chaos=true;layout(1);toast('Chaos lab! One big flask, every recipe at once. Pair identical molecules to bottle them.')}else{const n=chamberWant();if(n!==chambers.length){const up=n>chambers.length;layout(n);if(up){toast('Chamber '+n+' is open. Watch both targets!');vib([20,40,20])}}}}}
 // ---------- Resonance (Compound lab, solo only): a finished molecule bonds only when you hit its frequency ----------
-// Each molecule has a target pitch. Any octave counts, so low and high voices both work. The band is about ±9 semitones
+// Each molecule has a target pitch. Any octave counts, so low and high voices both work. The band is about ±5 semitones
 // for a normal molecule; see RES_VAR for the variants.
 // Input: the microphone (pitch detected on the phone, nothing recorded or sent) or a slider for anyone without one.
 // Off in PvP and PvE races: a shared room would be too noisy to be fair.
@@ -1322,12 +1322,12 @@ const RES_RANGES = { low: [75, 1100], high: [200, 1500] };
 const resRange = () => RES_RANGES[prefs().vrange] || RES_RANGES.low;
 const resPos = hz => { const [a, b] = resRange(); return Math.max(0, Math.min(100, Math.log(hz / a) / Math.log(b / a) * 100)) }, resHzAt = f => { const [a, b] = resRange(); return a * (b / a) ** f };
 const resCents = (hz, target) => { if (!hz) return null; let c = 1200 * Math.log2(hz / target); if (prefs().anyOct) c = ((c % 1200) + 1800) % 1200 - 600; return c };   // "any octave counts" is an option in Settings
-// Each waiting molecule gets a window: [cents below the note, cents above, score bonus]. ±900 cents is about ±9 semitones: wide, so the band is easy to find.
-const RES_VAR = [['Normal', 900, 900, 1, 4], ['Narrow', 420, 420, 1.5, 2], ['Wide', 1200, 1200, 1, 2], ['Low spread', 1500, 420, 1.2, 2], ['High spread', 420, 1500, 1.2, 2]];
+// Each waiting molecule gets a window: [cents below the note, cents above, score bonus]. ±520 cents is about ±5 semitones, so the band is easy to find.
+const RES_VAR = [['Normal', 520, 520, 1, 4], ['Narrow', 240, 240, 1.5, 2], ['Wide', 900, 900, 1, 2], ['Low spread', 1000, 240, 1.2, 2], ['High spread', 240, 1000, 1.2, 2]];
 // with "Any octave counts" a note is folded to within half an octave, so a band must stay under that or every note would count
 const resCap = v => prefs().anyOct ? Math.min(v, 540) : v;
 function resVariant() { const tot = RES_VAR.reduce((q, v) => q + v[4], 0); let r = Math.random() * tot; for (const v of RES_VAR) { r -= v[4]; if (r <= 0) return v } return RES_VAR[0] }
-const resIn = (c, p) => c != null && c >= -resCap(p ? p.dn : 900) && c <= resCap(p ? p.up : 900);
+const resIn = (c, p) => c != null && c >= -resCap(p ? p.dn : 520) && c <= resCap(p ? p.up : 520);
 function resQueue(id, r) { if (!res.q.some(p => p.id === id)) { const v = resVariant(); const [lo0, hi0] = resRange(), a0 = Math.log(lo0 * 2 ** (v[1] / 1200)), b0 = Math.log(hi0 / 2 ** (v[2] / 1200)); res.q.push({ id, r, t0: time, vn: v[0], dn: v[1], up: v[2], bonus: v[3], hz: Math.round(Math.exp(a0 + Math.random() * (b0 - a0))) }); resUI(true) } }
 function resPitch() {          // autocorrelation pitch detector, 80–1000 Hz
   const an = res.an; if (!an) return 0;
