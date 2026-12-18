@@ -247,9 +247,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .dgrid button:disabled{opacity:.4}
 .tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
 .playrow{position:relative;display:flex;flex:1;min-height:0;margin-top:4px}.playrow .fig{margin-top:0;flex:1}
-.tray.rail{position:absolute;left:0;top:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(2,48px);grid-auto-rows:min-content;align-content:start;gap:6px 4px;width:100px;margin:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 8px 1px;scrollbar-width:none}.tray.rail::-webkit-scrollbar{display:none}
+.tray.rail{position:absolute;left:0;top:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(var(--rc,2),48px);grid-auto-rows:min-content;align-content:center;gap:8px 4px;width:calc(var(--rc,2)*48px + (var(--rc,2) - 1)*4px);margin:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 8px 1px;scrollbar-width:none}.tray.rail::-webkit-scrollbar{display:none}
 .rail .pu{min-height:48px;width:48px;padding:5px 1px 3px}.rail .pu i{width:24px;height:24px}.rail .pu span{font-size:8.5px;max-width:46px;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:700px){#game.screen{max-width:760px}.tray.rail{grid-template-columns:repeat(3,54px);width:170px;gap:8px 4px}.rail .pu{width:54px;min-height:54px}.rail .pu span{font-size:9.5px;max-width:52px}}
+@media (min-width:700px){#game.screen{max-width:760px}.tray.rail{grid-template-columns:repeat(var(--rc,3),54px);width:calc(var(--rc,3)*54px + (var(--rc,3) - 1)*4px);gap:10px 4px}.rail .pu{width:54px;min-height:54px}.rail .pu span{font-size:9.5px;max-width:52px}}
 .rail .pu em{top:-5px;right:-3px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 4px}
 .rail .pu em.buy{background:#2a1a06;color:var(--gold,#ffd36b);border:1px solid #ffd36b88;font-size:10px}
 .rail .pu.cd{opacity:.4}.rail .rsep{grid-column:1/-1;height:1px;margin:2px 4px;background:var(--line)}
@@ -1656,7 +1656,11 @@ function renderTray(){const ks=trayKeys(),cd=vs&&!vs.done?Math.max(0,Math.ceil(v
   for(const k of ks){const d=DEB[k],p=d||SP[k],g=d?'d':'p';if(vs&&g!==sec){if(sec)h+='<div class="rsep"></div>';sec=g}
     const n=d?vsDCount(k):S.inv[k]||0,dis=d&&(cd>0||(vs.dUsed>=VS_DMAX&&!(vs.dFree[k]>0)));
     h+=`<button class="pu${dis?' cd':''}" data-k="${k}" aria-label="${p.name} · ${n} left"><i style="background:${p.c}">${p.g}</i><span>${lab(k)}</span><em class="${n?'':'buy'}">${n||itemPrice(k)}</em></button>`}
-  $('tray').innerHTML=h}
+  $('tray').innerHTML=h;if(railFit())resize()}
+function railFit(){                      // as few columns as fit the height: one for a solo stage, more when there are many items
+  const t=$('tray'),ph=t.parentElement.clientHeight;if(!ph)return false;
+  const big=innerWidth>=700,gap=big?10:8,iH=(big?54:48)+gap,rows=Math.max(1,Math.floor((ph-16+gap)/iH)),n=t.querySelectorAll('.pu').length;
+  const rc=String(Math.min(big?3:2,Math.max(1,Math.ceil(n/rows))));if(t.style.getPropertyValue('--rc')===rc)return false;t.style.setProperty('--rc',rc);return true}
 $('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;railTap(b.dataset.k)});
 function usePU(k){if(k==='tilt'&&tilt)return;sideFail('nopu');
   if(vs&&!vs.done&&(k==='jacket'||k==='stab')){const timed=Object.keys(vs.fx).some(x=>vs.fx[x]>time),decay=mode==='levels'&&lv&&lv.test;
@@ -1724,7 +1728,7 @@ let sc=1,ox=0,oy=0,dpr=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
   // the item rail covers the left edge: fit the flask and its HUD (L-18 … R+18) into the space to its right
   const t=$('tray'),rail=t&&t.offsetWidth?t.offsetWidth+8:0,vl=L-18,vw=R-L+36;sc=Math.min((w-rail)/vw,h/H);ox=rail+((w-rail)-vw*sc)/2-vl*sc;oy=(h-H*sc)/2}
-const ro=new ResizeObserver(resize);ro.observe(fig);
+const ro=new ResizeObserver(()=>{railFit();resize()});ro.observe(fig);
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f>0?255:0,k=Math.abs(f);r+=(m-r)*k;g+=(m-g)*k;b+=(m-b)*k;return `rgb(${r|0},${g|0},${b|0})`}
 function fillGrad(c,cx,cy,r){const th=S.cos.atom;
   if(th==='marsh'){const g=ctx.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r*1.1);g.addColorStop(0,'#fffaf3');g.addColorStop(.6,shade(c,.72));g.addColorStop(1,shade(c,.45));ctx.fillStyle=g;ctx.fill();ctx.lineWidth=Math.max(2,r*.12);ctx.strokeStyle='rgba(196,140,90,.8)';ctx.stroke();return}
