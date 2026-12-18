@@ -246,6 +246,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .dgrid button em{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;background:#ff5d8f;color:#fff;border-radius:8px;padding:0 5px}
 .dgrid button:disabled{opacity:.4}
 .tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.playrow{position:relative;display:flex;flex:1;min-height:0;margin-top:4px}.playrow .fig{margin-top:0;flex:1}
+.tray.rail{position:absolute;left:0;top:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(2,48px);grid-auto-rows:min-content;align-content:start;gap:6px 4px;width:100px;margin:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 8px 1px;scrollbar-width:none}.tray.rail::-webkit-scrollbar{display:none}
+.rail .pu{min-height:48px;width:48px;padding:5px 1px 3px}.rail .pu i{width:24px;height:24px}.rail .pu span{font-size:8.5px;max-width:46px;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:700px){#game.screen{max-width:760px}.tray.rail{grid-template-columns:repeat(3,54px);width:170px;gap:8px 4px}.rail .pu{width:54px;min-height:54px}.rail .pu span{font-size:9.5px;max-width:52px}}
+.rail .pu em{top:-5px;right:-3px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 4px}
+.rail .pu em.buy{background:#2a1a06;color:var(--gold,#ffd36b);border:1px solid #ffd36b88;font-size:10px}
+.rail .pu.cd{opacity:.4}.rail .rsep{grid-column:1/-1;height:1px;margin:2px 4px;background:var(--line)}
 .pu{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px}
 .pu i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Fredoka;font-style:normal;color:#2a1235}
 .pu span{font-size:11px;color:var(--mute);white-space:nowrap}
@@ -262,10 +269,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="pt hidden" id="pt5" style="grid-template-rows:20px 40px"><div class="ptl" style="grid-column:1/9">Period 5 (part) · lit = in the flask · Tc has no stable form</div></div>
   <div class="book hidden" id="book"></div>
   <div class="vsbar hidden" id="vsbar"></div>
+  <div class="playrow"><div class="tray rail" id="tray"></div>
   <div class="fig" id="fig"><canvas id="c"></canvas><div class="toast" id="toast" style="opacity:0"></div>
-    <div class="tilt hidden" id="tiltUI"><button id="tL" aria-label="Tilt left">◀</button><p>Tilt your phone<br>or tap a side</p><button id="tR" aria-label="Tilt right">▶</button></div></div>
+    <div class="tilt hidden" id="tiltUI"><button id="tL" aria-label="Tilt left">◀</button><p>Tilt your phone<br>or tap a side</p><button id="tR" aria-label="Tilt right">▶</button></div></div></div>
   <div class="res hidden" id="res"></div>
-  <div class="tray" id="tray"></div>
   <div class="dsheet hidden" id="dsheet"></div>
   <button class="chatbtn hidden" id="chatBtn" aria-label="Chat">💬</button>
   <div class="chatfeed" id="chatFeed"></div>
@@ -1129,6 +1136,23 @@ const PACKS=[
   {id:'pk_fork',name:'Tune pack',give:{fork:2},price:80,mode:'Compound lab'},
   {id:'pk_decay',name:'Shield pack',give:{stab:2,jacket:2},price:130,mode:'Decay lab'}];
 const ALLPU=['time','cat','bomb','tilt','core','spark','stab','jacket','fork'];
+// single prices, for buying on the spot during a stage or match (packs stay cheaper per item)
+const PU_PRICE={time:25,cat:25,bomb:35,tilt:25,core:45,spark:30,stab:40,jacket:40,fork:40,clear:30};
+const itemPrice=k=>{const b=DEB[k]?DEB[k].price:PU_PRICE[k]||50;return vs&&vs.kind==='pve'?Math.ceil(b*.3):b};   // PvE: 70% less
+let buyArm={k:null,t:0};
+function railBuy(k){                     // two taps: the first shows the price, the second buys
+  const p=itemPrice(k);if(S.coins<p){toast('Not enough coins · '+p+' needed');return false}
+  if(buyArm.k!==k||Date.now()-buyArm.t>2500){buyArm={k,t:Date.now()};toast('Tap again to buy for '+p+' coins'+(vs&&vs.kind==='pve'?' · 70% off in PvE':''));return false}
+  buyArm.k=null;S.coins-=p;if(DEB[k])S.deb[k]=(S.deb[k]||0)+1;else S.inv[k]=(S.inv[k]||0)+1;save();tone(660,.1,'triangle',.06);return true}
+function railTap(k){
+  if(DEB[k]){
+    if(!vs||vs.done)return;if(vs.easy){toast('No debuffs in Easy mode');return}
+    if(time<vs.dCd){toast('Next debuff in '+Math.ceil(vs.dCd-time)+' s');return}
+    const free=(vs.dFree[k]||0)>0;if(!free&&vs.dUsed>=VS_DMAX){toast('You have used 3 debuffs this match');return}
+    if(!free&&!(S.deb[k]>0)&&!railBuy(k))return;vsThrow(k);return}
+  if(!(S.inv[k]>0)&&!railBuy(k))return;
+  if(k==='clear')vsCounter('clear');else usePU(k);
+}
 const packTxt=g=>Object.entries(g).map(([k,n])=>`${n} ${SP[k].name}`).join(' · ');
 function rmBuy(k){const r=RM[k];modal(`<div class="kick">PROTOTYPE PURCHASE</div><h2>${r.name}</h2><p>${r.desc}</p><div class="pill" style="display:inline-flex;font-size:18px">${r.price}</div><p class="proto">In the real app this opens the Google Play or App Store payment sheet. No payment is taken in this prototype, and the price is a placeholder.</p><div class="row"><button class="btn gold" data-a="rmok:${k}">Simulate purchase</button><button class="btn ghost" data-a="tab:${shopTab}">Cancel</button></div>`)}
 function rmGrant(k){const r=RM[k];monLegit();
@@ -1171,7 +1195,7 @@ function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen===
   if(shopTab==='coins'){body=`<div class="sect">Gold coins</div>`+['coins_100','coins_550','coins_1200','coins_2600'].map(k=>`<div class="item"><i style="background:#ffc93b;color:#3a2504">$</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
     +`<div class="sect">Free bonus</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Clear levels</b><small>12 to 20 coins for a first clear, 3 to 5 on replays.${ADS_ON?' Watch an ad after a win to double them.':''}</small></div><span></span></div>`}
   if(shopTab==='debuffs'){const it=(k,d,n)=>`<div class="item"><i style="background:${d.c};color:#2a1235">${d.g}</i><div><b>${d.name}${d.dur?` <small>· ${d.dur} s</small>`:''}${n?` <small>· ×${n}</small>`:''}</b><small>${d.desc}</small></div><button class="btn gold" data-a="buyd:${k}" ${S.coins<d.price?'disabled':''}><span class="coin"></span> ${d.price}</button></div>`;
-    body=`<div class="sect">Thrown at rivals in PvP and PvE · up to 3 per match</div>`+Object.keys(DEB).map(k=>it(k,DEB[k],S.deb[k]||0)).join('')+`<div class="sect">Defence</div>`+Object.keys(CTR).map(k=>it(k,CTR[k],S.inv[k]||0)).join('')}
+    body=`<div class="sect">Thrown at rivals in PvP and PvE · up to 3 per match · 70% off when bought during a PvE match</div>`+Object.keys(DEB).map(k=>it(k,DEB[k],S.deb[k]||0)).join('')+`<div class="sect">Defence</div>`+Object.keys(CTR).map(k=>it(k,CTR[k],S.inv[k]||0)).join('')}
   if(shopTab==='pass')body=passHTML();
   modal(`<div class="kick">LAB SUPPLY SHOP</div><h2>Shop</h2><div class="bar" style="justify-content:center"><div class="pill"><div class="lives">${lifeHTML(S.lives)}</div></div><div class="pill"><span class="coin"></span>${S.coins}</div></div>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab${shopTab===k?' on':''}" data-a="tab:${k}">${n}</button>`).join('')}</div>
@@ -1625,11 +1649,20 @@ const chAt=x=>chaos||!chambers.length?0:Math.max(0,Math.min(chambers.length-1,Ma
 function fire(){if(!loaded||state!=='play'||paused)return;const shk=vsFx('shaky'),pw=shk?Math.min(power(),.6):power();let x=lx+(shk?(Math.random()-.5)*56:0);const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);launchFx(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
 
 // ---------- powerup tray ----------
-const trayKeys=()=>{const k=trayKeys0();return vs?[...k.filter(x=>x!=='time'),'dbf']:k};
-const trayKeys0=()=>vs&&vs.kind==='pvp'?[]:mode==='endless'?(vs?['bomb','tilt','spark','fork']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
-function renderTray(){const ks=trayKeys();$('tray').style.gridTemplateColumns=`repeat(${ks.length},minmax(0,1fr))`;$('tray').innerHTML=ks.map(k=>{const p=SP[k],n=k==='dbf'?vsDTotal():S.inv[k];return `<button class="pu" data-k="${k}" aria-label="${p.name}, ${n} left"><i style="background:${p.c}">${p.g}</i><span>${({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',dbf:'Debuffs'})[k]}</span><em class="${n?'':'zero'}">${n||'+'}</em></button>`}).join('')}
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;const k=b.dataset.k;if(k==='dbf'){dsheet($('dsheet').classList.contains('hidden'));return}if(!S.inv[k]){openShop();return}usePU(k)});
+const trayKeys=()=>{let k=trayKeys0();if(!vs)return k;k=k.filter(x=>x!=='time');for(const c of ['jacket','stab'])if(!k.includes(c))k.push(c);k.push('clear');return vs.easy?k:k.concat(Object.keys(DEB).filter(debOK))};
+const trayKeys0=()=>mode==='endless'?(vs?['bomb','tilt','spark','fork']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
+function renderTray(){const ks=trayKeys(),cd=vs&&!vs.done?Math.max(0,Math.ceil(vs.dCd-time)):0;let h='',sec='';
+  const lab=k=>DEB[k]?DEB[k].name:({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',clear:'Clear air'})[k];
+  for(const k of ks){const d=DEB[k],p=d||SP[k],g=d?'d':'p';if(vs&&g!==sec){if(sec)h+='<div class="rsep"></div>';sec=g}
+    const n=d?vsDCount(k):S.inv[k]||0,dis=d&&(cd>0||(vs.dUsed>=VS_DMAX&&!(vs.dFree[k]>0)));
+    h+=`<button class="pu${dis?' cd':''}" data-k="${k}" aria-label="${p.name} · ${n} left"><i style="background:${p.c}">${p.g}</i><span>${lab(k)}</span><em class="${n?'':'buy'}">${n||itemPrice(k)}</em></button>`}
+  $('tray').innerHTML=h}
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;railTap(b.dataset.k)});
 function usePU(k){if(k==='tilt'&&tilt)return;sideFail('nopu');
+  if(vs&&!vs.done&&(k==='jacket'||k==='stab')){const timed=Object.keys(vs.fx).some(x=>vs.fx[x]>time),decay=mode==='levels'&&lv&&lv.test;
+    if(k==='jacket'&&!vs.shield){S.inv.jacket--;vs.shield=true;save();renderTray();pop(W/2,TOP+40,'Lead jacket on',20,'#9aa0ab');tone(260,.2,'triangle',.1);return}
+    if(k==='stab'&&timed){vsCounter('stab');return}
+    if(!decay){toast(k==='jacket'?'Your lead jacket is already on':'No timed debuff on you');return}}
   if(k==='fork'){if(time<res.forkUntil){toast('The tuning fork is already ringing');return}S.inv.fork--;if(!S.seen.includes('pu:fork'))S.seen.push('pu:fork');save();renderTray();res.forkUntil=time+90;pop(200,TOP+70,'Tuning fork: 90 s in tune',20,'#c9d3ff');tone(440,.6,'sine',.12);tone(880,.6,'sine',.06,.05);vib(20);resUI(true);return}if(k==='stab'||k==='jacket'){const tc=blobs.filter(b=>RADIO.has(b.t)&&!b.kind&&b.decayAt);if(!tc.length){toast('No radioactive atom in the flask yet. Save it for when one forms.');return}
     S.inv[k]--;if(!S.seen.includes('pu:'+k))S.seen.push('pu:'+k);save();renderTray();
     if(k==='stab'){const b=tc.sort((a,c)=>a.decayAt-c.decayAt)[0];b.decayAt+=20;b.d0=b.decayAt-((b.decayAt-time));b.stabT=time;pop(b.cx,b.cy-30,'Stabilized +20s',20,'#8ff7d1');burst(b.cx,b.cy,'#8ff7d1',30);tone(700,.3,'sine',.12)}
@@ -1645,7 +1678,7 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
-function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;showScreen('game');
+function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;resize();showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;chaosWarned=false;chaosCalm=0;streak=0;lastGoal=0;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load();res.q=[];res.hold=0;res.forkUntil=0;res.slider=0;if(prefs().mic&&!res.an)resMic(true)}
@@ -1688,7 +1721,9 @@ function bookFlash(id,first){renderBook()}
 
 // ---------- drawing ----------
 let sc=1,ox=0,oy=0,dpr=1;
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;sc=Math.min(w/W,h/H);ox=(w-W*sc)/2;oy=(h-H*sc)/2}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
+  // the item rail covers the left edge: fit the flask and its HUD (L-18 … R+18) into the space to its right
+  const t=$('tray'),rail=t&&t.offsetWidth?t.offsetWidth+8:0,vl=L-18,vw=R-L+36;sc=Math.min((w-rail)/vw,h/H);ox=rail+((w-rail)-vw*sc)/2-vl*sc;oy=(h-H*sc)/2}
 const ro=new ResizeObserver(resize);ro.observe(fig);
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f>0?255:0,k=Math.abs(f);r+=(m-r)*k;g+=(m-g)*k;b+=(m-b)*k;return `rgb(${r|0},${g|0},${b|0})`}
 function fillGrad(c,cx,cy,r){const th=S.cos.atom;
@@ -1757,13 +1792,14 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
     if(loaded.kind){const tx=Math.max(80,Math.min(320,lx));ctx.fillStyle='#ffd36b';ctx.font='700 13px Fredoka,system-ui';ctx.textAlign='center';ctx.fillText((loaded.label?loaded.label+': ':'')+SP[loaded.kind].name.toUpperCase(),tx,LY+r+16)}}
   ctx.textAlign='center';ctx.textBaseline='middle';for(const p of pops){ctx.globalAlpha=Math.min(1,p.l*2);ctx.font=`700 ${p.sz}px Fredoka,system-ui`;ctx.lineWidth=5;ctx.strokeStyle='#170d22';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y)}ctx.globalAlpha=1;
   if(ac&&ae<.25){ctx.fillStyle=`rgba(255,${ac.type==='fume'?255:220},${ac.type==='fume'?150:180},${.7*(1-ae/.25)})`;ctx.fillRect(-50,-50,W+100,H+100)}
-  // HUD, laid out on the wide frame so it keeps its place when the flask is narrow
-  {const L=L_WIDE,R=R_WIDE;ctx.beginPath();ctx.roundRect(L-8,4,140,40,14);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.textAlign='left';
+  // HUD
+  const HL=L,HR=R;   // the HUD follows the narrow flask in Stellar and Decay, and the wide frame in the Compound lab
+  {const nar=mode!=='endless',L=nar?HL-4:L_WIDE,R=nar?HR+4:R_WIDE,CX=nar?L+164:236,BX=nar?L+124:180,BW=nar?80:112,GW=nar?78:96;ctx.beginPath();ctx.roundRect(L-8,4,nar?122:140,40,14);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();ctx.textAlign='left';
   if(mode==='endless'){ctx.fillStyle='#f6ecff';ctx.font='700 20px JetBrains Mono,monospace';ctx.fillText(score,L+4,20);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(vs?vsStageTxt()+' · '+(vs.mols%VS_PER)+'/'+VS_PER:molN+' molecules · best '+Math.max(S.best,score),L+4,36);
     const nxt=STAGES[stage+1];ctx.textAlign='center';ctx.font='600 12px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText(nxt?'new atoms at '+nxt:'all atoms in play',236,18);ctx.beginPath();ctx.roundRect(180,30,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();if(nxt){ctx.beginPath();ctx.roundRect(180,30,112*Math.min(1,(score-STAGES[stage])/(nxt-STAGES[stage])),5,3);ctx.fillStyle='#9be36a';ctx.fill()}}
-  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';const gl=tr('make',elN(lv.goal)),gw=ctx.measureText(gl).width;if(gw>96)ctx.font=`700 ${Math.max(9,Math.floor(15*96/gw))}px Fredoka,system-ui`;ctx.fillText(gl,L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(lv.vs&&vs?vsStageTxt():(lv.need>1?goalN+'/'+lv.need+' · ':'')+'score '+score,L+34,34);
-    const tl=lv.vs?(vs?vs.t:0):Math.max(0,timeLeft),low=!lv.vs&&tl<10,fl=time-tFlash<1.2;ctx.textAlign='center';ctx.font=`700 ${fl?30:26}px JetBrains Mono,monospace`;ctx.fillStyle=fl?'#7ff3ff':low?'#ff5d8f':'#f6ecff';if(fl){ctx.font='700 16px Fredoka,system-ui';ctx.fillText('+8',300,22-(time-tFlash)*14);ctx.font='700 30px JetBrains Mono,monospace'}ctx.fillText(Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),236,22);
-    if(!lv.vs){ctx.beginPath();ctx.roundRect(180,40,112,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(180,40,112*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('match time',236,40)}}
+  else{const el=EL[lv.goal];icon(lv.goal,null,L+14,24,15);ctx.textAlign='left';ctx.fillStyle='#f6ecff';ctx.font='700 15px Fredoka,system-ui';const gl=tr('make',elN(lv.goal)),gw=ctx.measureText(gl).width;if(gw>GW)ctx.font=`700 ${Math.max(9,Math.floor(15*GW/gw))}px Fredoka,system-ui`;ctx.fillText(gl,L+34,18);ctx.fillStyle='#b9a3cf';ctx.font='500 11px Fredoka,system-ui';ctx.fillText(lv.vs&&vs?vsStageTxt():(lv.need>1?goalN+'/'+lv.need+' · ':'')+'score '+score,L+34,34);
+    const tl=lv.vs?(vs?vs.t:0):Math.max(0,timeLeft),low=!lv.vs&&tl<10,fl=time-tFlash<1.2;ctx.textAlign='center';ctx.font=`700 ${fl?30:26}px JetBrains Mono,monospace`;ctx.fillStyle=fl?'#7ff3ff':low?'#ff5d8f':'#f6ecff';if(fl){ctx.font='700 16px Fredoka,system-ui';ctx.fillText('+8',CX+64,22-(time-tFlash)*14);ctx.font='700 30px JetBrains Mono,monospace'}ctx.fillText(Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),CX,22);
+    if(!lv.vs){ctx.beginPath();ctx.roundRect(BX,40,BW,5,3);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.beginPath();ctx.roundRect(BX,40,BW*Math.min(1,tl/lv.time),5,3);ctx.fillStyle=low?'#ff5d8f':'#7ff3ff';ctx.fill()}else{ctx.font='500 11px Fredoka,system-ui';ctx.fillStyle='#b9a3cf';ctx.fillText('match time',CX,40)}}
   ctx.textAlign='right';ctx.fillStyle='#b9a3cf';ctx.font='500 12px Fredoka,system-ui';ctx.fillText('next',R-30,24);if(nextL)icon(nextL.t,nextL.kind,R-12,24,nextL.kind?12:Math.min(14,rad(nextL.t)*.6))}}
 function update(dt){time+=dt;if(state==='vsout')vsTick(dt);shake*=.88;if(S.set&&S.set.shake===false)shake=0;if(shake<.2)shake=0;if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
   if(state==='play'){vsTick(dt);stTick(dt);soloTick(dt);if(mode==='levels'&&!(lv&&lv.vs)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!revived&&adsLeft()>0){revived=true;reviveOffer()}else accident('time')}}cool-=dt;if(!loaded&&cool<=0)load();if(aim)hold+=dt;
@@ -2020,7 +2056,7 @@ function vsDebTick(dt) {
     const a = vs.ai; if (a.dLeft == null) { a.dLeft = vs.r < 925 ? 1 : vs.r < 1250 ? 2 : 3; a.dT = 40 + Math.random() * 30 }
     a.dT -= dt; if (a.dT <= 0) { a.dT = 40 + Math.random() * 35; if (a.dLeft > 0) { const id = aiPickDeb(vsTimedOn()); if (id) { a.dLeft--; vsHit(id); vs.aiChatT = 0; aiChat('threw') } } }
   }
-  vs.shT = (vs.shT || 0) - dt; if (vs.shT <= 0) { vs.shT = .5; if (!$('dsheet').classList.contains('hidden')) dsheet(true) }
+  vs.shT = (vs.shT || 0) - dt; if (vs.shT <= 0) { vs.shT = .5; renderTray() }
 }
 function dsheet(open) {          // the debuff sheet above the tray: throw, or defend
   const el = $('dsheet'); if (!open || !vs || vs.done) { el.classList.add('hidden'); return }
@@ -2444,8 +2480,8 @@ const GUIDE = {
     + nwRow('#ffd36b', '∞', 'Last team standing', 'Reach a goal and the next stage starts at once. The last team with a flask under the red line wins.')
     + nwRow('#7d93ff', '2v2', 'Teams', 'A player whose flask overflows is out. A team loses when all of its players are out. In 1v1, the first overflow ends the match.')
     + nwRow('#4fd6a8', 'AI', 'PvE', 'Powerups work in PvE. No HP is used.') + nwRow('#ffd36b', '½', 'Coins', 'PvE pays half coins.')
-    + nwRow('#ff5d8f', '⚔', 'PvP', 'No powerups, but debuffs work. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
-  debuffs: ['Debuffs', () => nwRow('#ff5d8f', '☄', 'Throwing', 'Tap Debuffs during a PvP or PvE match. Use up to 3 of your own per match, then wait 20 s between throws. A rival can be under only one timed debuff at a time. Not in Easy mode.')
+    + nwRow('#ff5d8f', '⚔', 'PvP', 'Powerups and debuffs both work. Versus matches never cost HP.') + nwRow('#9aa0ab', '🎙', 'Team voice', 'Coming in a later update.')],
+  debuffs: ['Debuffs', () => nwRow('#ff5d8f', '☄', 'Throwing', 'Tap a debuff on the left during a PvP or PvE match. Tap an item you do not have twice to buy it on the spot; in PvE it costs 70% less. Use up to 3 of your own debuffs per match, then wait 20 s between throws. A rival can be under only one timed debuff at a time. Not in Easy mode.')
     + Object.keys(DEB).map(k => nwRow(DEB[k].c, DEB[k].g, DEB[k].name + (DEB[k].dur ? ' · ' + DEB[k].dur + ' s' : ''), DEB[k].desc)).join('')
     + Object.keys(CTR).map(k => nwRow(CTR[k].c, CTR[k].g, CTR[k].name, CTR[k].desc)).join('')],
   rating: ['Rating', () => nwRow('#7d93ff', '★', 'Your rating', 'Everyone starts at 1000. Win and it goes up, lose and it goes down. Beating stronger rivals is worth more. Your first 10 matches are placement matches and move it faster.')
