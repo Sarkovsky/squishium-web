@@ -234,7 +234,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chatp form{display:flex;gap:6px;margin:0 0 6px}.chatp input{flex:1;min-width:0;border-radius:12px;border:1px solid var(--line);background:#0e0718;color:#f6ecff;padding:8px 10px;font:500 13px Fredoka,system-ui}
 .chatp form button{border:0;border-radius:12px;background:#ff5d8f;color:#fff;font:600 13px Fredoka,system-ui;padding:0 12px}
 .chatp .ctog{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.chatp .ctog button{border:0;background:transparent;color:var(--mute);font:600 11px Fredoka,system-ui;padding:3px 9px}.chatp .ctog button.on{background:#9be36a;color:#18240b}
-.dsheet{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;background:#1d1030f5;border:1px solid #ff5d8f66;border-radius:18px;padding:8px 10px 4px;box-shadow:0 10px 40px #000a}
+.dsheet{position:absolute;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));max-height:70%;overflow-y:auto;z-index:4;background:#1d1030f5;border:1px solid #ff5d8f66;border-radius:18px;padding:8px 10px 4px;box-shadow:0 10px 40px #000a}
 .dsheet.hidden{display:none}
 .dsheet h4{margin:2px 2px 6px;font:600 13px Fredoka,system-ui;color:#f6ecff;display:flex;align-items:center;gap:8px}
 .dsheet h4 span{flex:1;color:var(--mute);font-weight:500;font-size:12px}
@@ -252,7 +252,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (min-width:700px){#game.screen{max-width:760px}.tray.rail{grid-template-columns:repeat(var(--rc,3),54px);width:calc(var(--rc,3)*54px + (var(--rc,3) - 1)*4px);gap:10px 4px}.rail .pu{width:54px;min-height:54px}.rail .pu span{font-size:9.5px;max-width:52px}}
 .rail .pu em{top:-5px;right:-3px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 4px}
 .rail .pu em.buy{background:#2a1a06;color:var(--gold,#ffd36b);border:1px solid #ffd36b88;font-size:10px}
-.rail .pu.cd{opacity:.4}.rail .rsep{grid-column:1/-1;height:1px;margin:2px 4px;background:var(--line)}
+.rail .pu.cd{opacity:.4}.rail .pu.more{border-style:dashed}.rail .pu.more i{background:#ffffff18;color:var(--ink);font-size:18px}.rail .pu.new{animation:pIn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes pIn{from{transform:scale(.3);opacity:0}}.rail .rsep{grid-column:1/-1;height:1px;margin:2px 4px;background:var(--line)}
 .pu{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px}
 .pu i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Fredoka;font-style:normal;color:#2a1235}
 .pu span{font-size:11px;color:var(--mute);white-space:nowrap}
@@ -1649,19 +1649,31 @@ const chAt=x=>chaos||!chambers.length?0:Math.max(0,Math.min(chambers.length-1,Ma
 function fire(){if(!loaded||state!=='play'||paused)return;const shk=vsFx('shaky'),pw=shk?Math.min(power(),.6):power();let x=lx+(shk?(Math.random()-.5)*56:0);const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);launchFx(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
 
 // ---------- powerup tray ----------
-const trayKeys=()=>{let k=trayKeys0();if(!vs)return k;k=k.filter(x=>x!=='time');for(const c of ['jacket','stab'])if(!k.includes(c))k.push(c);k.push('clear');return vs.easy?k:k.concat(Object.keys(DEB).filter(debOK))};
+const held=k=>DEB[k]?(S.deb[k]||0)+(vs&&vs.dFree?vs.dFree[k]||0:0)>0:(S.inv[k]||0)>0;
+const trayKeys=()=>railAll().filter(held);
+const railAll=()=>{let k=trayKeys0();if(!vs)return k;k=k.filter(x=>x!=='time');for(const c of ['jacket','stab'])if(!k.includes(c))k.push(c);k.push('clear');return vs.easy?k:k.concat(Object.keys(DEB).filter(debOK))};
 const trayKeys0=()=>mode==='endless'?(vs?['bomb','tilt','spark','fork']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
-function renderTray(){const ks=trayKeys(),cd=vs&&!vs.done?Math.max(0,Math.ceil(vs.dCd-time)):0;let h='',sec='';
-  const lab=k=>DEB[k]?DEB[k].name:({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',clear:'Clear air'})[k];
+const RLAB=k=>DEB[k]?DEB[k].name:({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',clear:'Clear air'})[k];
+let railPrev='';
+function renderTray(){if(state!=='play'&&state!=='settle')railPrev='';const ks=trayKeys(),cd=vs&&!vs.done?Math.max(0,Math.ceil(vs.dCd-time)):0,prev=railPrev.split(',');let h='',sec='';const lab=RLAB;
   for(const k of ks){const d=DEB[k],p=d||SP[k],g=d?'d':'p';if(vs&&g!==sec){if(sec)h+='<div class="rsep"></div>';sec=g}
     const n=d?vsDCount(k):S.inv[k]||0,dis=d&&(cd>0||(vs.dUsed>=VS_DMAX&&!(vs.dFree[k]>0)));
-    h+=`<button class="pu${dis?' cd':''}" data-k="${k}" aria-label="${p.name} · ${n} left"><i style="background:${p.c}">${p.g}</i><span>${lab(k)}</span><em class="${n?'':'buy'}">${n||itemPrice(k)}</em></button>`}
-  $('tray').innerHTML=h;if(railFit())resize()}
+    h+=`<button class="pu${dis?' cd':''}${railPrev&&!prev.includes(k)?' new':''}" data-k="${k}" aria-label="${p.name} · ${n} left"><i style="background:${p.c}">${p.g}</i><span>${lab(k)}</span><em>${n}</em></button>`}
+  if(sec)h+='<div class="rsep"></div>';h+=`<button class="pu more" data-k="more" aria-label="More items"><i>+</i><span>Items</span></button>`;
+  railPrev=ks.join(',')||'-';$('tray').innerHTML=h;if(railFit())resize()}
+function pickerUI(open){                 // every item for this mode, bought with one tap; it then appears in the rail
+  const el=$('dsheet');if(!open){el.classList.add('hidden');return}
+  const all=railAll(),def=vs?['jacket','stab','clear'].filter(k=>all.includes(k)):[],deb=all.filter(k=>DEB[k]),pu=all.filter(k=>!DEB[k]&&!def.includes(k));
+  const tile=k=>{const p=DEB[k]||SP[k],n=DEB[k]?(S.deb[k]||0)+(vs?vs.dFree[k]||0:0):S.inv[k]||0,pr=itemPrice(k);return `<button data-d="pick:${k}" style="--c:${p.c}" ${S.coins<pr?'disabled':''}><i>${p.g}</i><span>${RLAB(k)}</span><small>${pr} coins</small>${n?`<em>${n}</em>`:''}</button>`};
+  const sect=(t,l)=>l.length?`<h4><b>${t}</b></h4><div class="dgrid">${l.map(tile).join('')}</div>`:'';
+  el.innerHTML=`<h4><b>Items</b><span>${S.coins} coins${vs&&vs.kind==='pve'?' · 70% off in PvE':''}</span><button class="dx" data-d="x:x" aria-label="Close">✕</button></h4>`+sect('Powerups',pu)+sect('Defend',def)+sect('Debuffs',deb);
+  el.classList.remove('hidden')}
+function pickBuy(k){const pr=itemPrice(k);if(S.coins<pr){toast('Not enough coins · '+pr+' needed');return}S.coins-=pr;if(DEB[k])S.deb[k]=(S.deb[k]||0)+1;else S.inv[k]=(S.inv[k]||0)+1;save();tone(660,.1,'triangle',.06);renderTray();pickerUI(true)}
 function railFit(){                      // as few columns as fit the height: one for a solo stage, more when there are many items
   const t=$('tray'),ph=t.parentElement.clientHeight;if(!ph)return false;
   const big=innerWidth>=700,gap=big?10:8,iH=(big?54:48)+gap,rows=Math.max(1,Math.floor((ph-16+gap)/iH)),n=t.querySelectorAll('.pu').length;
   const rc=String(Math.min(big?3:2,Math.max(1,Math.ceil(n/rows))));if(t.style.getPropertyValue('--rc')===rc)return false;t.style.setProperty('--rc',rc);return true}
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;railTap(b.dataset.k)});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||state!=='play'||paused)return;if(b.dataset.k==='more'){pickerUI($('dsheet').classList.contains('hidden'));return}railTap(b.dataset.k)});
 function usePU(k){if(k==='tilt'&&tilt)return;sideFail('nopu');
   if(vs&&!vs.done&&(k==='jacket'||k==='stab')){const timed=Object.keys(vs.fx).some(x=>vs.fx[x]>time),decay=mode==='levels'&&lv&&lv.test;
     if(k==='jacket'&&!vs.shield){S.inv.jacket--;vs.shield=true;save();renderTray();pop(W/2,TOP+40,'Lead jacket on',20,'#9aa0ab');tone(260,.2,'triangle',.1);return}
@@ -1682,7 +1694,7 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
-function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;resize();showScreen('game');
+function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;resize(true);showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;chaosWarned=false;chaosCalm=0;streak=0;lastGoal=0;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load();res.q=[];res.hold=0;res.forkUntil=0;res.slider=0;if(prefs().mic&&!res.an)resMic(true)}
@@ -1725,9 +1737,12 @@ function bookFlash(id,first){renderBook()}
 
 // ---------- drawing ----------
 let sc=1,ox=0,oy=0,dpr=1;
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
+function resize(snap){dpr=Math.min(2,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
   // the item rail covers the left edge: fit the flask and its HUD (L-18 … R+18) into the space to its right
-  const t=$('tray'),rail=t&&t.offsetWidth?t.offsetWidth+8:0,vl=L-18,vw=R-L+36;sc=Math.min((w-rail)/vw,h/H);ox=rail+((w-rail)-vw*sc)/2-vl*sc;oy=(h-H*sc)/2}
+  const t=$('tray'),rail=t&&t.offsetWidth?t.offsetWidth+8:0,vl=L-18,vw=R-L+36;tsc=Math.min((w-rail)/vw,h/H);tox=rail+((w-rail)-vw*tsc)/2-vl*tsc;toy=(h-H*tsc)/2;
+  if(snap||!sc||Math.abs(tsc-sc)/tsc>.35){sc=tsc;ox=tox;oy=toy}}
+let tsc=0,tox=0,toy=0;
+function glide(dt){if(!tsc||(sc===tsc&&ox===tox&&oy===toy))return;const k=Math.min(1,dt*10);sc+=(tsc-sc)*k;ox+=(tox-ox)*k;oy+=(toy-oy)*k;if(Math.abs(tsc-sc)<.002&&Math.abs(tox-ox)<.5){sc=tsc;ox=tox;oy=toy}}
 const ro=new ResizeObserver(()=>{railFit();resize()});ro.observe(fig);
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f>0?255:0,k=Math.abs(f);r+=(m-r)*k;g+=(m-g)*k;b+=(m-b)*k;return `rgb(${r|0},${g|0},${b|0})`}
 function fillGrad(c,cx,cy,r){const th=S.cos.atom;
@@ -1821,7 +1836,7 @@ function update(dt){time+=dt;if(state==='vsout')vsTick(dt);shake*=.88;if(S.set&&
   fallTick(dt);for(const s of sparks){s.l-=dt;s.vy+=600*dt;s.x+=s.vx*dt;s.y+=s.vy*dt}sparks=sparks.filter(s=>s.l>0);for(const p of pops){p.l-=dt;p.y-=40*dt}pops=pops.filter(p=>p.l>0);for(const g of rings)g.l-=dt*1.6;rings=rings.filter(g=>g.l>0);
   tShow-=dt;if(tShow<=0){tShow=.12;ptUpdate();if(mode==='endless'&&state==='play'){const t=$('book').querySelector('.tgts');if(t)t.innerHTML=targetsHTML()}}}
 let accT=0,last=performance.now();
-function tick(dt){if(screen!=='game'||paused)return;let k=0;accT+=dt;while(accT>=HSTEP&&k<8){step(HSTEP);accT-=HSTEP;k++}if(k===8)accT=0;update(dt);draw()}
+function tick(dt){if(screen!=='game'||paused)return;let k=0;accT+=dt;while(accT>=HSTEP&&k<8){step(HSTEP);accT-=HSTEP;k++}if(k===8)accT=0;update(dt);glide(dt);draw()}
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt);if(screen==='game'&&paused&&blobs)draw();requestAnimationFrame(frame)}
 function setX(e){const r0=cv.getBoundingClientRect(),r=loaded?(loaded.kind?SP[loaded.kind].r:rad(loaded.t)):16;lx=Math.max(L+r+2,Math.min(R-r-2,(e.clientX-r0.left-ox)/sc))}
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||paused)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(er){}cv.setPointerCapture(e.pointerId);aim=true;hold=0;setX(e)});
@@ -2074,6 +2089,7 @@ function dsheet(open) {          // the debuff sheet above the tray: throw, or d
 }
 $('dsheet').addEventListener('click', e => {
   const b = e.target.closest('[data-d]'); if (!b) return; const [act, k] = b.dataset.d.split(':');
+  if (act === 'pick') { pickBuy(k); return }
   if (act === 'x') dsheet(false); else if (act === 'throw') vsThrow(k); else if (act === 'ctr') vsCounter(k); else vsShopHint();
 });
 function vsFxDraw() {            // what is on me right now, under the HUD
