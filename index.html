@@ -88,7 +88,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hidden{display:none!important}
 .bar{display:flex;align-items:center;gap:8px}
 .pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);font:500 14px 'JetBrains Mono',monospace}
-.lives{display:flex;gap:4px}
+.lives,.regen-hp{display:none!important}.lives{display:flex;gap:4px}
 .btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--acc);color:#2a0b18}
 .btn.ghost{background:#ffffff10;color:var(--ink);border:1px solid #ffffff2a}
 .btn.gold{background:var(--gold);color:#3a2504}
@@ -252,6 +252,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (min-width:700px){#game.screen{max-width:760px}.tray.rail{grid-template-columns:repeat(var(--rc,3),54px);width:calc(var(--rc,3)*54px + (var(--rc,3) - 1)*4px);gap:10px 4px}.rail .pu{width:54px;min-height:54px}.rail .pu span{font-size:9.5px;max-width:52px}}
 .rail .pu em{top:-5px;right:-3px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 4px}
 .rail .pu em.buy{background:#2a1a06;color:var(--gold,#ffd36b);border:1px solid #ffd36b88;font-size:10px}
+.pbar{height:6px;border-radius:3px;background:#ffffff18;margin-top:6px;overflow:hidden}.pbar b{display:block;height:100%;background:linear-gradient(90deg,#9be36a,#7ff3ff)}
+.ptrack{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}.ptier{flex:none;width:84px;display:grid;gap:4px;justify-items:center;padding:6px 4px;border-radius:12px;background:#ffffff08;border:1px solid var(--line)}.ptier.on{border-color:#9be36a88}.ptier em{font:700 12px Fredoka;font-style:normal;color:var(--mute)}
+.rw{display:block;width:100%;min-height:34px;padding:3px;border-radius:8px;background:#ffffff0d;font-size:10px;line-height:1.2;text-align:center;color:var(--ink)}.rw.pr{background:#ffd36b1f;color:#ffd36b}.rw.got{outline:1px solid #9be36a}.rw.none{color:var(--mute)}
+.cosw{width:34px;height:34px;border-radius:50%;display:block}.cos-flask-classic{border:3px solid #e6d2ff55}.cos-flask-copper{border:3px solid #e38c50}.cos-flask-crystal{border:3px solid #8cf0ff}.cos-flask-aurora{border:3px solid #9be36a;background:linear-gradient(135deg,#9be36a33,#7ff3ff33,#ff5d8f33)}.cos-flask-ember{border:3px solid #ff784b;box-shadow:0 0 10px #ff784b}.cos-flask-gold{border:3px solid #ffd36b;box-shadow:0 0 10px #ffd36b}
+.cos-atom-jelly{background:radial-gradient(circle at 35% 30%,#fff,#ff9fc0 45%,#c2457a)}.cos-atom-marsh{background:radial-gradient(circle at 35% 30%,#fffaf3,#f3c9a6);border:3px solid #c48c5a}.cos-atom-neon{background:#12081e;border:3px solid #7ff3ff;box-shadow:0 0 10px #7ff3ff}
+.cos-trail-none{background:linear-gradient(180deg,transparent,#ff9fc0)}.cos-trail-fire{background:linear-gradient(180deg,transparent,#ff7a2f)}.cos-trail-ice{background:linear-gradient(180deg,transparent,#a8ecff)}.cos-trail-mint{background:linear-gradient(180deg,transparent,#8ff7d1)}.cos-trail-rainbow{background:conic-gradient(#ff5d8f,#ffd36b,#9be36a,#7ff3ff,#b59cff,#ff5d8f)}
+.cos-land-plop{border:2px solid #e6d2ff88}.cos-land-hearts{background:radial-gradient(#ff5d8f 30%,transparent 32%)}.cos-land-starburst{background:radial-gradient(#ffd36b 25%,transparent 27%),conic-gradient(#ffd36b 0 10%,transparent 0 25%,#ffd36b 0 35%,transparent 0 50%,#ffd36b 0 60%,transparent 0 75%,#ffd36b 0 85%,transparent 0)}.cos-land-supernova{background:radial-gradient(#fff 20%,#7ff3ff 45%,transparent 70%)}
+.cos-plate-none{border:2px dashed #ffffff33}.cos-plate-silver{background:linear-gradient(135deg,#f4f6fa,#9aa3b5)}.cos-plate-nova{background:linear-gradient(135deg,#7ff3ff,#b59cff)}.cos-plate-legend{background:linear-gradient(135deg,#ffe9a6,#ffd36b,#c98a1e)}.cos-stick-stickers{background:#ffd36b33;border:2px solid #ffd36b}
+.hplay{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:6px 0 8px}.hp-play,.hp-rank{border:1px solid var(--line);border-radius:18px;text-align:left;color:var(--ink);padding:12px;min-height:86px;position:relative;overflow:hidden}
+.hp-play{background:linear-gradient(135deg,color-mix(in srgb,var(--m) 45%,#1d1030),#1d1030);border-color:color-mix(in srgb,var(--m) 60%,transparent)}.hp-play small,.hp-rank small{display:block;font:600 11px Fredoka;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.hp-play b{font:700 20px Fredoka}.hp-play span{position:absolute;right:10px;bottom:6px;font:700 28px Fredoka;opacity:.5}
+.hp-rank{display:flex;gap:8px;align-items:center;background:#ffffff0b}.hp-rank b{display:block;font:700 13px Fredoka}.hp-rank em{font-style:normal;font-size:11px;color:var(--gold,#ffd36b)}
+.hmis{border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:8px;background:#ffffff08;font-size:12px}.hmis>b{display:block;font:600 12px Fredoka;color:var(--mute);margin-bottom:4px}.hmis div{display:flex;justify-content:space-between;padding:3px 0}.hmis div.done{opacity:.55;text-decoration:line-through}.hmis em{font-style:normal;color:var(--gold,#ffd36b)}
+.offer.sm{padding:6px 10px}
+.rail .meter{grid-column:1/-1;position:relative;height:16px;border-radius:8px;background:#ffffff12;overflow:hidden;margin-top:2px}.rail .meter b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffd36b,#ff5d8f)}.rail .meter span{position:relative;display:block;text-align:center;font:700 11px/16px Fredoka;color:#fff}
 .rail .pu.cd{opacity:.4}.rail .pu.more{border-style:dashed}.rail .pu.more i{background:#ffffff18;color:var(--ink);font-size:18px}.rail .pu.new{animation:pIn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes pIn{from{transform:scale(.3);opacity:0}}.rail .rsep{grid-column:1/-1;height:1px;margin:2px 4px;background:var(--line)}
 .pu{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px}
 .pu i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Fredoka;font-style:normal;color:#2a1235}
@@ -429,14 +443,14 @@ DCHAIN.forEach(([Z,traits,glow,last],n)=>{const r=Z-1,calm=traits.includes('calm
 PMLV.traits=['dark'];PMLV.glow='#ff9fc0';ALV.traits=['alpha'];TESTLV.traits=[];
 // Each stage asks for its goal more than once (the finished atom bursts out of the flask), with time to match
 const needTime=(t,n)=>Math.round(t*(1+.85*(n-1))/5)*5;
-DIDS.forEach((id,i)=>{const l=DLV[id];l.need=id==='tc'?2:i<12?3:4;l.time=needTime(l.time,l.need)});   // stages 13+ (from Th) ask four times
+DIDS.forEach((id,i)=>{const l=DLV[id];l.need=id==='tc'?2:i<12?3:4;l.time=needTime(l.time,l.need)*(i<12?1:.75)});   // stages 13+ (from Th) ask four times
 const SP={time:{name:'Time crystal',c:'#7ff3ff',g:'+8',r:17,desc:'Adds 8 seconds to the clock the moment you use it.'},cat:{name:'Catalyst',c:'#fff7c2',g:'★',r:19,up:1,desc:'Drop it on any atom to upgrade it by one element.'},bomb:{name:'Neutron bomb',c:'#6b5a86',g:'n',r:19,desc:'Explodes on landing and clears small atoms nearby.'},tilt:{name:'Gyro tilt',c:'#ffd36b',g:'⇆',r:0,desc:'Tilt the flask once, left or right. Atoms slide downhill, lean like jelly, stop pushing each other apart, and join on near-contact.'},core:{name:'Fusion core',c:'#ff9fc0',g:'+2',r:21,up:2,desc:'Drop it on any atom to upgrade it by two elements. It never skips past your goal.'},stab:{name:'Isotope stabilizer',c:'#8ff7d1',g:'S',r:0,desc:'Adjusts the neutron count of the radioactive atom closest to decaying. It has no stable form, so this only buys it 20 more seconds.'},jacket:{name:'Lead jacket',c:'#9aa0ab',g:'Pb',r:0,desc:'Wraps every radioactive atom in the flask in lead for 15 seconds. Lead does not stop decay, but it absorbs the radiation: no gamma shove, and no cutting time off nearby atoms.'},spark:{name:'Spark plug',c:'#9ff0ff',g:'⚡︎',r:18,desc:'Compound lab only. Drop it on an unfinished molecule and it pulls in the missing atoms to finish it.'},dbf:{name:'Debuffs',c:'#ff5d8f',g:'☄',r:0,desc:''},clear:{name:'Clear air',c:'#e6f7ff',g:'✧',r:0,desc:'Ends a Blackout or Smoke bomb at once.'},fork:{name:'Tuning fork',c:'#c9d3ff',g:'♪',r:0,desc:'Compound lab only. For 90 seconds every note rings true: waiting molecules count as perfectly in tune, whatever you sing. Stronger molecules still need their full hold.'}};
 const LVNAMES=['','Noble start','First metal','Stiff stuff','Boron bonfire','Carbon rush','Nitrogen knot','Oxygen challenge','Fluorine fury','Neon nights','Salt starter','Magnesium flare','Can do','Silicon valley','Phosphor glow','Sulfur springs','Pool party','Argon finale'];
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LEVELS=[];for(let g=1;g<=17;g++){const base=Math.max(0,g-7),r=rng(g*7+3),n=Math.min(14,4+g),seed=[];
   for(let k=0;k<n;k++){const span=Math.max(0,g-1-base);const t=g===1?0:base+Math.min(span-1<0?0:span-1,Math.floor(r()*r()*span));seed.push([t,52+((k*67+r()*40)%296)])}
   LEVELS.push({goal:g,base,name:LVNAMES[g],time:Math.round(38+g*1.4),free:g<3?0:g<8?4:5,assist:.65-.012*g,pool:g<3?[]:g<5?['time']:g<8?['time','cat']:['cat','bomb','time'],
-    mech:g===1?['how','danger','lives']:g===2?['coins']:g===3?['free']:g===4?['combo']:[],seed})}
+    mech:g===1?['how','danger']:g===2?['coins']:g===3?['free']:g===4?['combo']:[],seed})}
 const MECH={how:['How to play','Drag to aim along the top. Hold to charge, release to shoot: light charge drops gently, full charge slams. Two identical atoms that touch fuse into the next element.','#ff8fb1','?'],
  danger:['Danger line','If an atom stays above the dashed red line for 3 seconds, the flask boils over.','#ff5d8f','!'],
  lives:['Lives','A lab accident (time out, boil-over, or leaving mid-level) costs one red sphere. One refills every hour.','#ff3b4e','♥'],
@@ -481,10 +495,11 @@ const CHC=['#7ff3ff','#ffd36b','#ff9fc0'],CH2=600,CH3=2000,CHAOS=6000;
 const STAGES=[0,250,700,1400,2400],STAGE_ATOMS=[['H','O'],['C'],['N'],['Na','Cl'],[]];
 
 // ---------- save ----------
-const blank=()=>({v:2,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0,fork:1,clear:0},deb:{},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:['classic','jelly'],flask:'classic',atom:'jelly'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
+const SAVE_EPOCH=3;   // bump to reset every player's progress, coins and rating (phone and cloud)
+const blank=()=>({v:2,ep:SAVE_EPOCH,lives:MAXL,lifeAt:Date.now(),coins:25,inv:{time:0,cat:1,bomb:0,tilt:1,core:0,spark:1,stab:0,jacket:0,fork:1,clear:0},deb:{},stars:[],seen:[],best:0,book:[],noAds:false,pass:{active:false,theme:true},cos:{own:[],flask:'classic',atom:'jelly',trail:'none',land:'plop',plate:'none'},ads:{day:'',n:0},starter:false,offerT0:0,decayPaid:false,allModes:false,lastDaily:'',sinceAd:0,rev:0});
 let S=blank(),dbDoc=null,saving=false,pend=false,devOffset=0;
 const now=()=>Date.now()+devOffset;
-try{const raw=localStorage.getItem('squishium-modes');if(raw){S=Object.assign(blank(),JSON.parse(raw));S.inv=Object.assign(blank().inv,S.inv)}}catch(e){}
+try{const raw=localStorage.getItem('squishium-modes');if(raw){const o=JSON.parse(raw);if((o.ep||0)>=SAVE_EPOCH){S=Object.assign(blank(),o);S.inv=Object.assign(blank().inv,S.inv)}else{S=blank();S.name=o.name;S.rev=(o.rev||0)+1;S.wiped=1}}}catch(e){}
 S.inv=Object.assign(blank().inv,S.inv);S.pass=Object.assign(blank().pass,S.pass);S.cos=Object.assign(blank().cos,S.cos);S.ads=Object.assign(blank().ads,S.ads);applyTheme();
 // ---------- monitoring: error reports and coin-fraud checks (sent to Firebase: logs/err and logs/flag) ----------
 // Runs silently. Reports carry the anonymous player id, build version, platform and technical details only.
@@ -802,7 +817,7 @@ $('mapchip').addEventListener('click',e=>{if(e.target.id==='mapGo'){const curL=L
 $('mShop').addEventListener('click',()=>openShop('packs'));$('hShop').addEventListener('click',()=>openShop('offers'));
 document.addEventListener('click',e=>{const sb=e.target.closest('#signin [data-a]');if(sb){const a=sb.dataset.a;if(a==='sg')signInGoogle();else if(a==='sf')signInFacebook();else if(a==='se')emailForm('create');else if(a==='sguest')guestSignIn();return}if(e.target.closest('[data-acct]')){acctModal();return}const h=e.target.closest('[data-home]');if(h){showScreen('home');return}const sh=e.target.closest('[data-shop]');if(sh)openShop(sh.dataset.shop)});
 const cleared=i=>SLEVELS.some((l,n)=>l.goal>=i+1&&((S.sstars||[])[n]||0)>0);   // unlocks: has the Stellar Voyage reached element i+1?
-const BETA=!!(window.SQ_BUILD&&window.SQ_BUILD.beta),BETA_COINS=10000;
+const BETA=!!(window.SQ_BUILD&&window.SQ_BUILD.beta),BETA_COINS=300;
 let welcomePending=false;
 function betaWelcome(){$('betaTag').classList.toggle('hidden',!BETA);if(!BETA||S.betaGift)return;if(screen==='signin'){welcomePending=true;return}monLegit();S.betaGift=1;S.coins+=BETA_COINS;save();renderHome();
   modal(`<div class="kick">WELCOME, BETA TESTER</div>${orb('#7ff3ff','β')}<h2>Thanks for testing Squishium!</h2><p>Squishium is in beta: you're playing it before its public launch, and your feedback shapes the final game.</p><div class="pill" style="display:inline-flex;font-size:20px"><span class="coin"></span>+${BETA_COINS.toLocaleString()}</div><p class="regen">A beta tester gift. Beta testers can also try PvP before anyone else.</p><div class="row"><button class="btn" data-a="close">Let's go</button></div>`)}
@@ -842,7 +857,7 @@ const D = {
   sm_iron_n: 'The iron wall', sm_iron_d: 'Fusion stops at iron (Fe, 26): beyond it, fusing costs energy instead of releasing it. Make iron to finish the voyage.',
   p_flare_l: '☀ Solar flare ←', p_flare_r: '☀ Solar flare →', p_ray: 'Cosmic ray! {0} → {1} + H', p_photo: 'Photodisintegration! {0} → {1} + He', p_be8: 'Beryllium-8! Fuse it fast', p_split: 'Be-8 split!',
   complete: 'STELLAR LEVEL {0} COMPLETE', synth: '{0} synthesized!', left: '{0} s left · {1} fusions', replay: '(replay)',
-  acc_kick: 'LAB ACCIDENT · −1 LIFE', next_life: 'Next life in {0}',
+  acc_kick: 'LAB ACCIDENT', next_life: 'Next life in {0}',
   acc_shatter: ['The flask shattered!', 'Thermal shock cracked the glass and everything spilled out.'], acc_fire: ['Accidental combustion!', 'The mixture ignited and the flask went up in flames.'], acc_fume: ['Toxic fumes!', 'A runaway reaction filled the lab with green gas.'], acc_spill: ['The flask boiled over!', 'The mixture foamed up and poured over the rim.'], acc_quit: ['Experiment abandoned', 'Walking away from a live reaction counts as an accident.'],
   settings: 'Settings', s_lang: 'Language', s_auto: 'Automatic · {0}', s_auto_note: 'Automatic picks from your phone\'s language and region.', s_music: 'Music', s_vol: 'Music volume', s_sfx: 'Sound effects', s_vib: 'Vibration', s_shake: 'Screen shake', s_account: 'Account', s_version: 'Version {0}', s_done: 'Done', on: 'On', off: 'Off', pve_half: 'PvE pays half coins.',
   intro_fusion: 'Fuse the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Travel from the Big Bang to an iron core. Your progress here unlocks the other modes.'
@@ -863,7 +878,7 @@ const D = {
   sm_iron_n: 'Pader na bakal', sm_iron_d: 'Humihinto ang fusion sa bakal (Fe, 26): lampas dito, kumakain na ng enerhiya ang fusion sa halip na maglabas. Gumawa ng bakal para matapos ang paglalakbay.',
   p_flare_l: '☀ Solar flare ←', p_flare_r: '☀ Solar flare →', p_ray: 'Cosmic ray! {0} → {1} + H', p_photo: 'Photodisintegration! {0} → {1} + He', p_be8: 'Beryllium-8! Isanib agad', p_split: 'Nahati ang Be-8!',
   complete: 'TAPOS ANG STELLAR LEVEL {0}', synth: 'Nabuo ang {0}!', left: '{0} s natitira · {1} fusion', replay: '(ulit)',
-  acc_kick: 'AKSIDENTE SA LAB · −1 BUHAY', next_life: 'Susunod na buhay sa {0}',
+  acc_kick: 'AKSIDENTE SA LAB', next_life: 'Susunod na buhay sa {0}',
   acc_shatter: ['Nabasag ang flask!', 'Nabitak ang salamin sa biglang init at lamig, at tumapon ang lahat.'], acc_fire: ['Biglang nagliyab!', 'Nag-apoy ang halo at nasunog ang flask.'], acc_fume: ['Nakalalasong usok!', 'Isang reaksiyong di mapigilan ang pumuno ng berdeng gas sa lab.'], acc_spill: ['Umapaw ang flask!', 'Bumula ang halo at umapaw sa gilid.'], acc_quit: ['Iniwan ang eksperimento', 'Aksidente rin ang pag-alis habang may reaksiyon.'],
   settings: 'Mga setting', s_lang: 'Wika', s_auto: 'Awtomatiko · {0}', s_auto_note: 'Ang awtomatiko ay batay sa wika at rehiyon ng iyong telepono.', s_music: 'Musika', s_vol: 'Lakas ng musika', s_sfx: 'Sound effects', s_vib: 'Vibration', s_shake: 'Pag-uga ng screen', s_account: 'Account', s_version: 'Bersyon {0}', s_done: 'Tapos', on: 'Bukas', off: 'Sarado', pve_half: 'Kalahati ng barya ang PvE.',
   intro_fusion: 'Sumanib gaya ng mga bituin: nagsasama ang mga atomic number, at sumasanib lang ang atom sa H, He o kaparehong atom. Maglakbay mula Big Bang hanggang core na bakal. Ang progreso mo rito ang nagbubukas ng ibang mode.'
@@ -884,7 +899,7 @@ const D = {
   sm_iron_n: '鉄の壁', sm_iron_d: '核融合は鉄（Fe, 26）で止まります。それより先は、融合してもエネルギーが出ずに消費されるからです。鉄を作って旅を完了しましょう。',
   p_flare_l: '☀ 太陽フレア ←', p_flare_r: '☀ 太陽フレア →', p_ray: '宇宙線！{0} → {1} + H', p_photo: '光分解！{0} → {1} + He', p_be8: 'ベリリウム8！急いで融合', p_split: 'Be-8 が分裂！',
   complete: 'ステラ レベル {0} クリア', synth: '{0}を合成！', left: '残り {0} 秒 · 融合 {1} 回', replay: '(リプレイ)',
-  acc_kick: '実験事故 · ライフ −1', next_life: '次のライフまで {0}',
+  acc_kick: '実験事故', next_life: '次のライフまで {0}',
   acc_shatter: ['フラスコが割れた！', '急な温度変化でガラスにひびが入り、中身がすべてこぼれました。'], acc_fire: ['引火した！', '混合物に火がつき、フラスコが炎上しました。'], acc_fume: ['有毒ガス！', '暴走した反応で、実験室が緑色のガスで満たされました。'], acc_spill: ['フラスコが吹きこぼれた！', '混合物が泡立ち、ふちからあふれ出しました。'], acc_quit: ['実験を放棄', '反応中に席を離れるのも事故になります。'],
   settings: '設定', s_lang: '言語', s_auto: '自動 · {0}', s_auto_note: '自動では、端末の言語と地域から選びます。', s_music: '音楽', s_vol: '音楽の音量', s_sfx: '効果音', s_vib: 'バイブレーション', s_shake: '画面の揺れ', s_account: 'アカウント', s_version: 'バージョン {0}', s_done: '完了', on: 'オン', off: 'オフ', pve_half: 'PvE のコイン報酬は半分です。',
   intro_fusion: '星と同じように融合しよう：原子番号は足し算、融合できるのは H、He、または同じ原子どうしだけ。ビッグバンから鉄の核まで旅をしよう。ここでの進み具合で、ほかのモードが解放されます。'
@@ -905,7 +920,7 @@ const D = {
   sm_iron_n: 'El muro de hierro', sm_iron_d: 'La fusión se detiene en el hierro (Fe, 26): más allá, fusionar consume energía en lugar de liberarla. Crea hierro para terminar el viaje.',
   p_flare_l: '☀ Erupción solar ←', p_flare_r: '☀ Erupción solar →', p_ray: '¡Rayo cósmico! {0} → {1} + H', p_photo: '¡Fotodesintegración! {0} → {1} + He', p_be8: '¡Berilio-8! Fusiónalo rápido', p_split: '¡El Be-8 se partió!',
   complete: 'NIVEL ESTELAR {0} SUPERADO', synth: '¡{0} sintetizado!', left: 'Quedan {0} s · {1} fusiones', replay: '(repetición)',
-  acc_kick: 'ACCIDENTE DE LABORATORIO · −1 VIDA', next_life: 'Próxima vida en {0}',
+  acc_kick: 'ACCIDENTE DE LABORATORIO', next_life: 'Próxima vida en {0}',
   acc_shatter: ['¡El matraz se rompió!', 'Un choque térmico agrietó el vidrio y todo se derramó.'], acc_fire: ['¡Combustión accidental!', 'La mezcla se encendió y el matraz ardió en llamas.'], acc_fume: ['¡Gases tóxicos!', 'Una reacción descontrolada llenó el laboratorio de gas verde.'], acc_spill: ['¡El matraz se desbordó!', 'La mezcla hizo espuma y se derramó por el borde.'], acc_quit: ['Experimento abandonado', 'Irse en plena reacción cuenta como accidente.'],
   settings: 'Ajustes', s_lang: 'Idioma', s_auto: 'Automático · {0}', s_auto_note: 'El modo automático usa el idioma y la región de tu teléfono.', s_music: 'Música', s_vol: 'Volumen de la música', s_sfx: 'Efectos de sonido', s_vib: 'Vibración', s_shake: 'Temblor de pantalla', s_account: 'Cuenta', s_version: 'Versión {0}', s_done: 'Listo', on: 'Sí', off: 'No', pve_half: 'El PvE paga la mitad de monedas.',
   intro_fusion: 'Fusiona como las estrellas: los números atómicos se suman y un átomo solo se fusiona con H, He o uno idéntico. Viaja del Big Bang a un núcleo de hierro. Tu progreso aquí desbloquea los demás modos.'
@@ -1027,10 +1042,16 @@ const GSEC={fusion:'stellar',compound:'compound',decay:'decay',pvp:'versus',pve:
 const MODEINTRO={fusion:'Fuse the way stars do: atomic numbers add, and atoms fuse only with H, He or an identical atom. Travel from the Big Bang to an iron core. Your progress here unlocks the other modes.',
   decay:'Radioactive elements decay unless you fuse them in time. Each stage introduces a new kind of decay and the powerups that keep atoms stable.'};
 function showScreen(id){if(id!=='map')aufLastScreen=id;screen=id==='game'?'game':id;musicLevel();for(const x of ['home','map','decay','game','signin','voyage'])$(x).classList.toggle('hidden',x!==id);if(id==='signin')$('signin').innerHTML=signinHTML();if(id==='home'){renderHome();if(welcomePending){welcomePending=false;setTimeout(betaWelcome,300)}}if(id==='map')renderMap();if(id==='decay')renderDecay();if(id==='voyage')renderVoyage()}
-function renderHome(){regen();const ol=offerLeft();$('hOffers').innerHTML=(!S.starter&&ol>0?`<button class="offer" data-shop="offers"><i>★</i><div><b>Starter pack · ${RM.starter.price}</b><small>200 coins + 2 Catalysts + 1 Gyro tilt · ends in <span id="offT">${fmtL(ol)}</span></small></div></button>`:'')+`<button class="offer" data-shop="pass" style="background:linear-gradient(90deg,#9be36a26,#7ff3ff1f);border-color:#9be36a66"><i style="background:#9be36a">P</i><div><b>${S.pass.active?'Monthly Pass active':'Monthly Pass · '+RM.pass.price}</b><small>${S.pass.active?(S.lastDaily!==today()?'Daily bonus ready: 20 coins':'Daily bonus claimed · see you tomorrow'):'Max HP 6 · daily bonus · Aurora theme'}</small></div></button>`;$('hLives').innerHTML=lifeHTML(S.lives);$('hCoins').textContent=S.coins;const fz=S.stars.filter(Boolean).length,st=S.stars.reduce((a,b)=>a+(b||0),0);
+function renderHome(){regen();const ol=offerLeft(),lm=MODES[S.lastMode]&&MODES[S.lastMode].open()?S.lastMode:'fusion',m=MODES[lm],rk=mmrOf('fusion'),ms=missions();
+  // Play first: the last mode played, Ranked with the player's rank, then today's missions; offers sit last, small
+  $('hOffers').innerHTML=`<div class="hplay"><button class="hp-play" data-hmode="${lm}" style="--m:${m.c}"><small>Play</small><b>${mT(lm,'name')}</b><span>${m.art}</span></button>
+    <button class="hp-rank" data-hmode="ranked">${sunBadge(rk.r,'sm')}<div><small>Ranked</small><b>${rivalName(rk.r)}</b><em>Season ${season().n}</em></div></button></div>
+    <div class="hmis"><b>Today's missions</b>${ms.l.map(x=>`<div class="${x.done?'done':''}"><span>${x.t}</span><em>${x.done?'✓':x.p+'/'+x.n}</em></div>`).join('')}</div>`
+    +(!S.starter&&ol>0?`<button class="offer sm" data-shop="offers"><i>★</i><div><b>Starter pack · ${RM.starter.price}</b><small>300 coins + the Ember flask · ends in <span id="offT">${fmtL(ol)}</span></small></div></button>`:'');$('hLives').innerHTML=lifeHTML(S.lives);$('hCoins').textContent=S.coins;const fz=S.stars.filter(Boolean).length,st=S.stars.reduce((a,b)=>a+(b||0),0);
   const prog={fusion:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,pve:`Kiev · ${rivalName(pveRating())}`,pvp:`★ ${mmrOf('fusion').r} · ${rivalName(mmrOf('fusion').r)}`,stellar:`${(S.sstars||[]).filter(Boolean).length}/15 levels · ${(S.sstars||[]).reduce((a,b)=>a+(b||0),0)} ★`,compound:S.best?`Best ${S.best} · ${S.book.length}/10 molecules`:'No runs yet',decay:`${DSTAGES.filter(d=>dStars(d.id)>0).length}/${DSTAGES.length} stages`,daily:''};
-  $('modes').innerHTML=Object.entries(MODES).map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">'+tr('locked')+'</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${mT(k,'name')}</b><small>${mT(k,'desc')}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const k=b.dataset.mode,m=MODES[k];
+  $('modes').innerHTML=Object.entries(MODES).filter(([k,m])=>m.lock!=='Coming later').map(([k,m],i)=>{const o=m.open();return `<button class="mode${i===0?' wide':''}${o?'':' locked'}" data-mode="${k}" style="--m:${m.c}">${o?'':'<span class="lk">'+tr('locked')+'</span>'}<div class="art">${m.art}</div>${m.beta&&o?'<span class="tag2">BETA</span>':''}<b style="${o?'':'margin-top:14px'}">${mT(k,'name')}</b><small>${mT(k,'desc')}</small><span class="prog">${o?prog[k]:m.lock}</span></button>`}).join('');tickRegen()}
+$('hOffers').addEventListener('click',e=>{const b=e.target.closest('[data-hmode]');if(!b)return;const k=b.dataset.hmode;if(k==='ranked'){lobby.ranked=true;lobby.kind='pvp';vsLobby('pvp');return}const t=$('modes').querySelector(`[data-mode="${k}"]`);if(t)t.click()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const k=b.dataset.mode,m=MODES[k];if(m.open()){S.lastMode=k;save()}
   if(!m.open()){modal(`<div class="kick">LOCKED</div>${orb(m.c,m.art)}<h2>${m.name}</h2><p>${m.desc}</p><div style="text-align:left">${m.more||''}</div><p style="color:var(--gold)">${m.need}</p><div class="row"><button class="btn ghost" data-a="close">OK</button></div>`);return}
   if(k==='compound'){brief('endless');return}if(k==='pve'){vsLobby('pve');return}if(k==='pvp'){vsLobby('pvp');return}
   if(MODEINTRO[k]&&!S.seen.includes('mode:'+k)){S.seen.push('mode:'+k);save();modal(`${infoBtn(GSEC[k]||'basics',true)}<div class="kick">${tr('new_mode')}</div>${orb(m.c,m.art)}<h2>${mT(k,'name')}</h2><p class="regen">${mT(k,'desc')}</p><div class="row"><button class="btn" data-a="close">${tr('enter')}</button></div>`,()=>showScreen(k==='fusion'?'voyage':k));return}
@@ -1061,7 +1082,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='endpass'){S.pass.active=false;applyTheme();S.lives=Math.min(S.lives,MAXL);save();openShop('pass');return}
   if(a==='close')closeModal();else if(a==='map'){closeModal();toMap()}else if(a==='retry'){closeModal();brief(mode==='endless'?'endless':cur)}else if(a==='next'){closeModal();cur+1<LEVELS.length?brief(cur+1):toMap()}
   else if(a==='go'){const i=b.dataset.i;closeModal();start(i==='endless'||DLV[i]?i:+i)}
-  else if(a==='shop')openShop();else if(a.startsWith('buy:'))buy(a.slice(4));else if(a.startsWith('buyd:'))buyD(a.slice(5));else if(a.startsWith('tab:'))openShop(a.slice(4));else if(a==='quit'){$('ov').classList.remove('on');modalDone=null;paused=false;accident('quit')}
+  else if(a==='shop')openShop();else if(a.startsWith('buy:'))buy(a.slice(4));else if(a.startsWith('buyd:'))buyD(a.slice(5));else if(a.startsWith('cosbuy:')){const [,t,id]=a.split(':'),c=COS[t][id];if(c&&c.p&&S.coins>=c.p&&!owns(t,id)){S.coins-=c.p;grantCos(t+':'+id);if(t!=='stick')S.cos[t]=id;save();toastAny(c.n+' unlocked')}openShop('cos')}else if(a.startsWith('cosuse:')){const [,t,id]=a.split(':');if(owns(t,id)){S.cos[t]=id;save()}openShop('cos')}else if(a.startsWith('tab:'))openShop(a.slice(4));else if(a==='quit'){$('ov').classList.remove('on');modalDone=null;paused=false;accident('quit')}
   else if(a==='hour'){devOffset+=HOUR;regen();save();openShop()}else if(a==='reset'){S=blank();save();openShop()}else if(a==='unlock'){for(let i=0;i<LEVELS.length;i++)S.stars[i]=S.stars[i]||1;save();closeModal();renderMap()}});
 const orb=(c,g,cls='big')=>`<div class="${cls}" style="background:${c}">${g}</div>`;
 // pre-level briefing: everything new in this level is introduced here, before play starts
@@ -1079,7 +1100,7 @@ function newsRow([ty,k]){if(ty==='steps')return `<div class="nw"><i style="backg
   if(ty==='c'){const c=CEL[k],st=STAGE_ATOMS.findIndex(a=>a.includes(c[0]));return `<div class="nw"><i style="background:${c[2]};color:${k===2?'#fff':'#2a1235'}">${c[0]}</i><div><b>${c[1]}</b><small>${st?'Arrives at '+STAGES[st]+' points.':'In the flask from the start.'} Bonds into ${RECIPES.filter(r=>r.cnt[k]).map(r=>r.f).join(', ')}.</small></div></div>`}
   const p=SP[k];return `<div class="nw"><i style="background:${p.c}">${p.g}</i><div><b>${p.name}${S.inv[k]?' · you have '+S.inv[k]:' · free drop'}</b><small>${p.desc}</small></div></div>`}
 function brief(i){if(typeof i==='string'&&i[0]==='s')return stBrief(+i.slice(1));regen();const news=newsFor(i),lifeRow=`<div style="display:flex;gap:4px;justify-content:center;margin:6px 0">${lifeHTML(S.lives)}</div>`;
-  const startBtn=S.lives>0?`<button class="btn" data-a="go" data-i="${i}">Start</button>`:adBtn('life','+1 life')+`<button class="btn gold" data-a="shop">Out of lives · Shop</button>`;
+  const startBtn=`<button class="btn" data-a="go" data-i="${i}">Start</button>`;
   const nm=([ty,k])=>ty==='steps'?['#6fb6ff','5','Period 5 stepping stones']:ty==='m'?[MECH[k][2],MECH[k][3],MECH[k][0]]:ty==='el'?[EL[k][2],EL[k][0],EL[k][1]]:ty==='c'?[CEL[k][2],CEL[k][0],CEL[k][1]]:[SP[k].c,SP[k].g,SP[k].name];
   const sec=i==='endless'?'compound':'decay',chips=news.length?`<div class="chips">${news.map(n=>{const [c,g,t]=nm(n);return chip(c,g,t,1,sec)}).join('')}</div>`:'';
   if(i==='endless'){modal(`${infoBtn(sec,news.length>0&&gNew(sec))}<div class="kick">COMPOUND LAB</div><h2>Compound lab</h2><p class="regen">Endless. Bond atoms into real molecules.</p>${S.best?`<div class="facts"><span><small>Best</small><b>${S.best}</b></span><span><small>⌬</small><b>${S.book.length}/${RECIPES.length}</b></span></div>`:''}${chips}${lifeRow}
@@ -1113,14 +1134,15 @@ function rewardAd(what){showAd('reward',()=>{
   else if(what==='revive'){closeModal();timeLeft=10;tFlash=time;paused=false;pop(200,TOP+80,'+10 seconds',28,'#7ff3ff');toastAny('Back in the lab: +10 s')}
 },()=>{if(what==='revive')reviveOffer()})}
 let lastWinCoins=0,revived=false;
+function firstWin(){if(S.fwDay===today())return 0;S.fwDay=today();S.coins+=30;return 30}   // the day's first win pays 30 extra coins
 function toastAny(m){if(screen==='game')toast(m);else{const t=document.createElement('div');t.className='toast';t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:auto;z-index:20';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
-function reviveOffer(){paused=true;modal(`<div class="kick">TIME'S UP</div><h2>Almost there!</h2><p>The reaction is about to run away. Watch an ad for 10 more seconds, or let the accident happen (−1 life).</p><div class="row">${adBtn('revive','+10 s')}<button class="btn ghost" data-a="giveup">Give up</button></div>`)}
+function reviveOffer(){paused=true;modal(`<div class="kick">TIME'S UP</div><h2>Almost there!</h2><p>The reaction is about to run away. Watch an ad for 10 more seconds, or let the accident happen.</p><div class="row">${adBtn('revive','+10 s')}<button class="btn ghost" data-a="giveup">Give up</button></div>`)}
 // ---- shop (prototype: purchases are simulated, no payment is taken) ----
 // Real money: starter pack, in-game packs, gold coins, HP, monthly pass. Gold coins: in-game packs, HP.
 const RM={
-  starter:{name:'Starter pack',price:'$1.99',desc:'200 coins, 2 Catalysts and 1 Gyro tilt. One time only, for 48 hours.'},
-  pass:{name:'Monthly Pass',price:'$4.99 / month',desc:'Max HP 5 → 6, a daily bonus of 20 coins, and the Aurora theme for your flask and atoms.'},
-  hp:{name:'HP refill',price:'$0.99',desc:'Fill your HP to the maximum right now.'},
+  starter:{name:'Starter pack',price:'$1.99',desc:'300 coins and the Ember flask, only in this pack. One time only, for 48 hours.'},
+  pass:{name:'Season pass',price:'$4.99 / season',desc:'The premium track: 10 cosmetics over 6 weeks (flasks, atoms, trails, landing effects, a name plate) and 40 coins on the other tiers.'},
+  legend:{name:'Legendary bundle',price:'$9.99',desc:'Gold flask, Rainbow trail, Supernova landing and the Legend name plate, right away.'},
   kit:{name:'Lab kit',price:'$1.99',desc:'3 of every Stellar powerup: Time crystal, Catalyst, Bomb, Gyro tilt and Stable core.'},
   crate:{name:'Mega lab crate',price:'$4.99',desc:'5 of every powerup in the game, plus 300 coins.'},
   coins_100:{name:'100 coins',price:'$0.99',coins:100,desc:'A pouch of gold coins.'},
@@ -1147,6 +1169,7 @@ function railBuy(k){                     // two taps: the first shows the price,
 function railTap(k){
   if(DEB[k]){
     if(!vs||vs.done)return;if(vs.easy){toast('No debuffs in Easy mode');return}
+    if(vs.ranked){if(time<vs.dCd){toast('Next debuff in '+Math.ceil(vs.dCd-time)+' s');return}if(!(vs.mc>0)){toast('Clear stages to charge the debuff meter');return}vsThrow(k);return}
     if(time<vs.dCd){toast('Next debuff in '+Math.ceil(vs.dCd-time)+' s');return}
     const free=(vs.dFree[k]||0)>0;if(!free&&vs.dUsed>=VS_DMAX){toast('You have used 3 debuffs this match');return}
     if(!free&&!(S.deb[k]>0)&&!railBuy(k))return;vsThrow(k);return}
@@ -1156,51 +1179,82 @@ function railTap(k){
 const packTxt=g=>Object.entries(g).map(([k,n])=>`${n} ${SP[k].name}`).join(' · ');
 function rmBuy(k){const r=RM[k];modal(`<div class="kick">PROTOTYPE PURCHASE</div><h2>${r.name}</h2><p>${r.desc}</p><div class="pill" style="display:inline-flex;font-size:18px">${r.price}</div><p class="proto">In the real app this opens the Google Play or App Store payment sheet. No payment is taken in this prototype, and the price is a placeholder.</p><div class="row"><button class="btn gold" data-a="rmok:${k}">Simulate purchase</button><button class="btn ghost" data-a="tab:${shopTab}">Cancel</button></div>`)}
 function rmGrant(k){const r=RM[k];monLegit();
-  if(k==='pass'){S.pass.active=true;S.pass.theme=true;applyTheme()}
-  else if(k==='starter'){S.starter=true;S.coins+=200;S.inv.cat+=2;S.inv.tilt+=1}
-  else if(k==='hp'){S.lives=maxL();S.lifeAt=now()}
+  if(k==='pass'){const ss=season();if(!ss.prem){ss.prem=true;for(let t=1;t<=passTier();t++)grantRew(passRew(t).prem)}}
+  else if(k==='starter'){S.starter=true;S.coins+=300;grantCos('flask:ember')}
+  else if(k==='legend'){for(const c of ['flask:gold','trail:rainbow','land:supernova','plate:legend'])grantCos(c)}
   else if(k==='kit'){for(const pu of ['time','cat','bomb','tilt','core'])S.inv[pu]+=3}
   else if(k==='crate'){for(const pu of ALLPU)S.inv[pu]+=5;S.coins+=300}
   else if(r.coins)S.coins+=r.coins;
   save();tickRegen();toastAny(r.name+' added (prototype)');openShop(k==='pass'?'pass':shopTab)}
-function applyTheme(){const on=S.pass.active&&S.pass.theme;S.cos.flask=on?'aurora':'classic';S.cos.atom=on?'neon':'jelly'}
-function passXP(){}
+// ---------- cosmetics: looks only, nothing here changes who wins ----------
+// p = coin price; tier = a season-pass tier (prem = premium track); starter/legend = real-money bundles
+const COS={
+  flask:{classic:{n:'Classic glass',p:0},copper:{n:'Copper',p:300},crystal:{n:'Crystal',tier:25,prem:1},aurora:{n:'Aurora',tier:1,prem:1},ember:{n:'Ember',starter:1},gold:{n:'Gold',tier:30,prem:1,legend:1}},
+  atom:{jelly:{n:'Jelly',p:0},marsh:{n:'Marshmallow',tier:18,prem:1},neon:{n:'Neon',tier:5,prem:1}},
+  trail:{none:{n:'Own colour',p:0},fire:{n:'Fire',p:150},ice:{n:'Ice',p:150},mint:{n:'Mint',tier:10},rainbow:{n:'Rainbow',tier:22,prem:1,legend:1}},
+  land:{plop:{n:'Plop',p:0},hearts:{n:'Hearts',p:200},starburst:{n:'Starburst',tier:12,prem:1},supernova:{n:'Supernova',tier:28,prem:1,legend:1}},
+  plate:{none:{n:'No plate',p:0},silver:{n:'Silver',p:300},nova:{n:'Nova',tier:15,prem:1},legend:{n:'Legend',tier:30,legend:1}},
+  stick:{stickers:{n:'Sticker pack',p:100}}};
+const COS_T={flask:'Flasks',atom:'Atoms',trail:'Falling trails',land:'Landing effects',plate:'Name plates',stick:'Chat stickers'};
+const owns=(t,id)=>{const c=COS[t]&&COS[t][id];return !!c&&(c.p===0||S.cos.own.includes(t+':'+id))};
+function grantCos(key){if(!S.cos.own.includes(key))S.cos.own.push(key)}
+function applyTheme(){try{for(const t of ['flask','atom','trail','land','plate'])if(!owns(t,S.cos[t]))S.cos[t]=Object.keys(COS[t])[0]}catch(e){}}   // runs once more below, after COS exists
+const trailCol=b=>{const t=S.cos.trail;return t==='fire'?`hsl(${15+((time*90)%30)},95%,58%)`:t==='ice'?'#a8ecff':t==='mint'?'#8ff7d1':t==='rainbow'?`hsl(${(time*240)%360},90%,65%)`:col(b.t,b.kind)};
+const PLATE_C={none:'',silver:'#d8dee9',nova:'#7ff3ff',legend:'#ffd36b'};
+// ---------- season pass: 30 tiers over 6 weeks; a free track for everyone, a premium track for pass holders ----------
+const SEASON0=Date.UTC(2026,11,21),SEASON_LEN=42*864e5,PASS_TIERS=30,TIER_XP=100;
+const seasonNo=()=>Math.max(1,Math.floor((now()-SEASON0)/SEASON_LEN)+1),seasonLeft=()=>Math.max(0,SEASON0+Math.max(1,Math.floor((now()-SEASON0)/SEASON_LEN)+1)*SEASON_LEN-now());
+function season(){const n=seasonNo();if(!S.ss||S.ss.n!==n)S.ss={n,xp:0,prem:false};return S.ss}
+const passTier=()=>Math.min(PASS_TIERS,Math.floor(season().xp/TIER_XP));
+function passRew(t){const prem=Object.entries(COS).flatMap(([ty,o])=>Object.entries(o).filter(([id,c])=>c.tier===t&&c.prem).map(([id])=>ty+':'+id))[0]||'coins:40',
+  free=Object.entries(COS).flatMap(([ty,o])=>Object.entries(o).filter(([id,c])=>c.tier===t&&!c.prem).map(([id])=>ty+':'+id))[0]||(t%2===0?'coins:20':null);return {free,prem}}
+function grantRew(r){if(!r)return;if(r.startsWith('coins:'))S.coins+=+r.slice(6);else grantCos(r)}
+const rewName=r=>{if(!r)return'';if(r.startsWith('coins:'))return r.slice(6)+' coins';const [t,id]=r.split(':');return COS[t][id].n};
+function passXP(n){const ss=season(),t0=passTier();ss.xp+=n;const t1=passTier();for(let t=t0+1;t<=t1;t++){const r=passRew(t);grantRew(r.free);if(ss.prem)grantRew(r.prem)}
+  if(t1>t0)setTimeout(()=>toastAny('Season pass · tier '+t1),1200);save()}
+// ---------- daily missions: three a day, each pays 10 coins and 50 pass XP ----------
+applyTheme();
+const MIS_POOL=[['win','Win 2 stages or matches',2],['versus','Play 3 PvP or PvE matches',3],['mol','Build 10 molecules',10],['decay','Clear 2 Decay stages',2],['stellar','Clear 3 Stellar levels',3],['strike','Land 3 strikes',3],['debuff','Throw 2 debuffs',2]];
+function missions(){if(!S.mis||S.mis.day!==today()){const pick=MIS_POOL.slice().sort(()=>Math.random()-.5).slice(0,3);S.mis={day:today(),l:pick.map(([k,t,n])=>({k,t,n,p:0,done:false}))}}return S.mis}
+function mis(k,n=1){const m=missions();let ch=false;for(const x of m.l)if(x.k===k&&!x.done){x.p=Math.min(x.n,x.p+n);ch=true;if(x.p>=x.n){x.done=true;S.coins+=10;setTimeout(()=>toastAny('Mission done · +10 coins · +50 XP'),600);passXP(50)}}if(ch)save()}
+
 function offerLeft(){if(!S.offerT0)S.offerT0=now();return S.offerT0+48*HOUR-now()}
 function fmtL(ms){const s2=Math.max(0,Math.floor(ms/1000));return Math.floor(s2/3600)+'h '+String(Math.floor(s2%3600/60)).padStart(2,'0')+'m'}
 const money=k=>`<button class="btn gold" data-a="rm:${k}">${RM[k].price}</button>`;
 const adRow=(what,title)=>!ADS_ON?'':`<div class="item"><i style="background:#7ff3ff">▶</i><div><b>${title}</b><small>${adsLeft()} of ${ADCAP} reward ads left today</small></div>${adsLeft()?`<button class="btn" style="background:#7ff3ff;color:#06303a" data-a="ad:${what}">Watch</button>`:'<span></span>'}</div>`;
-function passHTML(){const dl=S.pass.active&&S.lastDaily!==today();
-  return `<div class="item" style="grid-template-columns:1fr auto"><div><b>${S.pass.active?'Monthly Pass active ✓':'Monthly Pass · '+RM.pass.price}</b><small>Renews monthly · cancel any time</small></div>${S.pass.active?'<span class="pill">Active</span>':money('pass')}</div>
-  <div class="sect">What you get</div>
-  <div class="item"><i style="background:#ff3b4e;color:#fff">6</i><div><b>Max HP 5 → 6</b><small>One extra life to hold. HP still refills one every 60 minutes.</small></div><span class="pill">${S.pass.active?'On':'Pass'}</span></div>
-  <div class="item"><i style="background:#ffc93b;color:#3a2504">20</i><div><b>Daily bonus</b><small>20 gold coins every day you open the shop.</small></div>${S.pass.active?(dl?'<button class="btn gold" data-a="daily">Claim 20</button>':'<span class="pill">Claimed today</span>'):'<span class="pill">Pass</span>'}</div>
-  <div class="item"><div class="sw" style="border:3px solid #9be36a;background:linear-gradient(135deg,#9be36a33,#7ff3ff33,#ff5d8f33)"></div><div><b>Aurora theme</b><small>Rainbow-shifting flask and glowing neon atoms. Looks only, no gameplay effect.</small></div>${S.pass.active?`<button class="btn ghost" data-a="theme">${S.pass.theme?'Turn off':'Turn on'}</button>`:'<span class="pill">Pass</span>'}</div>
-  ${S.pass.active?'<div class="row"><button class="btn ghost" data-a="endpass">End pass (prototype)</button></div>':''}`}
+function passHTML(){const ss=season(),t=passTier(),into=ss.xp%TIER_XP,chip=(r,got,pr)=>r?`<span class="rw${pr?' pr':''}${got?' got':''}">${rewName(r)}</span>`:'<span class="rw none">·</span>';
+  return `<div class="item" style="grid-template-columns:1fr auto"><div><b>Season ${ss.n} · tier ${t}/${PASS_TIERS}</b><small>${Math.ceil(seasonLeft()/864e5)} days left · ${t<PASS_TIERS?into+'/'+TIER_XP+' XP to the next tier':'every tier reached'}</small><div class="pbar"><b style="width:${t>=PASS_TIERS?100:into}%"></b></div></div>${ss.prem?'<span class="pill">Premium ✓</span>':money('pass')}</div>
+  <div class="sect">Free track (top) · premium track (bottom)</div>
+  <div class="ptrack">${Array.from({length:PASS_TIERS},(_,i)=>{const n=i+1,r=passRew(n);return `<div class="ptier${n<=t?' on':''}"><em>${n}</em>${chip(r.free,n<=t)}${chip(r.prem,n<=t&&ss.prem,1)}</div>`}).join('')}</div>
+  <p class="regen">Earn XP from wins (20–30), matches (10) and daily missions (50). Every reward is a look or coins: nothing in the pass changes who wins.</p>`}
 let shopTab='offers';
-const TABMAP={fusion:'packs',voyage:'packs',compound:'packs',decay:'packs',style:'pass'};
-function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen==='game')shopTab='packs';
+const TABMAP={fusion:'offers',voyage:'offers',compound:'offers',decay:'offers',packs:'offers',debuffs:'offers',lives:'offers',style:'cos'};
+function openShop(tab){regen();if(tab)shopTab=TABMAP[tab]||tab;else if(screen==='game')shopTab='offers';
   const wasPaused=paused;if(screen==='game')paused=true;
-  const tabs=[['offers','Offers'],['lives','HP'],['packs','Packs'],['debuffs','Debuffs'],['coins','Coins'],['pass','Pass']];S.deb=S.deb||{};S.inv.clear=S.inv.clear||0;
+  const tabs=[['offers','Featured'],['cos','Cosmetics'],['coins','Coins'],['pass','Pass']];S.deb=S.deb||{};S.inv.clear=S.inv.clear||0;
   let body='';
   if(shopTab==='offers'){body=`<div class="sect">Special offers</div>`+(!S.starter&&offerLeft()>0?`<div class="item"><i style="background:var(--gold);color:#3a2504">★</i><div><b>Starter pack</b><small>${RM.starter.desc} Ends in ${fmtL(offerLeft())}.</small></div>${money('starter')}</div>`:'<p>The starter pack has been claimed or has expired.</p>')
-    +`<div class="item"><i style="background:#9be36a">P</i><div><b>Monthly Pass</b><small>${RM.pass.desc}</small></div>${S.pass.active?'<span class="pill">Active</span>':money('pass')}</div>`}
+    +`<div class="item"><i style="background:#9be36a">P</i><div><b>Season pass</b><small>${RM.pass.desc}</small></div>${season().prem?'<span class="pill">Active</span>':money('pass')}</div>`+`<div class="item"><i style="background:#ffd36b;color:#3a2504">L</i><div><b>${RM.legend.name}</b><small>${RM.legend.desc}</small></div>${['flask:gold','trail:rainbow','land:supernova','plate:legend'].every(c=>S.cos.own.includes(c))?'<span class="pill">Owned</span>':money('legend')}</div>`}
   if(shopTab==='lives'){body=`<div class="sect">HP · shared by every mode · +1 every 60 minutes</div>`
     +(S.lives<maxL()?adRow('life','Watch an ad · +1 HP'):'')
     +`<div class="item"><i style="background:#ff3b4e;color:#fff">+1</i><div><b>One HP</b><small>${S.lives<maxL()?'Next free one in '+fmt(S.lifeAt+lifeMs()-now()):'You are full'}</small></div><button class="btn gold" data-a="buy:life" ${S.coins<30||S.lives>=maxL()?'disabled':''}><span class="coin"></span> 30</button></div>
     <div class="item"><i style="background:#ff3b4e;color:#fff">${maxL()}</i><div><b>Full refill</b><small>Back to ${maxL()} HP</small></div><button class="btn gold" data-a="buy:refill" ${S.coins<100||S.lives>=maxL()?'disabled':''}><span class="coin"></span> 100</button></div>
     <div class="sect">With real money</div><div class="item"><i style="background:#ff3b4e;color:#fff">♥</i><div><b>HP refill</b><small>${RM.hp.desc}</small></div>${S.lives>=maxL()?'<span class="pill">Full</span>':money('hp')}</div>`}
-  if(shopTab==='packs'){body=`<div class="sect">In-game packs · gold coins</div>`+PACKS.map(p=>`<div class="item"><i style="background:${SP[Object.keys(p.give)[0]].c}">${SP[Object.keys(p.give)[0]].g}</i><div><b>${p.name} <small>· ${p.mode}</small></b><small>${packTxt(p.give)}</small></div><button class="btn gold" data-a="buy:${p.id}" ${S.coins<p.price?'disabled':''}><span class="coin"></span> ${p.price}</button></div>`).join('')
+  if(shopTab==='offers'){body+=`<div class="sect">In-game packs · gold coins</div>`+PACKS.map(p=>`<div class="item"><i style="background:${SP[Object.keys(p.give)[0]].c}">${SP[Object.keys(p.give)[0]].g}</i><div><b>${p.name} <small>· ${p.mode}</small></b><small>${packTxt(p.give)}</small></div><button class="btn gold" data-a="buy:${p.id}" ${S.coins<p.price?'disabled':''}><span class="coin"></span> ${p.price}</button></div>`).join('')
     +`<div class="sect">In-game packs · real money</div>`+['kit','crate'].map(k=>`<div class="item"><i style="background:${k==='kit'?'#7ff3ff':'#ff5d8f'}">${k==='kit'?'K':'M'}</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
     +`<div class="sect">You have</div><p style="text-align:left">${ALLPU.map(k=>`${SP[k].name} ${S.inv[k]}`).join(' · ')}</p>`}
   if(shopTab==='coins'){body=`<div class="sect">Gold coins</div>`+['coins_100','coins_550','coins_1200','coins_2600'].map(k=>`<div class="item"><i style="background:#ffc93b;color:#3a2504">$</i><div><b>${RM[k].name}</b><small>${RM[k].desc}</small></div>${money(k)}</div>`).join('')
-    +`<div class="sect">Free bonus</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Clear levels</b><small>12 to 20 coins for a first clear, 3 to 5 on replays.${ADS_ON?' Watch an ad after a win to double them.':''}</small></div><span></span></div>`}
-  if(shopTab==='debuffs'){const it=(k,d,n)=>`<div class="item"><i style="background:${d.c};color:#2a1235">${d.g}</i><div><b>${d.name}${d.dur?` <small>· ${d.dur} s</small>`:''}${n?` <small>· ×${n}</small>`:''}</b><small>${d.desc}</small></div><button class="btn gold" data-a="buyd:${k}" ${S.coins<d.price?'disabled':''}><span class="coin"></span> ${d.price}</button></div>`;
-    body=`<div class="sect">Thrown at rivals in PvP and PvE · up to 3 per match · 70% off when bought during a PvE match</div>`+Object.keys(DEB).map(k=>it(k,DEB[k],S.deb[k]||0)).join('')+`<div class="sect">Defence</div>`+Object.keys(CTR).map(k=>it(k,CTR[k],S.inv[k]||0)).join('')}
+    +`<div class="sect">Earn by playing</div>${adRow('coins','Watch an ad · +5 coins')}<div class="item"><i style="background:#ffc93b">★</i><div><b>Play</b><small>Stages: 12–20 coins for a first clear, 6–10 on replays. PvP: 20 a win, 5 a loss. PvE: 6–15 a win. Compound lab: 1 a molecule, up to 20. First win of the day: +30. Daily missions: 10 each.</small></div><span></span></div>`}
+  if(shopTab==='offers'){const it=(k,d,n)=>`<div class="item"><i style="background:${d.c};color:#2a1235">${d.g}</i><div><b>${d.name}${d.dur?` <small>· ${d.dur} s</small>`:''}${n?` <small>· ×${n}</small>`:''}</b><small>${d.desc}</small></div><button class="btn gold" data-a="buyd:${k}" ${S.coins<d.price?'disabled':''}><span class="coin"></span> ${d.price}</button></div>`;
+    body+=`<div class="sect">Debuffs for Casual PvP and PvE · up to 3 per match · 70% off when bought during a PvE match · Ranked uses the debuff meter instead</div>`+Object.keys(DEB).map(k=>it(k,DEB[k],S.deb[k]||0)).join('')+`<div class="sect">Defence</div>`+Object.keys(CTR).map(k=>it(k,CTR[k],S.inv[k]||0)).join('')}
+  if(shopTab==='cos'){body=Object.entries(COS).map(([t,o])=>`<div class="sect">${COS_T[t]}</div>`+Object.entries(o).map(([id,c])=>{const own=owns(t,id),on=S.cos[t]===id||t==='stick'&&own;
+      const act=own?(t==='stick'?'<span class="pill">Owned</span>':on?'<span class="pill">Equipped</span>':`<button class="btn ghost" data-a="cosuse:${t}:${id}">Equip</button>`):c.p?`<button class="btn gold" data-a="cosbuy:${t}:${id}" ${S.coins<c.p?'disabled':''}><span class="coin"></span> ${c.p}</button>`:`<span class="pill">${c.tier?'Pass tier '+c.tier:c.starter?'Starter pack':'Bundle'}</span>`;
+      return `<div class="item"><i class="cosw cos-${t}-${id}"></i><div><b>${c.n}</b><small>${t==='stick'?'🔥 😂 🫡 🤯 💀 👑 in quick chat':'Looks only'}</small></div>${act}</div>`}).join('')).join('')}
   if(shopTab==='pass')body=passHTML();
   modal(`<div class="kick">LAB SUPPLY SHOP</div><h2>Shop</h2><div class="bar" style="justify-content:center"><div class="pill"><div class="lives">${lifeHTML(S.lives)}</div></div><div class="pill"><span class="coin"></span>${S.coins}</div></div>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab${shopTab===k?' on':''}" data-a="tab:${k}">${n}</button>`).join('')}</div>
   <div class="shop">${body}<p class="proto">Prototype: prices are placeholders and no payment is taken.</p>
-  <div class="sect">Prototype test tools</div><div class="row" style="margin-top:4px"><button class="btn ghost" data-a="hour">Skip 1 hour</button><button class="btn ghost" data-a="unlock">Unlock all levels</button><button class="btn ghost" data-a="reset">Reset save</button></div></div>
+  ${location.hash.includes('dev')?`<div class="sect">Prototype test tools</div><div class="row" style="margin-top:4px"><button class="btn ghost" data-a="hour">Skip 1 hour</button><button class="btn ghost" data-a="unlock">Unlock all levels</button><button class="btn ghost" data-a="reset">Reset save</button></div>`:''}</div>
   <div class="row"><button class="btn" data-a="close">Done</button></div>`,()=>{if(screen==='map')renderMap();if(screen==='home')renderHome();renderTray();paused=wasPaused&&screen==='game'?false:false})}
 const PUMODE={time:'fusion',cat:'fusion',core:'fusion',spark:'compound',stab:'decay',jacket:'decay',bomb:'all',tilt:'all'};
 function buyD(k){const d=DEB[k]||CTR[k];if(!d||S.coins<d.price)return;S.coins-=d.price;if(DEB[k])S.deb[k]=(S.deb[k]||0)+1;else S.inv[k]=(S.inv[k]||0)+1;save();toastAny(d.name+' added');openShop('debuffs')}
@@ -1313,7 +1367,7 @@ function formMol(id,r){const mem=blobs.filter(b=>b.cl===id&&!b.mol),used=new Set
   r.atoms.forEach(([s,x,y])=>{const b=mem.find(m=>m.t===CI[s]&&!used.has(m));if(b){used.add(b);list.push({b,x:x*U,y:y*U})}});
   const m={r,mem:list,t0:time,spin:0,auto:chaos?0:time+1.1,ch:list[0]?list[0].b.ch:0};mols.push(m);for(const e of list){e.b.mol=m;e.b.cl=0}bonds=bonds.filter(d=>!used.has(d.a)&&!used.has(d.b));
   let cx=0,cy=0;for(const e of list){cx+=e.b.cx;cy+=e.b.cy}cx/=list.length;cy/=list.length;
-  const pts=r.atoms.length*10;score+=pts;molN++;heat+=pts;fusions++;recent.push(time);burst(cx,cy,'#9be36a',30);rings.push({x:cx,y:cy,l:1});
+  const pts=r.atoms.length*10;score+=pts;molN++;mis('mol');heat+=pts;fusions++;recent.push(time);burst(cx,cy,'#9be36a',30);rings.push({x:cx,y:cy,l:1});
   pop(cx,cy-36,r.name+'!',22,'#9be36a');pop(cx,cy-8,r.shape+'  +'+pts,15,'#ffd36b');tone(600,.18,'triangle',.15);tone(900,.25,'sine',.12,.08);vib(25);
   if(vs)vsMol();const first=!S.book.includes(r.id);if(first){S.book.push(r.id);save()}if(!vs)bookFlash(r.id,first);if(!chaos&&chambers[m.ch]){chambers[m.ch].target=pickTarget(m.ch,r.id);relax(m.ch);renderBook()}}
 function relax(ch){const tg=chambers[ch].target;const ids=[...new Set(blobs.filter(b=>b.ch===ch&&b.cl&&!b.mol).map(b=>b.cl))];for(const id of ids){if(!subC(compOf(id),tg.cnt)){for(const b of blobs)if(b.cl===id)b.cl=0;bonds=bonds.filter(d=>d.a.cl===id||d.a.cl)}}bonds=bonds.filter(d=>d.a.cl&&d.a.cl===d.b.cl)}
@@ -1489,7 +1543,7 @@ function fallTick(dt){
     if(b.fall){
       let vy=0;for(const p of b.pts)vy+=p.vy;vy/=b.pts.length;b.vmax=Math.max(b.vmax,vy);
       b.trail.push({x:b.cx,y:b.cy});if(b.trail.length>14)b.trail.shift();
-      if(Math.random()<dt*28){const c=col(b.t,b.kind);sparks.push({x:b.cx+(Math.random()-.5)*b.r,y:b.cy-b.r*.4,vx:(Math.random()-.5)*50,vy:-30-Math.random()*70,l:.3+Math.random()*.3,c:Math.random()<.5?'#ffffff':c,s:1.4+Math.random()*1.4})}
+      if(Math.random()<dt*28){const c=trailCol(b);sparks.push({x:b.cx+(Math.random()-.5)*b.r,y:b.cy-b.r*.4,vx:(Math.random()-.5)*50,vy:-30-Math.random()*70,l:.3+Math.random()*.3,c:Math.random()<.5?'#ffffff':c,s:1.4+Math.random()*1.4})}
       if((b.age>.12&&b.vmax>220&&vy<b.vmax*.3)||b.age>2.5)land(b);
     }else if(b.trail.length){b.trail.shift();b.trail.shift()}
     else delete b.trail;
@@ -1499,11 +1553,15 @@ function land(b){                      // plop: dust puff, a small ripple, a sof
   b.fall=0;if(b.vmax<220)return;const c=col(b.t,b.kind),r=b.r*b.s,y=b.cy+r*.75,big=Math.min(1,r/40);
   for(let i=0;i<8+Math.round(big*6);i++){const d=Math.random()<.5?-1:1,v=50+Math.random()*120;sparks.push({x:b.cx+d*r*.5,y,vx:d*v,vy:-20-Math.random()*70,l:.3+Math.random()*.25,c:Math.random()<.6?'rgba(235,225,255,.8)':c,s:1.6+Math.random()*1.8})}
   rings.push({x:b.cx,y:b.cy+r*.9,l:.55,sm:r*.8});
+  const ld=S.cos.land;   // landing effect (cosmetic)
+  if(ld==='hearts')for(let i=0;i<6;i++)sparks.push({x:b.cx+(Math.random()-.5)*r,y:b.cy-r*.3,vx:(Math.random()-.5)*60,vy:-60-Math.random()*90,l:.6,c:'#ff5d8f',s:3});
+  if(ld==='starburst')for(let i=0;i<10;i++){const a=i/10*6.28;sparks.push({x:b.cx,y:b.cy,vx:Math.cos(a)*220,vy:Math.sin(a)*220-60,l:.35,c:'#ffd36b',s:2.4})}
+  if(ld==='supernova'){rings.push({x:b.cx,y:b.cy,l:.7});for(let i=0;i<14;i++){const a=i/14*6.28;sparks.push({x:b.cx,y:b.cy,vx:Math.cos(a)*300,vy:Math.sin(a)*300,l:.45,c:i%2?'#ffffff':'#7ff3ff',s:2.6})}tone(900,.12,'sine',.04)}
   tone(300-big*140,.1,'sine',.07);tone(620-big*200,.06,'triangle',.03,.03);
 }
 function drawTrails(){
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-  for(const b of blobs){const T=b.trail;if(!T||T.length<3)continue;const c=col(b.t,b.kind),r=b.r*b.s;
+  for(const b of blobs){const T=b.trail;if(!T||T.length<3)continue;const c=trailCol(b),r=b.r*b.s;
     for(let i=1;i<T.length;i++){const f=i/T.length;ctx.globalAlpha=.32*f;ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,r*1.5*f);ctx.beginPath();ctx.moveTo(T[i-1].x,T[i-1].y);ctx.lineTo(T[i].x,T[i].y);ctx.stroke()}
     ctx.globalAlpha=.18;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(T[T.length-1].x,T[T.length-1].y-r*.2,r*.55,0,6.28);ctx.fill()}
   ctx.restore();
@@ -1547,7 +1605,7 @@ const SLEVELS = [
   { w: 3, goal: 21, t: 45, mix: { 0: .2, 1: .5, 5: .15, 7: .15 }, mech: [], deb: { photo: 13, ray: 16 }, seed: [[11, 90], [9, 310]] },
   { w: 3, goal: 23, t: 40, mix: { 0: .2, 1: .5, 7: .15, 9: .15 }, mech: [], deb: { photo: 12, swell: 1 }, seed: [[11, 90], [7, 310]] },
   { w: 3, goal: 25, t: 48, mix: { 0: .2, 1: .45, 7: .15, 9: .1, 11: .1 }, mech: ['iron'], deb: { photo: 12, ray: 15, swell: 1 }, seed: [[11, 90], [9, 310]] }
-].map((l, i) => Object.assign({ stellar: true, n: i, base: 0, name: EL[l.goal][1], need: [2, 4, 5, 6][l.w], time: Math.round(l.t * (1 + .7 * ([2, 4, 5, 6][l.w] - 1)) / 5) * 5, free: 0, pool: [], assist: .15, drop: .04, drops: ['time', 'bomb', 'neutron'] }, l));
+].map((l, i) => Object.assign({ stellar: true, n: i, base: 0, name: EL[l.goal][1], need: [2, 4, 5, 6][l.w], time: Math.round(l.t * (1 + .7 * ([2, 4, 5, 6][l.w] - 1)) * (l.w >= 2 ? .75 : 1) / 5) * 5, free: 0, pool: [], assist: .15, drop: .04, drops: ['time', 'bomb', 'neutron'] }, l));
 const SMECH = {
   stellar: ['Stellar rules', 'Atomic numbers add, like real fusion. Atoms fuse only with H, with He, or with an identical atom: H + H = He, He + Li = B, O + O = S. Any other pair just bounces.', '#ffd36b', '+'],
   shaky:   ['The beryllium race', 'He + He makes beryllium-8, which splits back into two He in about 2 seconds. Catch it with H (makes B), He (makes C) or another Be (makes O) before it falls apart. Real stars do exactly this.', '#9be36a', 'Be'],
@@ -1649,9 +1707,10 @@ const chAt=x=>chaos||!chambers.length?0:Math.max(0,Math.min(chambers.length-1,Ma
 function fire(){if(!loaded||state!=='play'||paused)return;const shk=vsFx('shaky'),pw=shk?Math.min(power(),.6):power();let x=lx+(shk?(Math.random()-.5)*56:0);const ch=mode==='endless'?chAt(lx):0;if(mode==='endless'&&!chaos&&chambers.length>1){const c=chambers[ch],r=loaded.kind?SP[loaded.kind].r:rad(loaded.t);x=Math.max(c.x0+r+4,Math.min(c.x1-r-4,x))}const b=mkBlob(loaded.t,x,LY,0,90+pw*1300,1,loaded.kind);b.ch=ch;blobs.push(b);launchFx(b);tone(140+pw*120,.12,'square',.05);loaded=null;cool=.4;heat+=8+pw*20}
 
 // ---------- powerup tray ----------
-const held=k=>DEB[k]?(S.deb[k]||0)+(vs&&vs.dFree?vs.dFree[k]||0:0)>0:(S.inv[k]||0)>0;
+const RK_DEB=['lead','quake','dark','gust'];   // the four debuffs a ranked meter charge can buy
+const held=k=>vs&&vs.ranked?(vs.mc||0)>0:DEB[k]?(S.deb[k]||0)+(vs&&vs.dFree?vs.dFree[k]||0:0)>0:(S.inv[k]||0)>0;
 const trayKeys=()=>railAll().filter(held);
-const railAll=()=>{let k=trayKeys0();if(!vs)return k;k=k.filter(x=>x!=='time');for(const c of ['jacket','stab'])if(!k.includes(c))k.push(c);k.push('clear');return vs.easy?k:k.concat(Object.keys(DEB).filter(debOK))};
+const railAll=()=>{if(vs&&vs.ranked)return RK_DEB.slice();let k=trayKeys0();if(!vs)return k;k=k.filter(x=>x!=='time');for(const c of ['jacket','stab'])if(!k.includes(c))k.push(c);k.push('clear');return vs.easy?k:k.concat(Object.keys(DEB).filter(debOK))};
 const trayKeys0=()=>mode==='endless'?(vs?['bomb','tilt','spark','fork']:['bomb','tilt','spark','fork']):lv&&(lv.test||lv.mech&&lv.mech.includes('decay'))?(lv.vs?['cat','stab','jacket','tilt']:['time','cat','stab','jacket','tilt']):['time','cat','bomb','tilt','core'];
 const RLAB=k=>DEB[k]?DEB[k].name:({time:'Time +8',cat:'Catalyst',bomb:'Bomb',tilt:'Gyro tilt',core:'Fusion core',spark:'Spark plug',stab:'Stabilizer',jacket:'Lead jacket',fork:'Tuning fork',clear:'Clear air'})[k];
 let railPrev='';
@@ -1659,7 +1718,8 @@ function renderTray(){if(state!=='play'&&state!=='settle')railPrev='';const ks=t
   for(const k of ks){const d=DEB[k],p=d||SP[k],g=d?'d':'p';if(vs&&g!==sec){if(sec)h+='<div class="rsep"></div>';sec=g}
     const n=d?vsDCount(k):S.inv[k]||0,dis=d&&(cd>0||(vs.dUsed>=VS_DMAX&&!(vs.dFree[k]>0)));
     h+=`<button class="pu${dis?' cd':''}${railPrev&&!prev.includes(k)?' new':''}" data-k="${k}" aria-label="${p.name} · ${n} left"><i style="background:${p.c}">${p.g}</i><span>${lab(k)}</span><em>${n}</em></button>`}
-  if(sec)h+='<div class="rsep"></div>';h+=`<button class="pu more" data-k="more" aria-label="More items"><i>+</i><span>Items</span></button>`;
+  if(vs&&vs.ranked)h+=`<div class="meter" title="Debuff meter"><b style="width:${Math.round(((vs.mp||0)%2)/2*100)}%"></b><span>${vs.mc||0}</span></div>`;
+  else{if(sec)h+='<div class="rsep"></div>';h+=`<button class="pu more" data-k="more" aria-label="More items"><i>+</i><span>Items</span></button>`}
   railPrev=ks.join(',')||'-';$('tray').innerHTML=h;if(railFit())resize()}
 function pickerUI(open){                 // every item for this mode, bought with one tap; it then appears in the rail
   const el=$('dsheet');if(!open){el.classList.add('hidden');return}
@@ -1694,7 +1754,8 @@ $('tL').addEventListener('click',()=>goTilt(-1));$('tR').addEventListener('click
 
 // ---------- flow ----------
 function markSeen(i){if(i==='tc'){[36,37,38,39,40,41].forEach(t=>{if(!S.seen.includes('el:'+t))S.seen.push('el:'+t)});if(!S.tcGift){S.tcGift=1;S.inv.stab++;S.inv.jacket++}}for(const [ty,k] of newsFor(i)){if(ty==='steps')continue;const key=ty==='m'?'m:'+k:ty==='el'?'el:'+k:ty==='c'?'c:'+k:'pu:'+k;if(!S.seen.includes(key))S.seen.push(key)}save()}
-function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';if(!isVs&&S.lives<=0){brief(i);return}if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;resize(true);showScreen('game');
+function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='s';S.lives=maxL();   // no HP gate: losing costs nothing
+if(isSt){S.seen=S.seen||[];for(const k of SLEVELS[+i.slice(1)].mech)if(!S.seen.includes('sm:'+k))S.seen.push('sm:'+k);save()}else if(!isVs)markSeen(i);else if(!vs)return;if(!isVs)vs=null;mode=i==='endless'||isVs&&vs.sub==='endless'?'endless':'levels';L=mode==='endless'?L_WIDE:L_NARROW;R=mode==='endless'?R_WIDE:R_NARROW;resize(true);showScreen('game');
   blobs=[];sparks=[];pops=[];rings=[];bubbles=[];steam=[];shards=[];merges=[];fx=[];bonds=[];mols=[];clId=0;score=0;time=0;shake=0;lx=W/2;aim=false;hold=0;cool=.3;shotN=0;fusions=0;heat=0;ke=0;recent=[];comboUsed=false;revived=false;chaosWarned=false;chaosCalm=0;streak=0;lastGoal=0;goalN=0;goalPend=0;surT=22+Math.random()*8;side=isVs?null:(nextSide||pickSide());nextSide=null;tilt=null;noWalls=false;acc0=null;stage=0;molN=0;paused=false;$('tiltUI').classList.add('hidden');
   $('pt').classList.toggle('hidden',mode==='endless'||isVs);$('pt5').classList.add('hidden');$('book').classList.toggle('hidden',mode!=='endless'||isVs);$('vsbar').classList.toggle('hidden',!isVs);$('tray').style.display='';dsheet(false);setTimeout(chatUI,50);
   if(mode==='endless'){lv=null;base=0;chaos=false;chambers=[];$('gTitle').textContent=isVs?(vs.kind==='pve'?'PvE · vs '+vs.opp.name:'PvP · '+FMTS[vs.n||1]+' · '+vsSub().name):'Compound lab · endless';timeLeft=Infinity;layout(1);resize();state='play';nextL={t:CI.O};load();res.q=[];res.hold=0;res.forkUntil=0;res.slider=0;if(prefs().mic&&!res.an)resMic(true)}
@@ -1705,8 +1766,8 @@ function start(i){regen();const isVs=i==='vs',isSt=typeof i==='string'&&i[0]==='
     nextL=lv.stellar?{t:0}:{t:exposed().filter(b=>b.t<lv.goal-1).sort((a,b)=>b.t-a.t)[0]?.t??base};load()}
   renderTray();tickRegen()}
 function toMap(){state='idle';dsheet(false);setTimeout(chatUI,0);paused=false;const wasVs=!!vs;if(wasVs&&vs&&vs.net&&!vs.done)vs.net.leave();resStop();const wasSt=!wasVs&&lv&&lv.stellar;DANGER=DANGER0;showScreen(mode==='endless'||wasVs?'home':wasSt?'voyage':lv&&lv.test?'decay':'map')}
-function win(){if(state!=='play')return;if(lv&&lv.vs){if(vs)vs.pend=1;return}state='won';const bonus=sideMet(),st=1+(timeLeft>lv.time*.25?1:0)+(bonus?1:0),first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!dStars(lv.id):!S.stars[cur],coins=first?8+4*st:2+st;
-  if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test){S.dstars=S.dstars||{};S.dstars[lv.id]=Math.max(dStars(lv.id),st);if(lv.id==='tc')S.tstars=Math.max(S.tstars||0,st)}else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);S.sinceAd++;lastWinCoins=coins;save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
+function win(){if(state!=='play')return;if(lv&&lv.vs){if(vs)vs.pend=1;return}state='won';const bonus=sideMet(),st=1+(timeLeft>lv.time*.25?1:0)+(bonus?1:0),first=lv.stellar?!(S.sstars||[])[lv.n]:lv.test?!dStars(lv.id):!S.stars[cur],coins=(first?8+4*st:4+2*st),fw=firstWin();
+  if(lv.stellar){S.sstars=S.sstars||[];S.sstars[lv.n]=Math.max(S.sstars[lv.n]||0,st)}else if(lv.test){S.dstars=S.dstars||{};S.dstars[lv.id]=Math.max(dStars(lv.id),st);if(lv.id==='tc')S.tstars=Math.max(S.tstars||0,st)}else S.stars[cur]=Math.max(S.stars[cur]||0,st);S.coins+=coins;passXP(20);mis('win');if(lv.stellar)mis('stellar');else if(lv.test)mis('decay');S.sinceAd++;lastWinCoins=coins;if(fw)setTimeout(()=>toastAny('First win of the day · +'+fw),900);save();tone(523,.2,'triangle',.2);tone(659,.2,'triangle',.2,.15);tone(784,.4,'triangle',.2,.3);burst(200,250,'#ffd36b',80);vib([30,40,30,40,80]);
   setTimeout(()=>{const el=EL[lv.goal];modal(`<div class="kick">${lv.stellar?tr('complete',lv.n+1):(lv.test?'DECAY LAB · '+lv.name.toUpperCase():'LEVEL '+(cur+1))+' COMPLETE'}</div>${orb(el[2],el[0])}<h2>${tr('synth',elN(lv.goal))}</h2><div style="font-size:38px;color:var(--gold);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${tr('left',Math.ceil(timeLeft),fusions)}</p>${side?`<p class="regen">${bonus?'✓':'✗'} Bonus · ${SIDES[side.k]}</p>`:''}<div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${coins}${first?'':' '+tr('replay')}</div><div class="row">${adBtn('double','double coins')}</div>
     <div class="row">${lv.stellar?(lv.n+1<SLEVELS.length?`<button class="btn" data-a="st:${lv.n+1}">${tr('next',elN(SLEVELS[lv.n+1].goal))}</button>`:'<button class="btn" data-a="retry">'+tr('play_again')+'</button>'):lv.test?(()=>{const n=DSTAGES[DSTAGES.findIndex(d=>d.id===lv.id)+1];return n?`<button class="btn" data-a="dstage:${n.id}">Next: ${n.name}</button>`:'<button class="btn" data-a="retry">Play again</button>'})():`<button class="btn" data-a="next">${cur+1<LEVELS.length?'Next: '+EL[lv.goal+1][1]:'Map'}</button>`}<button class="btn ghost" data-a="map">Map</button></div>`)},1100)}
 const ACC={shatter:['The flask shattered!','Thermal shock cracked the glass and everything spilled out.'],fire:['Accidental combustion!','The mixture ignited and the flask went up in flames.'],fume:['Toxic fumes!','A runaway reaction filled the lab with green gas.'],spill:['The flask boiled over!','The mixture foamed up and poured over the rim.'],quit:['Experiment abandoned','Walking away from a live reaction counts as an accident.']};
@@ -1715,13 +1776,12 @@ let accWhy='';
 function accident(type,why){if(state!=='play')return;if(vs){vsFinish(false,type==='quit'?'quit':'overflow');return}accWhy=why||'';S.sinceAd++;passXP(mode==='endless'?Math.min(30,Math.floor(score/100)):5);if(type==='time')type=['shatter','fire','fume'][Math.floor(Math.random()*3)];state='accident';acc0={type,t0:time};tilt=null;$('tiltUI').classList.add('hidden');aim=false;
   vib(type==='fire'||type==='shatter'?[200,60,120,60,400]:[120,80,240]);shake=16;makeCracks();
   if(type==='shatter'){noise(.6,.5);mkShards();setTimeout(()=>{noWalls=true},700)}else if(type==='fire'){noise(1.2,.35);tone(70,.9,'sawtooth',.2)}else if(type==='fume'){noise(1.5,.2);tone(110,1.2,'triangle',.12)}else noise(1,.25);
-  S.lives=Math.max(0,S.lives-1);if(S.lives===maxL()-1)S.lifeAt=now();let rec=false;if(mode==='endless'&&score>S.best){S.best=score;rec=true}save();
-  setTimeout(()=>{const a=((D[LANG]&&D[LANG]['acc_'+type])||ACC[type]).slice();if(accWhy)a[1]=accWhy;const tip=mode==='endless'&&type==='spill'?'<p class="regen" style="color:var(--gold)">Tip: atoms that don\'t fit a chamber\'s target are clutter. Aim for the target, or clear clutter with a Neutron bomb.</p>':'',end=tip+mode==='endless'?`<p>Run score <b style="color:var(--ink)">${score}</b> · ${molN} molecules${rec?' · new best!':' · best '+S.best}</p>`:'';
-    modal(`<div class="kick">${tr('acc_kick')}</div><h2>${a[0]}</h2><p>${a[1]}</p>${end}<div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${lifeHTML(S.lives)}</div><p class="regen">${S.lives<maxL()?tr('next_life',fmt(S.lifeAt+lifeMs()-now())):''}</p>
-    <div class="row">${S.lives>0?'<button class="btn" data-a="retry">'+tr('try_again')+'</button>':adBtn('life','+1 life')+'<button class="btn gold" data-a="shop">'+tr('shop')+'</button>'}<button class="btn ghost" data-a="map">${tr('map')}</button></div>`)},type==='quit'?200:2300)}
+  S.lives=maxL();let rec=false,cc=0;if(mode==='endless'&&score>S.best){S.best=score;rec=true}if(mode==='endless'&&!vs){cc=Math.min(20,molN);S.coins+=cc;passXP(10)}save();
+  setTimeout(()=>{const a=((D[LANG]&&D[LANG]['acc_'+type])||ACC[type]).slice();if(accWhy)a[1]=accWhy;const tip=mode==='endless'&&type==='spill'?'<p class="regen" style="color:var(--gold)">Tip: atoms that don\'t fit a chamber\'s target are clutter. Aim for the target, or clear clutter with a Neutron bomb.</p>':'',end=tip+mode==='endless'?`<p>Run score <b style="color:var(--ink)">${score}</b> · ${molN} molecules${rec?' · new best!':' · best '+S.best}</p>${cc?`<div class="pill" style="display:inline-flex"><span class="coin"></span> +${cc}</div>`:''}`:'';
+    modal(`<div class="kick">${tr('acc_kick')}</div><h2>${a[0]}</h2><p>${a[1]}</p>${end}<div class="row"><button class="btn" data-a="retry">${tr('try_again')}</button><button class="btn ghost" data-a="map">${tr('map')}</button></div>`)},type==='quit'?200:2300)}
 function mkShards(){for(let i=0;i<26;i++){const side=Math.random()<.5,x=side?L-6+Math.random()*12:R-6+Math.random()*12,y=TOP+Math.random()*(B-TOP);shards.push({x:Math.random()<.3?L+Math.random()*(R-L):x,y:Math.random()<.3?B:y,vx:(Math.random()-.5)*300,vy:-100-Math.random()*200,a:Math.random()*6,va:(Math.random()-.5)*12,s:6+Math.random()*14,d:.7+Math.random()*.4})}}
 let crackR=[];function makeCracks(){crackR=[];for(let c=0;c<6;c++){let x=c%2?R:L,y=TOP+60+Math.random()*(B-TOP-80);const pts=[{x,y}];for(let i=0;i<9;i++){x+=(c%2?-1:1)*(10+Math.random()*26);y+=(Math.random()-.5)*50;pts.push({x,y})}crackR.push(pts)}}
-$('gBack').addEventListener('click',()=>{if(state!=='play'){toMap();return}paused=true;modal(vs?`<h2>Leave the match?</h2><p>Leaving now counts as a loss. Versus matches never cost HP.</p><div class="row"><button class="btn" data-a="close">Keep racing</button><button class="btn ghost" data-a="quit">Leave (loss)</button></div>`:`<h2>Leave the lab?</h2><p>The reaction is still running. Leaving now counts as a lab accident and costs one life.</p><div class="row"><button class="btn" data-a="close">Keep playing</button><button class="btn ghost" data-a="quit">Leave (−1 life)</button></div>`,()=>{paused=false})});
+$('gBack').addEventListener('click',()=>{if(state!=='play'){toMap();return}paused=true;modal(vs?`<h2>Leave the match?</h2><p>Leaving now counts as a loss.</p><div class="row"><button class="btn" data-a="close">Keep racing</button><button class="btn ghost" data-a="quit">Leave (loss)</button></div>`:`<h2>Leave the lab?</h2><p>The reaction is still running. Leaving now ends the run.</p><div class="row"><button class="btn" data-a="close">Keep playing</button><button class="btn ghost" data-a="quit">Leave</button></div>`,()=>{paused=false})});
 
 // ---------- periodic table + molecule book ----------
 const cells=PT.map(([sym,z,r,c],i)=>{const d=document.createElement('div');d.className='pc';d.style.gridRow=r;d.style.gridColumn=c;d.style.setProperty('--c',EL[i][2]);d.innerHTML=`<span class="z">${z}</span><b>${sym}</b><span class="k"></span>`;$('pt').appendChild(d);return d});
@@ -1789,7 +1849,7 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.heig
     if(ac&&ac.type==='spill'){const lvl=B-Math.min(1,ae/1)*(B-TOP+20);ctx.fillStyle='rgba(155,227,106,.55)';ctx.fillRect(0,lvl,W,H)}ctx.restore()}
   if(ac&&ac.type==='spill'&&ae>.9){const k=Math.min(1,(ae-.9)/1);ctx.fillStyle='rgba(155,227,106,.55)';ctx.fillRect(L-14,TOP-22,10,(B-TOP+40)*k);ctx.fillRect(R+4,TOP-22,10,(B-TOP+40)*k);ctx.beginPath();ctx.ellipse(200,B+40,40+k*170,8+k*6,0,0,6.28);ctx.fill()}
   if(glassOK&&mode==='endless'&&!chaos)for(let i=1;i<chambers.length;i++){const x=chambers[i].x0;ctx.fillStyle='rgba(230,210,255,.28)';ctx.fillRect(x-2,TOP-22,4,B-TOP+30);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(x-1,TOP-22,1,B-TOP+30)}
-  if(glassOK){flask();const fk=S.cos.flask;ctx.lineWidth=fk==='classic'?3:5;ctx.strokeStyle=fk==='aurora'?`hsl(${(time*60)%360},90%,68%)`:fk==='copper'?'rgba(227,140,80,.85)':fk==='crystal'?'rgba(140,240,255,.8)':'rgba(230,210,255,.3)';ctx.stroke();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(L+4,TOP,5,B-TOP-40)}
+  if(glassOK){flask();const fk=S.cos.flask;ctx.lineWidth=fk==='classic'?3:5;ctx.strokeStyle=fk==='aurora'?`hsl(${(time*60)%360},90%,68%)`:fk==='copper'?'rgba(227,140,80,.85)':fk==='crystal'?'rgba(140,240,255,.8)':fk==='ember'?'rgba(255,120,75,.9)':fk==='gold'?'rgba(255,211,107,.95)':'rgba(230,210,255,.3)';ctx.stroke();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(L+4,TOP,5,B-TOP-40)}
   if(ac&&ac.type==='shatter'&&ae<=.7){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;for(const c of crackR){ctx.beginPath();ctx.moveTo(c[0].x,c[0].y);for(let i=1;i<c.length*Math.min(1,ae/.6);i++)ctx.lineTo(c[i].x,c[i].y);ctx.stroke()}}
   const anyOver=blobs.some(b=>b.over>0),dp=anyOver?.5+.5*Math.sin(time*14):0;ctx.setLineDash([8,8]);ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,93,143,${.28+dp*.6})`;ctx.beginPath();ctx.moveTo(L,DANGER);ctx.lineTo(R,DANGER);ctx.stroke();ctx.setLineDash([]);
   for(const s of steam){ctx.fillStyle=`rgba(235,225,255,${s.a*.16})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()}
@@ -1853,7 +1913,7 @@ const VS_INERT = 6, VS_ATK_CD = 5;   // seconds between one player's attacks
 const aiAtk = t => { const a = AIC.a; if (time < (a.atkCd || 0)) return; a.atkCd = time + VS_ATK_CD; AIC.atk(t) };
 const aiOver = (a, bad, dt) => { a.overT = bad ? (a.overT || 0) + dt : 0; if (a.overT > 4) AIC.over() };   // the same 4 s grace a player gets
 //                     // seconds an incoming atom stays inert
-const PVE_COIN = .5;                     // PvE pays half the coins of the other modes
+const PVE_COIN = .75;                    // PvE pays a little less than the other modes
 const VS_MOLS = 5;                      // molecules to win an Endless race (measured: about 20 s of steady play)
 const SUBS = {
   fusion:  { name: 'Stellar',   c: '#ffd36b', art: '☀', goal: 13, base: 0, stellar: true, open: () => true, need: '',
@@ -1874,10 +1934,10 @@ const PVE_WIN = 30, PVE_LOSS = 35, PVE_START = 850, PVE_MIN = 600;
 const RIVALS = [[0, 'Lab Intern'], [925, 'Lab Assistant'], [1100, 'Lab Analyst'], [1250, 'Senior Lab Analyst'], [1400, 'Professor']];
 const rivalName = r => RIVALS.filter(x => r >= x[0]).pop()[1];
 const pveRating = () => { S.pve = S.pve || { r: PVE_START, n: 0 }; return S.pve.r };
-const pveReward = r => Math.max(6, Math.min(20, 8 + Math.round((r - 850) / 50)));
+const pveReward = r => Math.max(8, Math.min(20, 10 + Math.round((r - 850) / 50)));   // ×0.75 → 6–15 coins
 const rivalK = r => Math.max(0, Math.min(1, (r - 600) / 1000));  // 0 at 600, 1 at 1600
 function aiParams(r) { const k = rivalK(r); return { shot: 2.3 - 1.2 * k, skill: .5 + .4 * k, cap: 24, mol: 5.4 - 2.4 * k } }   // a human shoots roughly every 1 to 2 seconds
-const VSREWARD = { pvp: { win: 15, loss: 3 }, easy: 4 };
+const VSREWARD = { pvp: { win: 20, loss: 5 }, easy: 6 };
 // Easy mode: Sar, a relaxed rival for when you just want a win. Slow, clumsy, never races ahead, and it doesn't change Kiev's level.
 const EASY_AI = { shot: 2.5, skill: .45, cap: 22, mol: 8 };
 let vs = null;   // { kind:'pve'|'pvp', sub, easy, opp:{name,rank,best,fill,snap}, net, done, t, sendT, sent, mols, ai }
@@ -1915,7 +1975,8 @@ function vsClear() {                       // I cleared a stage
     if (vs.sub === 'decay' || wrap) vsReseed(); else { lv.goal = VS_ST[vs.stg]; lv.name = 'Make ' + EL[lv.goal][1] }
   }
   pop(W / 2, TOP + 70, msg, 24, '#ffd36b'); rings.push({ x: W / 2, y: TOP + 70, l: 1 }); aiChat('mine');
-  vsStrike();
+  vsStrike(); mis('strike');
+  if (vs.ranked) { vs.mp = (vs.mp || 0) + 1; if (vs.mp % 2 === 0 && (vs.mc || 0) < 3) { vs.mc = (vs.mc || 0) + 1; pop(W / 2, TOP + 130, 'Debuff ready', 18, '#ffd36b') } renderTray() }
   vsBar();
 }
 function vsReseed() {                      // a fresh flask for the next Decay stage, or a new Stellar cycle
@@ -1933,7 +1994,7 @@ function vsReseed() {                      // a fresh flask for the next Decay s
 // ---- momentum: every stage clear strikes the rival; clears in a row (without being struck or debuffed) strike harder ----
 const VS_MOMMAX = 3;
 function vsStrike() {                    // I cleared a stage: strike the rival who is furthest ahead
-  vs.mom = Math.min(VS_MOMMAX, (vs.mom || 0) + 1); const n = vs.mom;
+  vs.mom = Math.min(vs.t < 120 ? 2 : VS_MOMMAX, (vs.mom || 0) + 1); const n = vs.mom;
   if (n > 1) pop(W / 2, TOP + 100, 'Momentum ×' + n, 20, '#ff9f6b');
   if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiStrike(n); AIC = k }
   else if (arena) { const to = vsTargets('lead')[0]; if (to) arenaSendDeb(arena.me, to, 'strike', n) }
@@ -1955,18 +2016,15 @@ function aiStrike(n) {                   // a strike lands on an AI flask
 }
 // ---- debuffs: thrown at a rival during PvP and PvE ----
 const DEB = {
-  lead:   { name: 'Lead drop', g: 'Pb', c: '#9aa0ab', price: 35, desc: 'A big lead atom lands in a rival\'s flask. It can\'t fuse, and it dissolves after 25 seconds.' },
-  flood:  { name: 'Helium flood', g: 'He', c: '#ffd1a6', price: 35, desc: '5 helium bubbles pour into a rival\'s flask and crowd it for 10 seconds.' },
-  quake:  { name: 'Quake', g: '≋', c: '#c9a6ff', price: 45, desc: 'One hard shake scatters a rival\'s flask and breaks their biggest half-built molecule.' },
-  pulse:  { name: 'Decay pulse', g: '↓', c: '#c6ff3a', price: 50, desc: 'Knocks a rival back: their 3 heaviest atoms drop one element, or every half-built molecule falls apart.' },
-  swap:   { name: 'Ammo swap', g: '?', c: '#ff9fc0', price: 40, desc: 'A rival\'s next 3 shots become random, mostly useless atoms.' },
-  dark:   { name: 'Blackout', g: '●', c: '#8d7bb0', price: 70, dur: 60, desc: 'A rival\'s lab goes dark. Only their atoms\' faint glow and their aim give light.' },
-  smoke:  { name: 'Smoke bomb', g: '☁', c: '#b9b4c4', price: 60, dur: 60, desc: 'Grey haze hides most of a rival\'s flask.' },
-  gust:   { name: 'Wind tunnel', g: '⇶', c: '#9fd0ff', price: 75, dur: 90, desc: 'Gusts shove a rival\'s flask sideways every 10 seconds or so.' },
-  static: { name: 'Static', g: 'ϟ', c: '#fff36b', price: 65, dur: 60, desc: 'A rival\'s atoms jitter and hop, so they are hard to hit.' },
-  shaky:  { name: 'Shaky hands', g: '〰', c: '#ffb36b', price: 70, dur: 90, desc: 'A rival\'s aim wobbles and their shot power is capped.' },
-  half:   { name: 'Half-life', g: '½', c: '#8ff7d1', price: 80, dur: 90, only: 'decay', desc: 'Decay only. A rival\'s unstable atoms decay twice as fast.' },
-  low:    { name: 'Low ceiling', g: '▼', c: '#ff5d5d', price: 100, dur: 60, desc: 'A rival\'s red danger line drops lower.' }
+  lead:   { name: 'Lead drop', g: 'Pb', c: '#9aa0ab', price: 25, desc: 'A big lead atom lands in a rival\'s flask. It can\'t fuse, and it dissolves after 25 seconds.' },
+  flood:  { name: 'Helium flood', g: 'He', c: '#ffd1a6', price: 20, desc: '5 helium bubbles pour into a rival\'s flask and crowd it for 10 seconds.' },
+  quake:  { name: 'Quake', g: '≋', c: '#c9a6ff', price: 30, desc: 'One hard shake scatters a rival\'s flask and breaks their biggest half-built molecule.' },
+  pulse:  { name: 'Decay pulse', g: '↓', c: '#c6ff3a', price: 35, desc: 'Knocks a rival back: their 3 heaviest atoms drop one element, or every half-built molecule falls apart.' },
+  dark:   { name: 'Blackout', g: '●', c: '#8d7bb0', price: 45, dur: 60, desc: 'A rival\'s lab goes dark. Only their atoms\' faint glow and their aim give light.' },
+  smoke:  { name: 'Smoke bomb', g: '☁', c: '#b9b4c4', price: 40, dur: 60, desc: 'Grey haze hides most of a rival\'s flask.' },
+  gust:   { name: 'Wind tunnel', g: '⇶', c: '#9fd0ff', price: 50, dur: 90, desc: 'Gusts shove a rival\'s flask sideways every 10 seconds or so.' },
+  static: { name: 'Static', g: 'ϟ', c: '#fff36b', price: 40, dur: 60, desc: 'A rival\'s atoms jitter and hop, so they are hard to hit.' },
+  shaky:  { name: 'Shaky hands', g: '〰', c: '#ffb36b', price: 45, dur: 90, desc: 'A rival\'s aim wobbles and their shot power is capped.' }
 };
 const CTR = {
   jacket: { name: 'Lead jacket', g: 'Pb', c: '#9aa0ab', price: 40, desc: 'In a match, it blocks the next debuff thrown at you.' },
@@ -1977,7 +2035,7 @@ const VS_DMAX = 3, VS_DCD = 20;
 const vsFx = k => !!(vs && !vs.done && vs.fx && vs.fx[k] > time);
 const debOK = id => !DEB[id].only || (vs && DEB[id].only === vs.sub);
 const vsTimedOn = () => Object.keys(vs.fx).some(k => vs.fx[k] > time);
-const vsDCount = id => (vs.dFree[id] || 0) + (vs.dUsed < VS_DMAX ? (S.deb[id] || 0) : 0);
+const vsDCount = id => vs.ranked ? (vs.mc || 0) : (vs.dFree[id] || 0) + (vs.dUsed < VS_DMAX ? (S.deb[id] || 0) : 0);
 const vsDTotal = () => vs ? Object.keys(DEB).filter(debOK).reduce((q, id) => q + vsDCount(id), 0) : 0;
 const vsBehind = () => ((vs.opp && vs.opp.stg) || 0) > vs.clears;
 function vsTargets(id) {        // rivals that can take this debuff, the one furthest ahead first
@@ -1989,13 +2047,13 @@ function vsThrow(id) {
   const d = DEB[id]; if (!vs || vs.done || state !== 'play' || !debOK(id)) return;
   if (vs.easy) { toast('No debuffs in Easy mode'); return }
   if (time < vs.dCd) { toast('Next debuff in ' + Math.ceil(vs.dCd - time) + ' s'); return }
-  const free = (vs.dFree[id] || 0) > 0;
+  const free = vs.ranked ? (vs.mc || 0) > 0 : (vs.dFree[id] || 0) > 0;
   if (!free && !(S.deb[id] > 0)) { vsShopHint(); return }
   if (!free && vs.dUsed >= VS_DMAX) { toast('You have used 3 debuffs this match'); return }
   const to = vsTargets(id)[0];
   if (!to) { toast(d.dur ? 'Every rival is already under a timed debuff' : 'No rival to hit'); return }
-  if (free) vs.dFree[id]--; else { S.deb[id]--; vs.dUsed++; save() }
-  vs.dCd = time + VS_DCD; vs.sent++;
+  if (vs.ranked) vs.mc--; else if (free) vs.dFree[id]--; else { S.deb[id]--; vs.dUsed++; save() }
+  vs.dCd = time + VS_DCD; vs.sent++; mis('debuff');
   if (vs.kind === 'pve') { const k = AIC; AIC = pveCtx(); aiDebuff(id); AIC = k; aiChat('hit') } else arenaSendDeb(arena.me, to, id);
   pop(W / 2, TOP + 40, 'Sent · ' + d.name, 20, d.c); tone(300, .2, 'square', .08); tone(600, .2, 'square', .06, .1); vib(30);
   dsheet(false); renderTray();
@@ -2064,11 +2122,11 @@ function vsDebTick(dt) {
   for (const b of blobs.slice()) if (b.junkT && time > b.junkT) { burst(b.cx, b.cy, b.lc || '#fff', 12); pop(b.cx, b.cy - 14, b.lbl === 'Pb' ? 'Lead dissolves' : 'He bubbles away', 13, b.lc || '#fff'); kill(b) }
   if (vsFx('gust')) { vs.gT -= dt; if (vs.gT <= 0) { vs.gT = 8 + Math.random() * 4; const dir = Math.random() < .5 ? -1 : 1; pop(200, TOP + 40, dir < 0 ? 'Strong gust ←' : 'Strong gust →', 20, '#9fd0ff'); setTimeout(() => { if (state !== 'play' || !vsFx('gust')) return; for (const b of blobs) for (const p of b.pts) { p.vx += dir * 300; p.vy -= 50 } shake = 6; vib([30, 30]) }, 1200) } }
   if (vsFx('static')) for (const b of blobs) if (!b.kind && !b.mol && Math.random() < dt * 1.5) { const kx = (Math.random() - .5) * 420, ky = -Math.random() * 220; for (const p of b.pts) { p.vx += kx; p.vy += ky } }
-  // free debuffs drop now and then, sooner for whoever is behind
+  // free debuffs drop now and then, sooner for whoever is behind (casual only)
   vs.dropT -= dt * (vsBehind() ? 1.25 : 1);
   if (vs.dropT <= 0) {
     vs.dropT = 50 + Math.random() * 30; const held = Object.values(vs.dFree).reduce((q, n) => q + n, 0);
-    if (!vs.easy && held < 2) { const id = aiPickDeb(false); vs.dFree[id] = (vs.dFree[id] || 0) + 1; pop(W / 2, TOP + 90, 'Free debuff · ' + DEB[id].name, 18, DEB[id].c); tone(880, .15, 'sine', .08); renderTray() }
+    if (!vs.easy && !vs.ranked && held < 2) { const id = aiPickDeb(false); vs.dFree[id] = (vs.dFree[id] || 0) + 1; pop(W / 2, TOP + 90, 'Free debuff · ' + DEB[id].name, 18, DEB[id].c); tone(880, .15, 'sine', .08); renderTray() }
   }
   // Kiev throws a few too (more as it gets stronger)
   if (vs.kind === 'pve' && !vs.easy) {
@@ -2112,7 +2170,8 @@ const QCHAT = {
 // lines only Kiev (k) and Sar (s) say
 const AILINES = [['k1', 'Your flask is looking a little crowded 👀'], ['k2', 'I\'ve seen faster fusions in a cold star.'], ['k3', 'Is your periodic table upside down?'], ['k4', 'Tick tock, the red line is coming for you.'], ['k5', 'Oops, was that your molecule? 😏'], ['k6', 'I\'m not even trying yet.'], ['k7', 'Nice try. Really. Almost.'], ['k8', 'My atoms fuse in their sleep.'], ['k9', 'You call that a chain reaction?'], ['k10', 'Catch up, lab rat!'], ['k11', 'That one goes in my highlight reel.'], ['k12', 'Feeling a little unstable?'], ['k13', 'Okay, okay. Lucky streak.'], ['k14', 'Don\'t get comfy.'], ['k15', 'This is fine. Totally fine. 🔥'],
   ['s1', 'Ooh, pretty fusion!'], ['s2', 'Take your time, I\'m slow too 😊'], ['s3', 'This is so fun!'], ['s4', 'Wow, you\'re good at this!'], ['s5', 'My flask is a mess, haha'], ['s6', 'Go go go!']];
-const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy, ...AILINES, ['g2', 'Great job, team!']]);   // g2: still shown if an older app sends it
+const STICKERS = [['e1', '🔥'], ['e2', '😂'], ['e3', '🫡'], ['e4', '🤯'], ['e5', '💀'], ['e6', '👑']];
+const QTXT = Object.fromEntries([...QCHAT.nice, ...QCHAT.spicy, ...AILINES, ...STICKERS, ['g2', 'Great job, team!']]);   // g2: still shown if an older app sends it
 const CHAT_BAD = /\b(f+u+c+k+\w*|sh[i1]t+\w*|b[i1]tch\w*|a+s+s+h+o+l+e+\w*|d[i1]ck\w*|c+u+n+t+\w*|n[i1]gg\w*|f[a4]gg?\w*|r[e3]tard\w*|wh[o0]re\w*|sl[uv]t\w*|putang\w*|puta\w*|gago\w*|tanga\w*|bobo\w*|tangina\w*|kupal\w*|pendej\w*|cabr[oó]n\w*|mierda\w*|kys|kill\s*yourself)\b/gi;
 const chatClean = t => String(t || '').replace(/[<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '***').replace(CHAT_BAD, m => '*'.repeat(m.length)).slice(0, 60).trim();
 let chatTo = 'all', chatLast = 0, chatLog = [];
@@ -2127,7 +2186,7 @@ function chatPanel(open) {
   if (!chatTeamOK()) chatTo = 'all';
   const qb = l => l.map(([id, t]) => `<button data-c="q:${id}">${t}</button>`).join('');
   el.innerHTML = `<h4><b>Chat</b><span>${chatTeamOK() ? `<span class="ctog"><button class="${chatTo === 'team' ? 'on' : ''}" data-c="to:team">Team</button><button class="${chatTo === 'all' ? 'on' : ''}" data-c="to:all">All</button></span>` : 'Everyone in the match sees it'}</span><button class="dx" data-c="x:x" aria-label="Close">✕</button></h4>
-    <div class="cq">${qb(QCHAT.nice)}</div><div class="cq spicy">${qb(QCHAT.spicy)}</div>
+    <div class="cq">${qb(QCHAT.nice)}</div><div class="cq spicy">${qb(QCHAT.spicy)}</div>${owns('stick', 'stickers') ? `<div class="cq" style="grid-template-columns:repeat(6,1fr)">${qb(STICKERS)}</div>` : ''}
     ${prefs().chat === 'on' ? `<form data-c="f:f"><input id="chatIn" maxlength="60" placeholder="Type a message" autocomplete="off" enterkeyhint="send"><button>Send</button></form>` : '<p class="regen">Typed messages are off in Settings.</p>'}`;
   el.classList.remove('hidden');
 }
@@ -2158,7 +2217,7 @@ function chatShow(name, msg, to, me) {    // a bubble in the feed; it fades afte
   const pr = prefs().chat; if (pr === 'off' || (!me && msg.t && pr !== 'on')) return;
   const txt = msg.q ? QTXT[msg.q] : msg.t; if (!txt) return;
   const d = document.createElement('div'); d.className = (to === 'team' ? 'team' : '') + (me ? ' me' : '');
-  d.innerHTML = `<i>${to === 'team' ? 'Team' : 'All'}</i><b data-notr>${String(name).replace(/[<>&]/g, '').slice(0, 14)}</b><span ${msg.t ? 'data-notr' : ''}></span>`;
+  d.innerHTML = `<i>${to === 'team' ? 'Team' : 'All'}</i><b data-notr${me && PLATE_C[S.cos.plate] ? ` style="color:${PLATE_C[S.cos.plate]}"` : ''}>${String(name).replace(/[<>&]/g, '').slice(0, 14)}</b><span ${msg.t ? 'data-notr' : ''}></span>`;
   d.querySelector('span').textContent = txt;
   const f = $('chatFeed'); f.appendChild(d); while (f.children.length > 3) f.firstChild.remove();
   setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700) }, 6000);
@@ -2249,11 +2308,11 @@ function aiClear(a) {                    // the AI cleared a stage: the same lad
   if (vs.sub === 'decay' || (wrap && vs.sub === 'fusion')) { a.list = vsLevelAt(a.stg, a.cyc).seed.map(s => s[0]); a.inert = [] }
   AIC.o.stg = a.clears; AIC.o.cyc = a.cyc;
   if (vs.kind === 'pve' && a === vs.ai) aiChat('theirs');
-  a.mom = Math.min(VS_MOMMAX, (a.mom || 0) + 1); if (AIC.strike) AIC.strike(a.mom);
+  a.mom = Math.min(vs.t < 120 ? 2 : VS_MOMMAX, (a.mom || 0) + 1); if (AIC.strike) AIC.strike(a.mom);
 }
 const aiFx = (a, k) => !!(a.fx && a.fx[k] > time);
 const aiSlow = a => ['dark', 'smoke', 'gust', 'static', 'shaky'].some(k => aiFx(a, k));
-const aiCap = a => Math.max(4, Math.round(a.P.cap * (B - vsDangerAt(a.cyc, aiFx(a, 'low'), aiFx(a, 'shock') ? a.shockN : 0)) / (B - DANGER0)));   // the AI's flask shrinks with the same red line
+const aiCap = a => Math.max(4, Math.round(a.P.cap * (vs.sub === 'decay' ? .75 : 1) * (B - vsDangerAt(a.cyc, aiFx(a, 'low'), aiFx(a, 'shock') ? a.shockN : 0)) / (B - DANGER0)));   // the AI's flask shrinks with the same red line
 function aiDebTick(a, dt) { aiInit(a); a.junk = a.junk.map(t => t - dt).filter(t => t > 0) }
 const aiProg = (a, best, g) => a.clears + Math.max(0, Math.min(1, (best - g.base) / Math.max(1, g.goal - g.base)));
 function vsProgMe() {
@@ -2411,6 +2470,7 @@ const vsGoalText = sub => 'Last team standing wins';
 // Voice chat is for teammates. 1v1 has no teammates, so the mic slot stays off until team modes arrive.
 let lobby = { sub: 'fusion', easy: false };
 const micSlot = () => `<div class="lmic"><span class="micbtn" aria-disabled="true">🎙</span><div><b>Team voice</b><small>Talk with your teammates in 2v2 and 3v3. Coming in a later update.</small></div></div>`;
+const rkPicker = () => `<div class="lsubs fmts">${[[1, 'Ranked', 'Rating · people only'], [0, 'Casual', 'Your items · bots fill in']].map(([v, t, d]) => `<button class="lsub${(lobby.ranked !== false) === !!v ? ' on' : ''}" data-a="lrk:${v}" style="--c:${v ? '#ffd36b' : '#9be36a'}"><i>${v ? '★' : '☺'}</i><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
 const fmtPicker = () => `<div class="lsubs fmts">${[1, 2, 3].map(n => `<button class="lsub${(lobby.fmt || 1) === n ? ' on' : ''}" data-a="lfmt:${n}" style="--c:#7d93ff"><i>${n === 1 ? '1v1' : n + 'v' + n}</i><b>${FMTS[n]}</b></button>`).join('')}</div>`;
 function subPicker() {
   return `<div class="lsubs">${Object.entries(SUBS).map(([k, s]) => { const o = s.open(lobby.kind); return `<button class="lsub${lobby.sub === k ? ' on' : ''}${o ? '' : ' locked'}" data-a="lsub:${k}" style="--c:${s.c}" ${o ? '' : 'aria-disabled="true"'}><i>${s.art}</i><b>${s.name}</b>${o ? '' : '<small>Locked</small>'}</button>` }).join('')}</div>`;
@@ -2428,15 +2488,16 @@ function vsLobby(kind) {
       <div class="row"><button class="btn" data-a="lgo">Battle!</button><button class="btn ghost" data-a="close">Back</button></div>`);
   } else {
     const local = /local/.test(location.hash), ok = arenaOnline(), m = mmrOf(lobby.sub), sc = starClass(m.r);
-    modal(`${infoBtn('versus', gNew('versus'))}<div class="kick">PVP</div><h2>Race other players</h2>${subPicker()}${fmtPicker()}
+    modal(`${infoBtn('versus', gNew('versus'))}<div class="kick">PVP</div><h2>Race other players</h2>${rkPicker()}${subPicker()}${fmtPicker()}
       <button class="lrate" data-guide="rating">${sunBadge(m.r, 'big')}<div><span>Rating</span><b>${rivalName(m.r)}</b><small>${sc[1]}-type star · ${m.n < 10 ? 'placement ' + m.n + '/10' : m.w + 'W ' + m.l + 'L'}</small></div></button>
-      <div class="rewards"><span><small>Win</small><b><span class="coin"></span>+${VSREWARD.pvp.win}</b></span><span><small>Loss</small><b><span class="coin"></span>+${VSREWARD.pvp.loss}</b></span><span><small>HP</small><b>0</b></span></div>
+      <div class="rewards"><span><small>Win</small><b><span class="coin"></span>+${VSREWARD.pvp.win}</b></span><span><small>Loss</small><b><span class="coin"></span>+${VSREWARD.pvp.loss}</b></span><span><small>Pass XP</small><b>+30</b></span></div>
       ${ok ? `<div class="row"><button class="btn" data-a="pvpfind">Find a match</button><button class="btn ghost" data-a="close">Back</button></div>${local ? '<p class="regen">Local test mode</p>' : ''}`
         : `<p class="regen" style="color:var(--gold)">Online play isn't available in this version. Use the app or the web version.</p><div class="row"><button class="btn" data-a="lkind:pve">Battle Kiev instead</button><button class="btn ghost" data-a="close">Back</button></div>`}`);
   }
 }
 function lobbyAction(a) {        // returns true when handled
   if (a.startsWith('lsub:')) { const k = a.slice(5); if (SUBS[k].open(lobby.kind)) lobby.sub = k; else toastAny(SUBS[k].need); vsLobby(); return true }
+  if (a.startsWith('lrk:')) { lobby.ranked = a === 'lrk:1'; vsLobby(); return true }
   if (a.startsWith('lopp:')) { lobby.easy = a === 'lopp:sar'; vsLobby(); return true }
   if (a.startsWith('lkind:')) { vsLobby(a.slice(6)); return true }
   if (a === 'lgo') { vsChallenge({ easy: lobby.easy, sub: lobby.sub }); return true }
@@ -2468,7 +2529,8 @@ function vsFinish(won, why, remote) {
   let rn = '';
   if (vs.kind === 'pve' && vs.easy) rn = won ? 'Easy mode win!' : 'Even Sar gets lucky sometimes!';
   else if (vs.kind === 'pve') { const before = rivalName(S.pve.r); S.pve.r = Math.max(PVE_MIN, S.pve.r + (won ? PVE_WIN : -PVE_LOSS)); S.pve.n++; const after = rivalName(S.pve.r); rn = after !== before ? (won ? `Kiev is now a <b>${after}</b>. You're moving up!` : `Kiev is now a <b>${after}</b>.`) : (won ? 'Nice win!' : 'Better luck next time.') }
-  S.coins += r; S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
+  passXP(won ? 30 : 10); mis('versus'); if (won) mis('win');
+  S.coins += r; const fw = won ? firstWin() : 0; if (fw) setTimeout(() => toastAny('First win of the day · +' + fw), 900); S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
   if (vs.net) vs.net.leave();
   if (won) { tone(523, .2, 'triangle', .2); tone(659, .2, 'triangle', .2, .15); tone(784, .4, 'triangle', .2, .3); burst(200, 250, '#ffd36b', 80); vib([30, 40, 30, 40, 80]) }
   else { noise(.5, .25); tone(150, .5, 'sawtooth', .12); vib([120, 80, 240]); shake = 10 }
@@ -2482,7 +2544,7 @@ function vsFinish(won, why, remote) {
   const stat = 'Reached · ' + vsStageTxt() + ` · ${vs.sent} sent`;
   setTimeout(() => modal(`<div class="kick">${vs.kind === 'pve' ? 'PVE · ' + s.name.toUpperCase() + ' · ' + vs.opp.name.toUpperCase() : 'PVP · ' + s.name.toUpperCase() + ' · 1V1'}</div>${orb(won ? (end ? '#9be36a' : el[2]) : '#3a2754', won ? (end ? 'H₂O' : el[0]) : '✕')}<h2>${won ? 'You win!' : 'You lost'}</h2><p>${why2}</p>
     <div class="pill" style="display:inline-flex;font-size:18px"><span class="coin"></span>+${r}</div>${rn ? '<p class="regen">' + rn + '</p>' : ''}
-    <div class="row"><button class="btn" data-a="vsagain">${vs.kind === 'pve' ? 'Play again' : 'Find another match'}</button><button class="btn ghost" data-a="vslobby">Lobby</button></div>`), won ? 900 : 1300);
+    <div class="row"><button class="btn" data-a="vsagain">${vs.kind === 'pve' ? 'Rematch' : 'Find another match'}</button><button class="btn ghost" data-a="vslobby">Lobby</button></div>`), won ? 900 : 1300);
 }
 
 // ---------- the ⓘ guide: every rule of the game in one place, so screens stay short ----------
@@ -2491,7 +2553,7 @@ const smRow = k => { const m = SMECH[k]; return nwRow(m[2], m[3], tr('sm_' + k +
 const mRow = k => { const m = MECH[k]; return nwRow(m[2], m[3], m[0], m[1]) };
 const puRow = k => { const p = SP[k]; return nwRow(p.c, p.g, p.name, p.desc) };
 const GUIDE = {
-  basics: ['Basics', () => ['how', 'danger', 'lives', 'coins', 'free', 'combo'].map(mRow).join('') + nwRow('#ffd36b', '★', 'Stars', 'Stars come from finishing, from finishing quickly, and from the bonus goal shown before the stage.')],
+  basics: ['Basics', () => ['how', 'danger', 'coins', 'free', 'combo'].map(mRow).join('') + nwRow('#ffd36b', '★', 'Stars', 'Stars come from finishing, from finishing quickly, and from the bonus goal shown before the stage.')],
   stellar: ['Stellar', () => ['stellar', 'shaky', 'iron'].map(smRow).join('') + SWORLDS.map((w, i) => nwRow(w.c, w.art, tr('w' + i), tr('wb' + i))).join('')],
   hazards: ['Debuffs & drops', () => ['flare', 'ray', 'swell', 'photo', 'neutron'].map(smRow).join('') + ['time', 'bomb', 'cat', 'tilt'].map(puRow).join('')],
   compound: ['Compound lab', () => ['bond', 'res', 'chambers', 'overflow', 'pile'].map(mRow).join('') + RECIPES.map(r => nwRow('#7ff3ff', '♪', r.f, '⚡ ' + (RES_E[r.id] || '?') + ' kJ/mol · hold ' + resHold(r) + ' s')).join('') + ['spark', 'fork'].map(puRow).join('') + RECIPES.map(r => nwRow('#ffffff18', r.f, r.name, r.shape)).join('')],
@@ -2555,6 +2617,7 @@ GUIDE.rating[1] = () => nwRow('#ffd36b', '★', 'Your rating', 'Everyone starts 
 // not full after 15 s (25 s for Solo), lab bots take the empty seats at the humans' average rating, so a
 // match always starts. Bots run on the room host's phone.
 const FMTS = { 1: 'Solo', 2: '2v2', 3: '3v3' };
+const qPath = a => `mq/${a.sub}_${a.n}${a.ranked ? '_r' : ''}`;   // ranked and casual players never meet
 const MMC = { win0: 100, grow: 5, winMax: 250, xWin: 5000, expandAt: 30, botsAt: 45, stale: 150, lobby: 12 };   // seconds; ratings
 const BOT_NAMES = ['Bot Nova', 'Bot Pip', 'Bot Argo', 'Bot Volt', 'Bot Quill', 'Bot Mira'];
 const mmrOf = sub => { S.pvp = S.pvp || {}; return S.pvp[sub] = Object.assign({ r: 1000, rd: 350, n: 0, w: 0, l: 0, at: 0 }, S.pvp[sub] || {}) };
@@ -2621,10 +2684,11 @@ let arena = null;   // { st, sub, n, me, phase: 'search'|'lobby'|'match'|'done',
 function arenaCancel() {
   const a = arena; if (!a) return; arena = null;
   clearInterval(a.loop); clearInterval(a.uiT); (a.offs || []).forEach(f => f()); if (a.st.release) setTimeout(a.st.release, 3000);   // let the last writes go out, then let the connection close
-  if (a.phase === 'search' && a.st.me) { a.st.remove(`mq/${a.sub}_${a.n}/${a.st.me}`); a.st.dcCancel(`mq/${a.sub}_${a.n}/${a.st.me}`) }
+  if (a.phase === 'search' && a.st.me) { a.st.remove(`${qPath(a)}/${a.st.me}`); a.st.dcCancel(`${qPath(a)}/${a.st.me}`) }
   if (a.room && a.phase !== 'done') a.st.set(`rooms2/${a.room}/left/${a.st.me}`, true);
 }
 function arenaSearchUI() {
+  if (arena && arena.ranked && !arena.rkHint && Date.now() - arena.t0 > 90000) { arena.rkHint = 1; toastAny('Few ranked players online right now. Casual matches start faster.') }
   const a = arena; if (!a || a.phase !== 'search') return;
   const w = Math.floor((Date.now() - a.t0) / 1000), m = mmrOf(a.sub), win = Math.round(mmWindow(w, rdNow(m), a.x)), botIn = Math.max(0, MMC.botsAt - w);
   const clock = `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}`;
@@ -2633,19 +2697,19 @@ function arenaSearchUI() {
 }
 function arenaExpand() {             // the player opts in: any rating is welcome
   const a = arena; if (!a || a.phase !== 'search' || a.x) return;
-  a.x = true; if (a.me) a.st.set(`mq/${a.sub}_${a.n}/${a.me}/x`, a.st.TS());
+  a.x = true; if (a.me) a.st.set(`${qPath(a)}/${a.me}/x`, a.st.TS());
   const h = $('mmH'); if (h) h.textContent = 'Expanded search: all ratings';
   tone(660, .15, 'sine', .12); tone(990, .2, 'sine', .1, .1); vib(15); arenaSearchUI();
 }
 async function arenaFind() {
   if (arena) arenaCancel();
   const sub = lobby.sub, n = lobby.fmt || 1, st = /local/.test(location.hash) ? StoreLocal() : StoreFirebase(), m = mmrOf(sub);
-  arena = { st, sub, n, t0: Date.now(), phase: 'search', offs: [], x: false };
+  arena = { st, sub, n, t0: Date.now(), phase: 'search', offs: [], x: false, ranked: lobby.ranked !== false };
   modal(`<button id="xatom" class="xatom" data-a="pvpexpand" aria-label="Expand search"><svg viewBox="-20 -20 40 40"><g class="orb"><ellipse rx="17" ry="6"/><ellipse rx="17" ry="6" transform="rotate(60)"/><ellipse rx="17" ry="6" transform="rotate(120)"/></g><g class="els"><circle class="el" cx="17" cy="0" r="2.2"/><circle class="el" cx="-8.5" cy="14.7" r="2.2"/><circle class="el" cx="-8.5" cy="-14.7" r="2.2"/></g><circle r="3.4" cx="-1.6" cy="-1" fill="#ff6b8a"/><circle r="3.4" cx="2" cy="1.4" fill="#9fd0ff"/><circle r="3.2" cx="-1" cy="2.8" fill="#ff6b8a"/><circle r="3" cx="1.6" cy="-2.6" fill="#9fd0ff"/></svg><span class="xtip">Expand search</span></button><div class="kick">PVP · ${SUBS[sub].name.toUpperCase()} · ${FMTS[n].toUpperCase()}</div><div class="spin"></div><h2>Klyde is Preparing the Arena</h2><p id="mmH">Finding players near your rating…</p><p class="regen" id="mmT">0:00</p><div class="row"><button class="btn ghost" data-a="pvpcancel">Cancel</button></div>`);
   arena.uiT = setInterval(arenaSearchUI, 500);
   try { await st.init() } catch (e) { arenaCancel(); arenaError(); return }
   const a = arena; if (!a) return;
-  a.me = st.me; const Q = `mq/${sub}_${n}`;
+  a.me = st.me; const Q = qPath(a);
   await st.set(`${Q}/${a.me}`, { t: st.TS(), name: playerName(), r: m.r, rd: Math.round(rdNow(m)) }); st.dcRemove(`${Q}/${a.me}`);
   a.offs.push(st.on(`${Q}/${a.me}/room`, room => { if (room && arena === a && a.phase === 'search') arenaJoin(room) }));
   a.loop = setInterval(arenaHostTick, 1000);
@@ -2656,7 +2720,7 @@ function arenaError() {
 async function arenaHostTick() {
   const a = arena; if (!a || a.phase !== 'search' || a.busy || !a.me) return; a.busy = true;
   try {
-    const { st, sub, n, me } = a, Q = `mq/${sub}_${n}`, all = (await st.get(Q)) || {}, now = st.now();
+    const { st, sub, n, me } = a, Q = qPath(a), all = (await st.get(Q)) || {}, now = st.now();
     const list = Object.entries(all).filter(([u, v]) => v && !v.room && typeof v.t === 'number' && now - v.t < MMC.stale * 1000).map(([u, v]) => Object.assign({ u }, v)).sort((x, y) => x.t - y.t || (x.u < y.u ? -1 : 1));
     const mine = list.find(x => x.u === me);
     if (!mine || list[0].u !== me) return;                            // the longest-waiting player assembles the room
@@ -2664,7 +2728,7 @@ async function arenaHostTick() {
     // a player who expanded the search accepts any rating gap; otherwise the gap must fit both players' ranges
     const near = list.filter(x => x.u !== me && Math.abs(x.r - mine.r) <= Math.max(win(mine), win(x)))
       .sort((x, y) => Math.abs(x.r - mine.r) - Math.abs(y.r - mine.r));
-    if (near.length < need && waited < MMC.botsAt) return;           // after 45 s, lab bots take the empty seats
+    if (near.length < need && (a.ranked || waited < MMC.botsAt)) return;   // casual: after 45 s, lab bots take the empty seats; ranked: people only
     await arenaBuild([mine, ...near.slice(0, need)]);
   } catch (e) { } finally { a.busy = false }
 }
@@ -2677,7 +2741,7 @@ function arenaSeats(humans, n) {
   return Object.fromEntries(seats.map(s => [s.u, s]));
 }
 async function arenaBuild(picked) {
-  const a = arena, { st, sub, n, me } = a, Q = `mq/${sub}_${n}`, room = st.key();
+  const a = arena, { st, sub, n, me } = a, Q = qPath(a), room = st.key();
   await st.set(`rooms2/${room}`, { sub, n, host: me, members: arenaSeats(picked, n), created: st.TS() });   // members first, so they can read it
   const got = [];
   for (const p of picked) {
@@ -2690,7 +2754,7 @@ async function arenaBuild(picked) {
 // ---- match lobby ----
 function arenaJoin(room) {
   const a = arena; a.phase = 'lobby'; a.room = room; clearInterval(a.loop); clearInterval(a.uiT);
-  const { st } = a, Q = `mq/${a.sub}_${a.n}`, R = `rooms2/${room}`;
+  const { st } = a, Q = qPath(a), R = `rooms2/${room}`;
   st.dcCancel(`${Q}/${a.me}`); st.remove(`${Q}/${a.me}`); st.dcSet(`${R}/left/${a.me}`, true);
   a.ready = {}; a.left = {}; a.lobbyT = Date.now(); a.hostUid = null; a.isHost = () => a.hostUid === a.me;
   a.offs.push(st.on(`${R}/host`, h => { a.hostUid = h }));
@@ -2735,7 +2799,7 @@ function arenaStart() {
   // bots run on the host's phone
   a.bots = [];
   const sub = a.sub;
-  vsStart('pvp', { net, sub, n: a.n, team: mine, opp: { name: '', best: 0, fill: 0 } });
+  vsStart('pvp', { net, sub, n: a.n, team: mine, ranked: !!a.ranked, opp: { name: '', best: 0, fill: 0 } });
   for (const p of Object.values(a.mem)) if (p.bot) {
     const P = aiParams(p.r), b = { u: p.u, team: p.team, o: a.state[p.u], ai: vsEndless() ? { P, prog: 0, need: P.mol, parts: [], pace: 1 } : { P, list: vsLevel().seed.map(x => x[0]), inert: [], tShot: 1.6, pace: 1 } };
     b.ctx = { a: b.ai, o: b.o, easy: false, neutral: true, strike: n => { const tg = arenaAlive(b.team).sort((x, y) => (a.state[y.u].stg || 0) - (a.state[x.u].stg || 0))[0]; if (tg) arenaSendDeb(b.u, tg.u, 'strike', n) }, win: () => arenaClaim(b.team, 'goal', b.u), atk: t => { const to = arenaTarget(b.team); if (to) arenaSendAtk(b.u, to, t) }, brk: () => { const to = arenaTarget(b.team); if (to) arenaSendBrk(b.u, to) }, over: () => arenaOut(b.u, 'overflow') };
@@ -2829,8 +2893,9 @@ function arenaFinish(won, why, w) {
   const a = arena; if (!a) return;
   a.phase = 'done'; vs.done = true; setTimeout(chatUI, 0); state = won ? 'won' : 'vsover'; aim = false;
   const mine = a.mem[a.me].team, avg = t => { const ps = Object.values(a.mem).filter(p => p.team === t); return ps.reduce((q, p) => q + p.r, 0) / ps.length };
-  const rt = rateMatch(a.sub, avg(mine), avg(1 - mine), won, Object.values(a.mem).some(p => p.bot));
-  const coins = won ? VSREWARD.pvp.win : VSREWARD.pvp.loss; S.coins += coins; S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
+  const m0 = mmrOf(a.sub).r, rt = a.ranked ? rateMatch(a.sub, avg(mine), avg(1 - mine), won, false) : { before: m0, after: m0, d: 0 };
+  passXP(won ? 30 : 10); mis('versus'); if (won) mis('win');
+  const coins = won ? VSREWARD.pvp.win : VSREWARD.pvp.loss; S.coins += coins; const fw = won ? firstWin() : 0; if (fw) setTimeout(() => toastAny('First win of the day · +' + fw), 900); S.vs = S.vs || { w: 0, l: 0 }; won ? S.vs.w++ : S.vs.l++; save();
   try { a.st.set(`pr/${a.me}`, { name: playerName(), r: mmrOf(a.sub).r, sub: a.sub, n: mmrOf(a.sub).n }) } catch (e) {}
   const who = w && w.who && a.mem[w.who], s = SUBS[a.sub], end = a.sub === 'endless', el = end ? null : EL[s.goal];
   const why2 = why === 'goal' ? (who ? (who.u === a.me ? (end ? `You finished ${VS_MOLS} molecules first.` : `You made ${el[1].toLowerCase()} first.`) : (end ? `<span data-notr>${who.name}</span> finished ${VS_MOLS} molecules first.` : `<span data-notr>${who.name}</span> made ${el[1].toLowerCase()} first.`)) : '')
@@ -2914,7 +2979,8 @@ async function cloudPush() {
 async function cloudGet(uid) {
   const snap = await dbUse(db => Promise.race([db.ref('saves/' + uid).get(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]));
   const v = snap.val(); if (!v) return null;
-  return { rev: v.rev || 0, data: JSON.parse(v.data) };
+  const data = JSON.parse(v.data); if ((data.ep || 0) < SAVE_EPOCH) return null;   // a save from before the reset: start fresh (and overwrite it)
+  return { rev: v.rev || 0, data };
 }
 function loadSave(d) {
   S = Object.assign(blank(), d); S.inv = Object.assign(blank().inv, S.inv); S.pass = Object.assign(blank().pass, S.pass);
